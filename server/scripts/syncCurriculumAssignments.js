@@ -146,6 +146,9 @@ export async function syncProgram({ title, build }, { apply = APPLY, batchIds = 
   if (!items.length || !batches.length) return tally;
 
   for (const b of batches) {
+    // A batch on a work set (utils/workSets.js) hands in against that set's
+    // rows, not the curriculum's. Syncing it would put the old work back.
+    if (b.workSet) { console.log(`\n─ ${b.name}: on work set "${b.workSet}", skipped`); tally.skipped = (tally.skipped || 0) + 1; continue; }
     console.log(`\n─ ${b.name} (${b.studentIds?.length || 0} students)`);
     for (const it of items) {
       const existing = await Assignment.findOne({ batchId: b._id, title: it.title });

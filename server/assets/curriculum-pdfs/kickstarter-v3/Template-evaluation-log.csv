@@ -1,0 +1,2 @@
+Test ID,Version,Input summary,Expected output,Actual output,Source/evidence,Pass/partial/fail,Severity,Fix,Retest result
+T1,v1,"Normal notes, 4 commitments","4-row table, owners as written","4-row table",screenshot-T1.png,Pass,—,—,—

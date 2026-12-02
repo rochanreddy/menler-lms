@@ -1,7 +1,8 @@
 // Open a month's cohorts: one batch per programme, named the way the existing
 // ones are ("AI Kickstarter · Nov 2026"), with the programme's mentors carried
 // over from its newest batch and the curriculum's assignments and projects put
-// on the new batch's Assignments & Projects tab — the three things that
+// on the new batch's Assignments & Projects tab (or, for AI Kickstarter, its
+// v3 work set — utils/workSets.js) — the three things that
 // otherwise take three screens and a script to do by hand for every intake.
 //
 //   node scripts/createBatches.js "Nov 2026"                       # dry run, every programme
@@ -46,6 +47,8 @@ import { Batch } from '../models/Batch.js';
 import { User } from '../models/User.js';
 import { titleQuery } from '../utils/programmes.js';
 import { PROGRAMS, syncProgram } from './syncCurriculumAssignments.js';
+import { applyWorkSet } from './applyWorkSet.js';
+import { defaultWorkSetFor, workSetFor } from '../utils/workSets.js';
 
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
@@ -117,7 +120,7 @@ async function openBatch({ title, build, courseWeeks }) {
     console.log(`   = ${name} already exists (${batch.status}, ${day(batch.startDate || dates.start)} → ${day(batch.endDate || dates.end)}, ${batch.mentorIds.length} mentors, ${batch.studentIds.length} students) — left as is`);
   } else {
     console.log(`   + ${name}: ${status}, ${day(dates.start)} → ${day(dates.end)}`);
-    if (APPLY) batch = await Batch.create({ programId: program._id, name, startDate: dates.start, endDate: dates.end, status, classDriveUrl: '' });
+    if (APPLY) batch = await Batch.create({ programId: program._id, name, startDate: dates.start, endDate: dates.end, status, classDriveUrl: '', workSet: defaultWorkSetFor(program.title) });
   }
 
   // Mentors: carried over only onto a batch that has none, so a list the
@@ -140,9 +143,19 @@ async function openBatch({ title, build, courseWeeks }) {
   // dry run there is no batch yet, so the sync has nothing to count against;
   // the full list prints with the --apply run and in syncCurriculumAssignments
   // on its own.
-  if (batch) {
+  // A programme with a DEFAULT_WORK_SET (AI Kickstarter → v3) gets that set
+  // instead: a new intake starts on the revised work, and the batches already
+  // running keep theirs (utils/workSets.js).
+  const setKey = defaultWorkSetFor(program.title);
+  if (batch && setKey) {
+    await applyWorkSet(batch, setKey, { apply: APPLY, log: (line) => console.log(`   ${line.trim()}`) });
+  } else if (batch) {
     const t = await syncProgram({ title, build }, { apply: APPLY, batchIds: [batch._id], verbose: false });
     console.log(`   · assignments & projects: ${t.created} to create · ${t.updated} to update · ${t.unchanged} already current`);
+  } else if (setKey) {
+    const set = workSetFor(setKey);
+    const n = (type) => set.work.filter((w) => w.type === type).length;
+    console.log(`   · assignments & projects: work set "${setKey}" — ${n('assignment')} assignments · ${n('project')} projects go on with --apply`);
   } else {
     const items = build(program);
     const n = (type) => items.filter((it) => it.type === type).length;

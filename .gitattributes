@@ -1,1 +1,4 @@
 *.pdf binary
+# Starter files are stored in the LMS keyed on a hash of their bytes; a CRLF
+# checkout would change the hash and store every file a second time.
+server/assets/curriculum-pdfs/** -text

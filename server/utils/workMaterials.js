@@ -83,7 +83,7 @@ export async function attachWorkMaterials(assignments) {
   const batchIds = [...new Set(assignments.map(batchIdOf).filter(Boolean))];
   const batches = await Batch.find({ _id: { $in: batchIds } }).select('programId createdAt').lean();
   const programIds = [...new Set(batches.map((b) => String(b.programId || '')).filter(Boolean))];
-  if (!programIds.length) return assignments.map((a) => ({ ...a, ...NONE }));
+  if (!programIds.length) return assignments.map((a) => withOwnFiles(a));
 
   const programs = await Program.find({ _id: { $in: programIds } })
     .select({
@@ -99,11 +99,30 @@ export async function attachWorkMaterials(assignments) {
 
   // The brief and the solution book are the curriculum's and go to every
   // batch; the materials are a mentor's teacher notes and go only to the
-  // batch they were pushed to (utils/materialScope.js).
+  // batch they were pushed to (utils/materialScope.js). A row that carries
+  // its own files (a work set's, see utils/workSets.js) keeps them.
   return assignments.map((a) => {
     const batch = batchById.get(batchIdOf(a));
     const hit = batch && byProgram.get(String(batch.programId))?.get(norm(a.title));
-    if (!hit) return { ...a, ...NONE };
-    return { ...a, ...hit, materials: hit.materials.filter((m) => materialInBatch(m, batch)).map(plain) };
+    const fromCurriculum = hit
+      ? { ...hit, materials: hit.materials.filter((m) => materialInBatch(m, batch)).map(plain) }
+      : NONE;
+    return withOwnFiles(a, fromCurriculum);
   });
+}
+
+/**
+ * The row's own files over the curriculum's: its brief and solution where it
+ * has them, and its starter files ahead of any teacher notes. Pure, so the
+ * rule is testable without a database.
+ */
+export function withOwnFiles(a, fromCurriculum = NONE) {
+  const own = (a.materials || []).filter((m) => m && m.url).map(plain);
+  const seen = new Set(own.map((m) => m.url));
+  return {
+    ...a,
+    briefUrl: a.briefUrl || fromCurriculum.briefUrl || '',
+    solutionUrl: a.solutionUrl || fromCurriculum.solutionUrl || '',
+    materials: [...own, ...(fromCurriculum.materials || []).filter((m) => !seen.has(m.url))],
+  };
 }

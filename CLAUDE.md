@@ -67,6 +67,15 @@ cd server && node scripts/resendCertificates.js a@x.com b@y.com   # dry run; --a
                                # one). Writes nothing. Refuses to send while
                                # LMS_APP_URL is localhost — set it to
                                # https://lms.menler.in (needs CONFIRM_DB to apply).
+cd server && node scripts/applyWorkSet.js "AI Kickstarter · Nov 2026"   # dry run; --apply
+                               # puts a work set (default: the programme's, Kickstarter
+                               # → kickstarter-v3) on ONE batch: its 12 rows with their
+                               # own brief/solution/starter files, the curriculum's old
+                               # rows removed unless someone submitted against them.
+                               # Idempotent (needs CONFIRM_DB to apply).
+cd server && node scripts/kickstarterV3Docs.mjs           # rebuilds the 24 v3 PDFs and
+                               # 6 starter files into assets/curriculum-pdfs/kickstarter-v3
+                               # with local Edge/Chrome; fails on any page that overflows.
 cd server && node scripts/backfillBatchJoins.js           # dry run; --apply to write
                                # a join date onto every student membership that has
                                # none, from their first attendance row in that batch
@@ -339,6 +348,35 @@ auto-grading runs on every submission here too. That was a decision, not an
 oversight: the AI grade stands until a mentor regrades. When ebooks arrive, a
 PDF rule's prefix must be `WEEK 1 ·` and not `WEEK 1`, which `startsWith` would
 also match on Weeks 10 to 12.
+
+### Kickstarter v3: a work set per batch
+
+The revised Kickstarter assignments ([docs/kickstarter-v3/](docs/kickstarter-v3/),
+"v3.0, revised for Claude Free": 8 assignments + 4 projects) could not go on the
+Learning tree, because the tree is shared and the September cohort was half-way
+through the old 17 + 4. So they are a **work set**: rows defined in code
+([utils/kickstarterV3.js](server/utils/kickstarterV3.js)) that a batch opts into
+with `Batch.workSet = 'kickstarter-v3'` ([utils/workSets.js](server/utils/workSets.js)).
+AI Kickstarter · Nov 2026 is the first; Sept 2026 stays on the curriculum's set.
+
+- **A set's rows carry their own files.** `Assignment.briefUrl`, `solutionUrl`
+  and `materials` (starter files, `kind: resource`) win over the by-title
+  curriculum lookup in `attachWorkMaterials` (`withOwnFiles`); a curriculum row
+  has none and resolves exactly as before.
+- **The sync leaves a work-set batch alone**, or it would put the old 21 back.
+  `createBatches.js` gives a new Kickstarter intake the set (`DEFAULT_WORK_SET`).
+- **Learning still shows the old "Assignment: …" and "P01 · …" lessons**, so for
+  a STUDENT whose batch in view is on the set, `scopeWork()` turns those lessons
+  into a pointer to that session's v3 work, with no brief behind them. Ids are
+  kept, so progress and the certificate's lesson count are untouched. A student
+  in Sept and Nov at once keeps the Sept view: they still owe Sept work.
+- **The documents are generated**, not hand-made: `node scripts/kickstarterV3Docs.mjs`
+  renders every brief, solution book and starter file from the same rows the
+  LMS gets ([scripts/kickstarterV3/](server/scripts/kickstarterV3/) holds the
+  long-form copy), so a PDF and its card cannot disagree. The A3.1 worked
+  example quotes numbers computed from the generated dataset.
+- `applyWorkSet.js` removes only rows whose title is one of the curriculum's
+  work titles AND that have no submission. Rules in `tests/workSets.test.js`.
 
 ### Programme names
 

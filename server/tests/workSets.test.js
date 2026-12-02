@@ -1,0 +1,123 @@
+// Work sets: the v3 Kickstarter assignments a batch can be put on without
+// touching the batches already running. Needs no database.
+//
+//   node --test tests/workSets.test.js
+//
+// What would go wrong silently: a September student losing the brief for work
+// they owe, a November student reading the old brief for work they are not
+// set, or a row's own brief being shadowed by the curriculum's.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+import { KICKSTARTER_V3, KICKSTARTER_V3_WORK } from '../utils/kickstarterV3.js';
+import { scopeWork, pointerBody, workSetFor, defaultWorkSetFor } from '../utils/workSets.js';
+import { withOwnFiles } from '../utils/workMaterials.js';
+import { CLASS_KEYS } from '../utils/rubric.js';
+
+const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/curriculum-pdfs');
+
+const tree = () => ({
+  title: 'AI Kickstarter',
+  modules: [
+    { title: 'S01 · AI Foundations + Claude OS', chapters: [{ title: 'Topic', topics: [
+      { _id: 'l1', title: 'What is an LLM', body: 'lesson', readingUrl: '/uploads/ebook' },
+      { _id: 'l2', title: 'Assignment: My AI Workflow Map', body: 'old brief', readingUrl: '/uploads/old', notesUrl: '/uploads/oldsol', materials: [{ url: '/uploads/n' }] },
+    ] }] },
+    { title: 'S02 · Skills', chapters: [{ title: 'Topic', topics: [
+      { _id: 'l3', title: 'P01 · Personal AI Operating System', body: 'old project', readingUrl: '/uploads/p1' },
+    ] }] },
+  ],
+});
+const sept = { _id: 's', workSet: '' };
+const nov = { _id: 'n', workSet: KICKSTARTER_V3 };
+
+test('the set is the v3 curriculum: 8 assignments and 4 projects across 4 sessions', () => {
+  const w = KICKSTARTER_V3_WORK;
+  assert.equal(w.filter((x) => x.type === 'assignment').length, 8);
+  assert.equal(w.filter((x) => x.type === 'project').length, 4);
+  assert.deepEqual([...new Set(w.map((x) => x.session))], [1, 2, 3, 4]);
+  assert.equal(new Set(w.map((x) => x.title)).size, w.length, 'titles are the upsert key, so they must be unique');
+});
+
+test('every row is gradable and every file it names ships in the repo', () => {
+  for (const w of KICKSTARTER_V3_WORK) {
+    assert.ok(CLASS_KEYS.includes(w.rubricClass), `${w.title}: rubric class ${w.rubricClass}`);
+    assert.ok(w.deliverables.length >= 3, `${w.title}: a C1 checklist`);
+    assert.ok(w.requiredDriveTypes.includes('doc'), `${w.title}: a document is the floor`);
+    assert.ok(w.description.includes(w.outcome), `${w.title}: the card says the outcome`);
+    for (const f of [w.brief, w.solution, ...w.starters.map((s) => s.file)]) {
+      assert.ok(existsSync(path.join(ASSETS, f)), `${w.title}: missing ${f} — run node scripts/kickstarterV3Docs.mjs`);
+    }
+  }
+});
+
+test('video is required only where the brief asks for a recording', () => {
+  const needVideo = KICKSTARTER_V3_WORK.filter((w) => w.requiredDriveTypes.includes('video')).map((w) => w.code);
+  assert.deepEqual(needVideo, ['P03'], 'only the Capstone asks for its 90-second demo');
+});
+
+test('a batch on no set sees the Learning tree exactly as before', () => {
+  const t = tree();
+  assert.equal(scopeWork(t, [sept]), t);
+  assert.equal(scopeWork(t, []), t);
+});
+
+test('a v3 batch sees the old work lessons as a pointer, with no old brief behind them', () => {
+  const out = scopeWork(tree(), [nov]);
+  const [lesson, work] = out.modules[0].chapters[0].topics;
+  assert.equal(lesson.body, 'lesson', 'ordinary lessons are untouched');
+  assert.equal(lesson.readingUrl, '/uploads/ebook');
+  assert.equal(work._id, 'l2', 'the lesson keeps its id, so progress is untouched');
+  assert.equal(work.readingUrl, '');
+  assert.equal(work.notesUrl, '');
+  assert.deepEqual(work.materials, []);
+  assert.match(work.body, /A1\.1 · Trust Audit/);
+  assert.match(work.body, /A1\.2 · Prompt Spec Sheet/);
+  assert.doesNotMatch(work.body, /A2\.1/, 'only that session\'s work is listed');
+  const project = out.modules[1].chapters[0].topics[0];
+  assert.match(project.body, /project/);
+  assert.match(project.body, /Project 01 · Research Desk/);
+});
+
+test('a student in a September AND a November batch keeps the September view', () => {
+  const t = tree();
+  assert.equal(scopeWork(t, [sept, nov]), t, 'they still owe September work and need its brief');
+});
+
+test('a Kickstarter set never touches another programme', () => {
+  const t = { ...tree(), title: 'AI Generalist' };
+  assert.equal(scopeWork(t, [nov]), t);
+});
+
+test('the row\'s own files win over the curriculum\'s, and starter files lead the list', () => {
+  const row = { title: 'A3.1 · Data Interrogation', briefUrl: '/uploads/b', solutionUrl: '/uploads/s', materials: [{ url: '/uploads/csv', name: 'Sample dataset', kind: 'resource' }] };
+  const out = withOwnFiles(row, { briefUrl: '/uploads/old', solutionUrl: '/uploads/oldsol', materials: [{ url: '/uploads/note', name: 'Deck', kind: 'notes' }, { url: '/uploads/csv', name: 'dup', kind: 'notes' }] });
+  assert.equal(out.briefUrl, '/uploads/b');
+  assert.equal(out.solutionUrl, '/uploads/s');
+  assert.deepEqual(out.materials.map((m) => m.url), ['/uploads/csv', '/uploads/note'], 'deduped on url, own first');
+});
+
+test('a curriculum row with no files of its own resolves exactly as before', () => {
+  const out = withOwnFiles({ title: 'Assignment: X' }, { briefUrl: '/uploads/b', solutionUrl: '/uploads/s', materials: [{ url: '/uploads/n', name: 'n', kind: 'notes' }] });
+  assert.equal(out.briefUrl, '/uploads/b');
+  assert.equal(out.solutionUrl, '/uploads/s');
+  assert.deepEqual(out.materials, [{ url: '/uploads/n', name: 'n', kind: 'notes' }]);
+  assert.deepEqual(withOwnFiles({ title: 'Y' }), { title: 'Y', briefUrl: '', solutionUrl: '', materials: [] });
+});
+
+test('new Kickstarter intakes default to v3; other programmes to their curriculum', () => {
+  assert.equal(defaultWorkSetFor('AI Kickstarter'), KICKSTARTER_V3);
+  assert.equal(defaultWorkSetFor('Kickstarter'), KICKSTARTER_V3, 'a database seeded before the rename');
+  assert.equal(defaultWorkSetFor('AI Generalist'), '');
+  assert.equal(defaultWorkSetFor('AI Engineering Fellowship - FDE'), '');
+  assert.equal(workSetFor('nope'), null);
+});
+
+test('the pointer falls back to the whole set when a module has no session number', () => {
+  const body = pointerBody(workSetFor(KICKSTARTER_V3), null);
+  assert.match(body, /Project 04 · Red Team/);
+});

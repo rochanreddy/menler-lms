@@ -63,6 +63,23 @@ const assignmentSchema = new mongoose.Schema(
     // a PDF export, so both have to pass. See utils/driveVerify.js.
     allowHtml: { type: Boolean, default: false },
 
+    // The row's OWN brief, solution book and starter files. Empty for work
+    // derived from the curriculum, whose PDFs live on the curriculum node and
+    // are resolved by title at read time (utils/workMaterials.js). Filled for
+    // work from a batch's work set (Batch.workSet), which has no node in the
+    // Learning tree to resolve from. When set, these win over the curriculum.
+    briefUrl: { type: String, default: '' },
+    solutionUrl: { type: String, default: '' },
+    materials: {
+      type: [{
+        _id: false,
+        url: { type: String, required: true },
+        name: { type: String, default: '' },
+        kind: { type: String, enum: ['notes', 'resource'], default: 'resource' },
+      }],
+      default: [],
+    },
+
     // Stamps for the two reminder mails (utils/assignmentReminders.js), each
     // claimed atomically before the mail goes out so a restart or a second
     // instance cannot send it twice.

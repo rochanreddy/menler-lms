@@ -1,0 +1,241 @@
+order_id,date,day,time_slot,item,category,qty,unit_price,total,payment,customer_type,week
+CC-1001,2026-10-01,Thursday,Lunch,Paneer roll,Meal,1,60,60,UPI,Student,1
+CC-1002,2026-10-01,Thursday,Lunch,Lime soda,Beverage,3,30,90,UPI,Staff,1
+CC-1003,2026-10-01,Thursday,Evening,Veg puff,Snack,1,20,20,UPI,Student,1
+CC-1004,2026-10-01,Thursday,Morning,Masala chai,Beverage,1,15,15,Cash,Student,1
+CC-1005,2026-10-01,Thursday,Lunch,Filter coffee,Beverage,1,25,25,Cash,Staff,1
+CC-1006,2026-10-01,Thursday,Lunch,Cold coffee,Beverage,2,60,120,Card,Student,1
+CC-1007,2026-10-01,Thursday,Lunch,Veg fried rice,Meal,2,70,140,UPI,Staff,1
+CC-1008,2026-10-01,Thursday,Lunch,Veg fried rice,Meal,1,70,70,UPI,Staff,1
+CC-1009,2026-10-01,Thursday,Lunch,Vada pav,Snack,2,25,50,UPI,Visitor,1
+CC-1010,2026-10-01,Thursday,Lunch,Paneer roll,Meal,1,60,60,UPI,Student,1
+CC-1011,2026-10-01,Thursday,Morning,Samosa,Snack,1,15,15,UPI,Student,1
+CC-1012,2026-10-01,Thursday,Evening,Gulab jamun,Dessert,1,30,30,Cash,Student,1
+CC-1013,2026-10-01,Thursday,Evening,Filter coffee,Beverage,1,25,25,UPI,Student,1
+CC-1014,2026-10-01,Thursday,Morning,Gulab jamun,Dessert,1,30,30,UPI,Staff,1
+CC-1015,2026-10-02,Friday,Evening,Lime soda,Beverage,2,30,60,Cash,Student,1
+CC-1016,2026-10-02,Friday,Lunch,Vada pav,Snack,2,25,50,UPI,Student,1
+CC-1017,2026-10-02,Friday,Evening,Masala chai,Beverage,2,15,30,UPI,Student,1
+CC-1018,2026-10-02,Friday,Morning,Vada pav,Snack,1,25,25,UPI,Student,1
+CC-1019,2026-10-02,Friday,Morning,Brownie,Dessert,1,50,50,UPI,Student,1
+CC-1020,2026-10-02,Friday,Evening,Veg puff,Snack,2,20,40,UPI,Staff,1
+CC-1021,2026-10-02,Friday,Lunch,Veg fried rice,Meal,1,70,70,UPI,Staff,1
+CC-1022,2026-10-02,Friday,Evening,Lime soda,Beverage,1,30,30,UPI,Staff,1
+CC-1023,2026-10-02,Friday,Evening,Cold coffee,Beverage,1,60,60,Card,Student,1
+CC-1024,2026-10-02,Friday,Morning,Cold coffee,Beverage,3,60,180,UPI,Staff,1
+CC-1025,2026-10-02,Friday,Evening,Masala chai,Beverage,1,15,15,Cash,Student,1
+CC-1026,2026-10-02,Friday,Evening,Samosa,Snack,1,15,15,UPI,Student,1
+CC-1027,2026-10-02,Friday,Morning,Grilled sandwich,Snack,1,45,45,UPI,Visitor,1
+CC-1028,2026-10-02,Friday,Morning,Filter coffee,Beverage,1,25,25,UPI,Student,1
+CC-1029,2026-10-02,Friday,Morning,Vada pav,Snack,2,25,50,UPI,Student,1
+CC-1030,2026-10-02,Friday,Evening,Samosa,Snack,2,15,30,UPI,Staff,1
+CC-1031,2026-10-03,Saturday,Lunch,Filter coffee,Beverage,1,25,25,UPI,Student,1
+CC-1032,2026-10-03,Saturday,Morning,Masala chai,Beverage,2,15,30,UPI,Student,1
+CC-1033,2026-10-03,Saturday,Lunch,Grilled sandwich,Snack,1,45,45,UPI,Visitor,1
+CC-1034,2026-10-04,Sunday,Morning,Vada pav,Snack,3,25,75,UPI,Student,1
+CC-1035,2026-10-04,Sunday,Lunch,Paneer roll,Meal,2,60,120,UPI,Staff,1
+CC-1036,2026-10-04,Sunday,Evening,Masala chai,Beverage,2,15,30,UPI,Staff,1
+CC-1037,2026-10-04,Sunday,Lunch,Paneer roll,Meal,1,60,60,Card,Student,1
+CC-1038,2026-10-04,Sunday,Morning,Filter coffee,Beverage,3,25,75,Cash,Student,1
+CC-1039,2026-10-05,Monday,Lunch,Vada pav,Snack,1,25,25,UPI,Staff,1
+CC-1040,2026-10-05,Monday,Morning,Grilled sandwich,Snack,1,45,45,UPI,Student,1
+CC-1041,2026-10-05,Monday,Lunch,Veg puff,Snack,1,20,20,Card,Student,1
+CC-1042,2026-10-06,Tuesday,Evening,Veg puff,Snack,3,20,60,UPI,Staff,1
+CC-1043,2026-10-06,Tuesday,Evening,Vada pav,Snack,1,25,25,Card,Student,1
+CC-1044,2026-10-06,Tuesday,Evening,Samosa,Snack,1,15,15,UPI,Staff,1
+CC-1045,2026-10-06,Tuesday,Lunch,Paneer roll,Meal,1,60,60,UPI,Student,1
+CC-1046,2026-10-06,Tuesday,Lunch,Masala chai,Beverage,1,15,15,UPI,Student,1
+CC-1047,2026-10-06,Tuesday,Evening,Paneer roll,Meal,3,60,180,UPI,Student,1
+CC-1048,2026-10-06,Tuesday,Lunch,Paneer roll,Meal,1,60,60,UPI,Student,1
+CC-1049,2026-10-06,Tuesday,Lunch,Veg fried rice,Meal,2,70,140,UPI,Staff,1
+CC-1050,2026-10-06,Tuesday,Lunch,Masala chai,Beverage,2,15,30,UPI,Student,1
+CC-1051,2026-10-06,Tuesday,Lunch,Grilled sandwich,Snack,1,45,45,UPI,Student,1
+CC-1052,2026-10-06,Tuesday,Evening,Samosa,Snack,1,15,15,UPI,Student,1
+CC-1053,2026-10-06,Tuesday,Lunch,Grilled sandwich,Snack,1,45,45,UPI,Student,1
+CC-1054,2026-10-07,Wednesday,Lunch,Paneer roll,Meal,1,60,60,Card,Student,1
+CC-1055,2026-10-07,Wednesday,Lunch,Masala chai,Beverage,1,15,15,UPI,Staff,1
+CC-1056,2026-10-07,Wednesday,Evening,Samosa,Snack,1,15,15,UPI,Staff,1
+CC-1057,2026-10-07,Wednesday,Lunch,Grilled sandwich,Snack,2,45,90,Card,Student,1
+CC-1058,2026-10-07,Wednesday,Evening,Veg puff,Snack,1,20,20,UPI,Staff,1
+CC-1059,2026-10-07,Wednesday,Lunch,Paneer roll,Meal,1,60,60,UPI,Staff,1
+CC-1060,2026-10-07,Wednesday,Morning,Veg fried rice,Meal,2,70,140,Card,Student,1
+CC-1061,2026-10-07,Wednesday,Evening,Filter coffee,Beverage,1,25,25,UPI,Student,1
+CC-1062,2026-10-07,Wednesday,Morning,Masala chai,Beverage,1,15,15,Cash,Staff,1
+CC-1063,2026-10-07,Wednesday,Evening,Filter coffee,Beverage,2,25,50,Card,Student,1
+CC-1064,2026-10-07,Wednesday,Morning,Cold coffee,Beverage,1,60,60,Cash,Student,1
+CC-1065,2026-10-08,Thursday,Lunch,Masala chai,Beverage,3,15,45,UPI,Student,2
+CC-1066,2026-10-08,Thursday,Evening,Filter coffee,Beverage,3,25,75,UPI,Staff,2
+CC-1067,2026-10-08,Thursday,Morning,Samosa,Snack,3,15,45,UPI,Student,2
+CC-1068,2026-10-08,Thursday,Lunch,Filter coffee,Beverage,2,25,50,UPI,Staff,2
+CC-1069,2026-10-08,Thursday,Evening,Samosa,Snack,1,15,15,UPI,Staff,2
+CC-1070,2026-10-08,Thursday,Lunch,Filter coffee,Beverage,1,25,25,UPI,Staff,2
+CC-1071,2026-10-08,Thursday,Lunch,Gulab jamun,Dessert,3,30,90,UPI,Staff,2
+CC-1072,2026-10-08,Thursday,Morning,Veg puff,Snack,1,20,20,UPI,Student,2
+CC-1073,2026-10-08,Thursday,Lunch,Masala chai,Beverage,2,15,30,Cash,Student,2
+CC-1074,2026-10-09,Friday,Evening,Filter coffee,Beverage,2,25,50,UPI,Staff,2
+CC-1075,2026-10-09,Friday,Lunch,Masala chai,Beverage,1,15,15,Cash,Student,2
+CC-1076,2026-10-09,Friday,Lunch,Masala chai,Beverage,1,15,15,Card,Student,2
+CC-1077,2026-10-09,Friday,Morning,Masala chai,Beverage,1,15,15,Cash,Visitor,2
+CC-1078,2026-10-09,Friday,Lunch,Veg thali,Meal,2,80,160,UPI,Student,2
+CC-1079,2026-10-10,Saturday,Evening,Vada pav,Snack,1,25,25,UPI,Student,2
+CC-1080,2026-10-10,Saturday,Evening,Masala chai,Beverage,2,15,30,UPI,Visitor,2
+CC-1081,2026-10-10,Saturday,Lunch,Samosa,Snack,1,15,15,Cash,Student,2
+CC-1082,2026-10-10,Saturday,Morning,Paneer roll,Meal,1,60,60,UPI,Staff,2
+CC-1083,2026-10-10,Saturday,Lunch,Samosa,Snack,3,15,45,Cash,Student,2
+CC-1084,2026-10-10,Saturday,Morning,Masala chai,Beverage,1,15,15,UPI,Visitor,2
+CC-1085,2026-10-11,Sunday,Evening,Veg fried rice,Meal,1,70,70,UPI,Student,2
+CC-1086,2026-10-11,Sunday,Evening,Filter coffee,Beverage,1,25,25,UPI,Student,2
+CC-1087,2026-10-12,Monday,Lunch,Masala chai,Beverage,3,15,45,UPI,Student,2
+CC-1088,2026-10-12,Monday,Lunch,Lime soda,Beverage,3,30,90,Cash,Student,2
+CC-1089,2026-10-12,Monday,Morning,Cold coffee,Beverage,1,60,60,UPI,Student,2
+CC-1090,2026-10-12,Monday,Evening,Masala chai,Beverage,1,15,15,Cash,Student,2
+CC-1091,2026-10-12,Monday,Morning,Cold coffee,Beverage,2,60,120,UPI,Student,2
+CC-1092,2026-10-12,Monday,Evening,Cold coffee,Beverage,1,60,60,UPI,Student,2
+CC-1093,2026-10-12,Monday,Evening,Veg fried rice,Meal,1,70,70,UPI,Student,2
+CC-1094,2026-10-12,Monday,Lunch,Veg puff,Snack,2,20,40,UPI,Student,2
+CC-1095,2026-10-12,Monday,Evening,Masala chai,Beverage,2,15,30,UPI,Visitor,2
+CC-1096,2026-10-12,Monday,Lunch,Paneer roll,Meal,1,60,60,UPI,Staff,2
+CC-1097,2026-10-13,Tuesday,Evening,Samosa,Snack,2,15,30,Cash,Staff,2
+CC-1098,2026-10-13,Tuesday,Lunch,Paneer roll,Meal,1,60,60,UPI,Student,2
+CC-1099,2026-10-13,Tuesday,Evening,Grilled sandwich,Snack,2,45,90,UPI,Student,2
+CC-1100,2026-10-13,Tuesday,Morning,Cold coffee,Beverage,2,60,120,Cash,Visitor,2
+CC-1101,2026-10-13,Tuesday,Morning,Grilled sandwich,Snack,2,45,90,Cash,Student,2
+CC-1102,2026-10-13,Tuesday,Morning,Filter coffee,Beverage,2,25,50,UPI,Staff,2
+CC-1103,2026-10-14,Wednesday,Morning,Veg thali,Meal,2,80,160,UPI,Staff,2
+CC-1104,2026-10-14,Wednesday,Evening,Grilled sandwich,Snack,1,45,45,UPI,Student,2
+CC-1105,2026-10-14,Wednesday,Evening,Masala chai,Beverage,2,15,30,Cash,Staff,2
+CC-1106,2026-10-14,Wednesday,Morning,Veg thali,Meal,1,80,80,UPI,Staff,2
+CC-1107,2026-10-14,Wednesday,Lunch,Masala chai,Beverage,1,15,15,UPI,Visitor,2
+CC-1108,2026-10-14,Wednesday,Evening,Samosa,Snack,1,15,15,UPI,Staff,2
+CC-1109,2026-10-14,Wednesday,Morning,Masala chai,Beverage,1,15,15,UPI,Student,2
+CC-1110,2026-10-14,Wednesday,Lunch,Samosa,Snack,2,15,30,UPI,Student,2
+CC-1111,2026-10-14,Wednesday,Morning,Samosa,Snack,3,15,45,Cash,Student,2
+CC-1112,2026-10-14,Wednesday,Morning,Cold coffee,Beverage,1,60,60,Card,Student,2
+CC-1113,2026-10-15,Thursday,Morning,Brownie,Dessert,2,50,100,UPI,Student,3
+CC-1114,2026-10-15,Thursday,Evening,Brownie,Dessert,3,50,150,UPI,Visitor,3
+CC-1115,2026-10-15,Thursday,Morning,Gulab jamun,Dessert,2,30,60,UPI,Student,3
+CC-1116,2026-10-15,Thursday,Morning,Gulab jamun,Dessert,3,30,90,UPI,Student,3
+CC-1117,2026-10-15,Thursday,Morning,Filter coffee,Beverage,2,25,50,UPI,Staff,3
+CC-1118,2026-10-15,Thursday,Evening,Paneer roll,Meal,1,60,60,UPI,Staff,3
+CC-1119,2026-10-15,Thursday,Morning,Grilled sandwich,Snack,2,45,90,UPI,Student,3
+CC-1120,2026-10-15,Thursday,Evening,Veg thali,Meal,2,80,160,UPI,Student,3
+CC-1121,2026-10-15,Thursday,Evening,Grilled sandwich,Snack,2,45,90,UPI,Student,3
+CC-1122,2026-10-15,Thursday,Lunch,Vada pav,Snack,1,25,25,UPI,Student,3
+CC-1123,2026-10-15,Thursday,Evening,Grilled sandwich,Snack,1,45,45,UPI,Student,3
+CC-1124,2026-10-15,Thursday,Evening,Masala chai,Beverage,1,15,15,Card,Staff,3
+CC-1125,2026-10-15,Thursday,Evening,Masala chai,Beverage,2,15,30,Card,Staff,3
+CC-1126,2026-10-15,Thursday,Lunch,Veg thali,Meal,1,80,80,UPI,Student,3
+CC-1127,2026-10-15,Thursday,Morning,Lime soda,Beverage,2,30,60,Cash,Staff,3
+CC-1128,2026-10-15,Thursday,Morning,Samosa,Snack,1,15,15,UPI,Student,3
+CC-1129,2026-10-15,Thursday,Evening,Veg fried rice,Meal,1,70,70,Cash,Staff,3
+CC-1130,2026-10-15,Thursday,Evening,Veg fried rice,Meal,1,70,70,UPI,Visitor,3
+CC-1131,2026-10-15,Thursday,Morning,Masala chai,Beverage,1,15,15,UPI,Student,3
+CC-1132,2026-10-15,Thursday,Morning,Filter coffee,Beverage,1,25,25,UPI,Student,3
+CC-1133,2026-10-15,Thursday,Evening,Samosa,Snack,2,15,30,UPI,Visitor,3
+CC-1134,2026-10-15,Thursday,Morning,Lime soda,Beverage,1,30,30,UPI,Student,3
+CC-1135,2026-10-15,Thursday,Lunch,Veg puff,Snack,3,20,60,UPI,Student,3
+CC-1136,2026-10-15,Thursday,Morning,Grilled sandwich,Snack,1,45,45,UPI,Student,3
+CC-1137,2026-10-15,Thursday,Morning,Vada pav,Snack,3,25,75,UPI,Student,3
+CC-1138,2026-10-15,Thursday,Evening,Grilled sandwich,Snack,1,45,45,UPI,Staff,3
+CC-1139,2026-10-16,Friday,Morning,Filter coffee,Beverage,1,25,25,UPI,Student,3
+CC-1140,2026-10-16,Friday,Evening,Paneer roll,Meal,1,60,60,UPI,Student,3
+CC-1141,2026-10-16,Friday,Lunch,Lime soda,Beverage,2,30,60,UPI,Student,3
+CC-1142,2026-10-16,Friday,Morning,Masala chai,Beverage,1,15,15,UPI,Student,3
+CC-1143,2026-10-16,Friday,Lunch,Veg thali,Meal,1,80,80,Cash,Staff,3
+CC-1144,2026-10-16,Friday,Morning,Vada pav,Snack,1,25,25,Cash,Staff,3
+CC-1145,2026-10-16,Friday,Lunch,Cold coffee,Beverage,1,60,60,UPI,Staff,3
+CC-1146,2026-10-16,Friday,Morning,Veg puff,Snack,1,20,20,UPI,Student,3
+CC-1147,2026-10-16,Friday,Evening,Gulab jamun,Dessert,2,30,60,Cash,Staff,3
+CC-1148,2026-10-16,Friday,Evening,Gulab jamun,Dessert,1,30,30,Card,Student,3
+CC-1149,2026-10-16,Friday,Morning,Veg puff,Snack,1,20,20,UPI,Student,3
+CC-1150,2026-10-16,Friday,Lunch,Veg fried rice,Meal,2,70,140,UPI,Student,3
+CC-1151,2026-10-17,Saturday,Evening,Masala chai,Beverage,2,15,30,Cash,Student,3
+CC-1152,2026-10-17,Saturday,Evening,Samosa,Snack,1,15,15,Cash,Student,3
+CC-1153,2026-10-17,Saturday,Lunch,Samosa,Snack,1,15,15,UPI,Staff,3
+CC-1154,2026-10-17,Saturday,Evening,Veg puff,Snack,2,20,40,UPI,Student,3
+CC-1155,2026-10-17,Saturday,Morning,Masala chai,Beverage,2,15,30,UPI,Student,3
+CC-1156,2026-10-17,Saturday,Evening,Vada pav,Snack,3,25,75,UPI,Visitor,3
+CC-1157,2026-10-18,Sunday,Evening,Masala chai,Beverage,3,15,45,UPI,Student,3
+CC-1158,2026-10-18,Sunday,Evening,Masala chai,Beverage,1,15,15,UPI,Student,3
+CC-1159,2026-10-18,Sunday,Lunch,Veg thali,Meal,1,80,80,UPI,Student,3
+CC-1160,2026-10-19,Monday,Lunch,Cold coffee,Beverage,3,60,180,Cash,Student,3
+CC-1161,2026-10-19,Monday,Evening,Filter coffee,Beverage,1,25,25,UPI,Student,3
+CC-1162,2026-10-19,Monday,Morning,Veg thali,Meal,2,80,160,UPI,Staff,3
+CC-1163,2026-10-19,Monday,Morning,Filter coffee,Beverage,2,25,50,Cash,Student,3
+CC-1164,2026-10-19,Monday,Evening,Lime soda,Beverage,1,30,30,Card,Visitor,3
+CC-1165,2026-10-19,Monday,Lunch,Paneer roll,Meal,1,60,60,UPI,Student,3
+CC-1166,2026-10-19,Monday,Morning,Veg puff,Snack,1,20,20,UPI,Student,3
+CC-1167,2026-10-20,Tuesday,Morning,Vada pav,Snack,2,25,50,UPI,Staff,3
+CC-1168,2026-10-20,Tuesday,Evening,Gulab jamun,Dessert,3,30,90,Cash,Student,3
+CC-1169,2026-10-20,Tuesday,Morning,Masala chai,Beverage,1,15,15,UPI,Staff,3
+CC-1170,2026-10-20,Tuesday,Evening,Grilled sandwich,Snack,3,45,135,UPI,Student,3
+CC-1171,2026-10-20,Tuesday,Lunch,Samosa,Snack,2,15,30,UPI,Student,3
+CC-1172,2026-10-20,Tuesday,Morning,Masala chai,Beverage,1,15,15,UPI,Student,3
+CC-1173,2026-10-20,Tuesday,Evening,Samosa,Snack,1,15,15,UPI,Student,3
+CC-1174,2026-10-20,Tuesday,Evening,Filter coffee,Beverage,2,25,50,Cash,Student,3
+CC-1175,2026-10-21,Wednesday,Evening,Veg thali,Meal,1,80,80,UPI,Staff,3
+CC-1176,2026-10-21,Wednesday,Evening,Samosa,Snack,1,15,15,UPI,Student,3
+CC-1177,2026-10-21,Wednesday,Evening,Masala chai,Beverage,1,15,15,UPI,Student,3
+CC-1178,2026-10-21,Wednesday,Lunch,Masala chai,Beverage,1,15,15,Cash,Student,3
+CC-1179,2026-10-21,Wednesday,Lunch,Grilled sandwich,Snack,3,45,135,UPI,Student,3
+CC-1180,2026-10-21,Wednesday,Evening,Veg thali,Meal,2,80,160,UPI,Student,3
+CC-1181,2026-10-22,Thursday,Morning,Cold coffee,Beverage,1,60,60,UPI,Student,4
+CC-1182,2026-10-22,Thursday,Morning,Veg puff,Snack,2,20,40,UPI,Student,4
+CC-1183,2026-10-22,Thursday,Evening,Cold coffee,Beverage,1,60,60,UPI,Visitor,4
+CC-1184,2026-10-22,Thursday,Morning,Masala chai,Beverage,1,15,15,UPI,Student,4
+CC-1185,2026-10-22,Thursday,Evening,Filter coffee,Beverage,3,25,75,UPI,Student,4
+CC-1186,2026-10-22,Thursday,Lunch,Grilled sandwich,Snack,1,45,45,UPI,Student,4
+CC-1187,2026-10-22,Thursday,Evening,Masala chai,Beverage,2,15,30,UPI,Student,4
+CC-1188,2026-10-23,Friday,Morning,Filter coffee,Beverage,1,25,25,Cash,Student,4
+CC-1189,2026-10-23,Friday,Evening,Samosa,Snack,1,15,15,UPI,Staff,4
+CC-1190,2026-10-23,Friday,Morning,Samosa,Snack,2,15,30,UPI,Staff,4
+CC-1191,2026-10-23,Friday,Evening,Lime soda,Beverage,1,30,30,UPI,Student,4
+CC-1192,2026-10-23,Friday,Lunch,Paneer roll,Meal,2,60,120,UPI,Student,4
+CC-1193,2026-10-23,Friday,Evening,Masala chai,Beverage,3,15,45,UPI,Student,4
+CC-1194,2026-10-23,Friday,Morning,Masala chai,Beverage,1,15,15,UPI,Student,4
+CC-1195,2026-10-23,Friday,Lunch,Veg thali,Meal,1,80,80,Cash,Student,4
+CC-1196,2026-10-23,Friday,Morning,Masala chai,Beverage,1,15,15,Cash,Student,4
+CC-1197,2026-10-23,Friday,Evening,Masala chai,Beverage,1,15,15,Cash,Staff,4
+CC-1198,2026-10-23,Friday,Evening,Cold coffee,Beverage,2,60,120,UPI,Student,4
+CC-1199,2026-10-23,Friday,Lunch,Masala chai,Beverage,1,15,15,UPI,Student,4
+CC-1200,2026-10-23,Friday,Morning,Grilled sandwich,Snack,1,45,45,UPI,Staff,4
+CC-1201,2026-10-23,Friday,Morning,Gulab jamun,Dessert,2,30,60,UPI,Staff,4
+CC-1202,2026-10-23,Friday,Morning,Masala chai,Beverage,2,15,30,UPI,Student,4
+CC-1203,2026-10-24,Saturday,Morning,Samosa,Snack,1,15,15,Cash,Staff,4
+CC-1204,2026-10-24,Saturday,Lunch,Vada pav,Snack,1,25,25,UPI,Staff,4
+CC-1205,2026-10-24,Saturday,Evening,Masala chai,Beverage,1,15,15,UPI,Visitor,4
+CC-1206,2026-10-24,Saturday,Morning,Vada pav,Snack,1,25,25,UPI,Visitor,4
+CC-1207,2026-10-24,Saturday,Morning,Grilled sandwich,Snack,2,45,90,UPI,Staff,4
+CC-1208,2026-10-24,Saturday,Morning,Grilled sandwich,Snack,1,45,45,UPI,Staff,4
+CC-1209,2026-10-24,Saturday,Evening,Samosa,Snack,1,15,15,UPI,Student,4
+CC-1210,2026-10-24,Saturday,Evening,Masala chai,Beverage,1,15,15,UPI,Staff,4
+CC-1211,2026-10-24,Saturday,Lunch,Veg fried rice,Meal,1,70,70,UPI,Staff,4
+CC-1212,2026-10-25,Sunday,Lunch,Veg puff,Snack,1,20,20,UPI,Student,4
+CC-1213,2026-10-25,Sunday,Evening,Masala chai,Beverage,3,15,45,UPI,Student,4
+CC-1214,2026-10-26,Monday,Lunch,Veg fried rice,Meal,1,70,70,Card,Student,4
+CC-1215,2026-10-26,Monday,Lunch,Masala chai,Beverage,1,15,15,UPI,Staff,4
+CC-1216,2026-10-26,Monday,Evening,Filter coffee,Beverage,1,25,25,UPI,Student,4
+CC-1217,2026-10-26,Monday,Lunch,Veg thali,Meal,1,80,80,Card,Student,4
+CC-1218,2026-10-26,Monday,Morning,Masala chai,Beverage,1,15,15,UPI,Staff,4
+CC-1219,2026-10-26,Monday,Evening,Filter coffee,Beverage,1,25,25,UPI,Student,4
+CC-1220,2026-10-26,Monday,Lunch,Veg thali,Meal,3,80,240,UPI,Student,4
+CC-1221,2026-10-27,Tuesday,Morning,Masala chai,Beverage,2,15,30,Cash,Student,4
+CC-1222,2026-10-27,Tuesday,Morning,Brownie,Dessert,2,50,100,UPI,Student,4
+CC-1223,2026-10-27,Tuesday,Lunch,Veg fried rice,Meal,1,70,70,UPI,Student,4
+CC-1224,2026-10-27,Tuesday,Lunch,Vada pav,Snack,1,25,25,Cash,Staff,4
+CC-1225,2026-10-27,Tuesday,Morning,Cold coffee,Beverage,2,60,120,Cash,Student,4
+CC-1226,2026-10-27,Tuesday,Morning,Filter coffee,Beverage,1,25,25,UPI,Staff,4
+CC-1227,2026-10-27,Tuesday,Evening,Filter coffee,Beverage,2,25,50,UPI,Student,4
+CC-1228,2026-10-28,Wednesday,Lunch,Veg fried rice,Meal,2,70,140,UPI,Staff,4
+CC-1229,2026-10-28,Wednesday,Evening,Filter coffee,Beverage,1,25,25,UPI,Student,4
+CC-1230,2026-10-28,Wednesday,Evening,Grilled sandwich,Snack,2,45,90,UPI,Staff,4
+CC-1231,2026-10-28,Wednesday,Evening,Samosa,Snack,1,15,15,UPI,Staff,4
+CC-1232,2026-10-28,Wednesday,Evening,Masala chai,Beverage,1,15,15,Card,Student,4
+CC-1233,2026-10-28,Wednesday,Morning,Filter coffee,Beverage,3,25,75,UPI,Student,4
+CC-1234,2026-10-28,Wednesday,Evening,Masala chai,Beverage,1,15,15,UPI,Staff,4
+CC-1235,2026-10-28,Wednesday,Lunch,Veg puff,Snack,1,20,20,UPI,Student,4
+CC-1236,2026-10-28,Wednesday,Morning,Grilled sandwich,Snack,1,45,45,UPI,Student,4
+CC-1237,2026-10-28,Wednesday,Morning,Masala chai,Beverage,2,15,30,Cash,Student,4
+CC-1238,2026-10-28,Wednesday,Morning,Grilled sandwich,Snack,1,45,45,UPI,Staff,4
+CC-1239,2026-10-28,Wednesday,Evening,Vada pav,Snack,3,25,75,UPI,Student,4
+CC-1240,2026-10-28,Wednesday,Lunch,Cold coffee,Beverage,3,60,180,UPI,Student,4

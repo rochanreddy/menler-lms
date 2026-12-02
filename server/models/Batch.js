@@ -19,6 +19,14 @@ const batchSchema = new mongoose.Schema(
     // null keeps the curriculum's link, '' means none posted yet; a new batch
     // is created with ''. See utils/classLinks.js.
     classDriveUrl: { type: String, default: null, trim: true },
+
+    // Which set of assignments and projects this cohort hands in against.
+    // '' is the curriculum's own (what syncCurriculumAssignments.js derives
+    // from the Learning tree); a key such as 'kickstarter-v3' is a set defined
+    // in code (utils/workSets.js) whose rows carry their own brief and
+    // solution. Set by scripts/applyWorkSet.js; the sync script leaves any
+    // batch with a set alone, or it would put the curriculum's work back.
+    workSet: { type: String, default: '', trim: true },
   },
   { timestamps: true },
 );

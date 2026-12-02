@@ -8,6 +8,7 @@ import { Batch } from '../models/Batch.js';
 import { parseDocToModules } from '../utils/docparse.js';
 import { CURRICULUM_FILE_REFUSAL, MAX_CURRICULUM_BYTES, curriculumFileType, storeCurriculumFile } from '../utils/curriculumFiles.js';
 import { materialInBatch, scopeMaterials } from '../utils/materialScope.js';
+import { scopeWork } from '../utils/workSets.js';
 import { scopeClassLinks } from '../utils/classLinks.js';
 import { inView } from '../utils/studentBatches.js';
 
@@ -88,7 +89,7 @@ function forViewer(program, user, studentBatches) {
   if (user.role !== 'student') return p;
   const plain = typeof p.toObject === 'function' ? p.toObject() : p;
   const mine = (studentBatches || []).filter((b) => String(b.programId) === String(plain._id));
-  return scopeClassLinks(scopeMaterials(plain, mine), mine);
+  return scopeWork(scopeClassLinks(scopeMaterials(plain, mine), mine), mine);
 }
 
 /** A student's own unblocked batches, the one in view for a programme they
@@ -97,7 +98,7 @@ async function studentBatchesOf(req) {
   const { user } = req;
   if (user.role !== 'student') return [];
   const blocked = new Set((user.blocked?.batchIds || []).map(String));
-  const batches = await Batch.find({ studentIds: user._id }).select('programId startDate createdAt classDriveUrl').lean();
+  const batches = await Batch.find({ studentIds: user._id }).select('programId startDate createdAt classDriveUrl workSet').lean();
   return inView(batches.filter((b) => !blocked.has(String(b._id))), req.get('X-Active-Batch'));
 }
 
