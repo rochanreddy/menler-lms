@@ -3,8 +3,9 @@ import { requireAuth } from '../middleware/auth.js';
 import { Assignment } from '../models/Assignment.js';
 import { Submission } from '../models/Submission.js';
 import { Batch } from '../models/Batch.js';
-import { isMentorOfBatch, myBatchIds } from '../utils/access.js';
-import { onePerWork } from '../utils/studentBatches.js';
+import { isMentorOfBatch, myBatchIds, activeBatchId } from '../utils/access.js';
+import { onePerWork, setWorkInView } from '../utils/studentBatches.js';
+import { workSetFor } from '../utils/workSets.js';
 
 const router = Router();
 
@@ -14,12 +15,19 @@ router.get('/me', requireAuth, async (req, res) => {
   const batchIds = await myBatchIds(req.user);
   const [allAssignments, batches] = await Promise.all([
     Assignment.find({ batchId: { $in: batchIds } }),
-    Batch.find({ _id: { $in: batchIds } }).select('name startDate createdAt programId'),
+    Batch.find({ _id: { $in: batchIds } }).select('name startDate createdAt programId workSet'),
   ]);
   const subs = await Submission.find({ studentId: req.user._id, assignmentId: { $in: allAssignments.map((a) => a._id) }, isDeleted: false });
   const subBy = new Map(subs.map((s) => [s.assignmentId.toString(), s]));
   // The same work as the Assignments tab: each piece once, with its grade.
-  const assignments = req.user.role === 'student' ? onePerWork(allAssignments, (id) => subBy.get(id), batches) : allAssignments;
+  let assignments = allAssignments;
+  if (req.user.role === 'student') {
+    // Only the work this batch sets, so an old row and its replacement are not
+    // both listed. Anything handed in stays: this page is where its grade lives.
+    const mine = (id) => subBy.get(id);
+    const set = new Set(setWorkInView(allAssignments, batches, await activeBatchId(req), mine, workSetFor));
+    assignments = onePerWork(allAssignments.filter((a) => set.has(a) || mine(String(a._id))), mine, batches);
+  }
 
   // In the order the course runs, not the order the rows were written. This
   // used to be newest-first, which read as reverse once the curriculum's work
