@@ -17,7 +17,7 @@
 import { Batch } from '../models/Batch.js';
 import { Program } from '../models/Program.js';
 import { materialInBatch } from './materialScope.js';
-import { workSetFor } from './workSets.js';
+import { workSetFor, curriculumTitleOf } from './workSets.js';
 
 /**
  * Whether a row on this batch takes its PDFs from the curriculum. Not when
@@ -117,7 +117,7 @@ export async function attachWorkMaterials(assignments) {
   // its own files (a work set's, see utils/workSets.js) keeps them.
   return assignments.map((a) => {
     const batch = batchById.get(batchIdOf(a));
-    const hit = batch && curriculumFilesFor(a, batch) && byProgram.get(String(batch.programId))?.get(norm(a.title));
+    const hit = batch && curriculumFilesFor(a, batch) && byProgram.get(String(batch.programId))?.get(norm(workSetFor(batch.workSet)?.renameKept ? curriculumTitleOf(a.title) : a.title));
     const fromCurriculum = hit
       ? { ...hit, materials: hit.materials.filter((m) => materialInBatch(m, batch)).map(plain) }
       : NONE;

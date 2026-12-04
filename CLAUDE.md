@@ -393,6 +393,10 @@ The same mechanism carries the updated AI Generalist assignments
 six weekly assignments, one fictional case company. AI Generalist · Nov 2026 is
 on it and new Generalist intakes default to it; Sept 2026 is untouched.
 
+- **Names.** The set's rows read `Weekly Assignment n · …` (once `A1 · …`,
+  kept as `formerTitles`) and its projects `Project n · …`. The curriculum still
+  says `Milestone Project n · …`; `curriculumTitleOf()` maps back for the PDFs
+  and for showing one piece of work once across two batches.
 - **The Milestone Projects stay.** `keepCurriculum` keeps the curriculum's four
   project rows (created if a batch has none) with their PDFs; only the weekly
   assignments are replaced.

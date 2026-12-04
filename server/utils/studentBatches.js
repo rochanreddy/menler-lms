@@ -16,6 +16,8 @@
 // both would see every title twice, one of them looking unsubmitted. onePerWork
 // shows each title once, on the row that holds their work.
 
+import { curriculumTitleOf } from './workSets.js';
+
 const idOf = (x) => String(x?._id || x || '');
 const startOf = (b) => new Date(b?.startDate || b?.createdAt || 0).getTime();
 
@@ -59,7 +61,7 @@ export function setWorkInView(assignments, batches, activeId, submissionOf, work
     const b = batchById.get(idOf(a.batchId));
     if (!b) return true;
     const set = workSetFor(b.workSet);
-    if (set?.dropOldFiles && !set.work.some((w) => w.title === a.title) && !(set.keepCurriculum && set.keepCurriculum(a))) return false;
+    if (set?.dropOldFiles && !set.work.some((w) => w.title === a.title || w.formerTitles?.includes(a.title)) && !(set.keepCurriculum && set.keepCurriculum(a))) return false;
     if (!active || idOf(b.programId) !== idOf(active.programId)) return true;
     return (b.workSet || '') === (active.workSet || '');
   });
@@ -88,7 +90,7 @@ export function onePerWork(assignments, submissionOf, batches) {
   for (const a of assignments) {
     const batch = batchById.get(idOf(a.batchId));
     // A row whose batch is unknown is never merged with anything.
-    const key = batch ? `${idOf(batch.programId)}\u0000${a.title}` : idOf(a);
+    const key = batch ? `${idOf(batch.programId)}\u0000${curriculumTitleOf(a.title)}` : idOf(a);
     const have = best.get(key);
     if (!have) { best.set(key, a); continue; }
     const [work, start] = rank(a);

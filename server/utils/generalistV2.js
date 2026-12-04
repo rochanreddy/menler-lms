@@ -80,7 +80,9 @@ const ITEMS = [
   },
 ];
 
-const titleOf = (it) => `${it.code} · ${it.name}`;
+const titleOf = (it) => `Weekly Assignment ${it.week} · ${it.name}`;
+// What the row was called before: applyWorkSet renames it in place.
+const formerTitlesOf = (it) => [`${it.code} · ${it.name}`];
 
 const describe = (it) => [
   `**${titleOf(it)}** · ${it.sessions} · ${it.effort}`,
@@ -109,6 +111,7 @@ export const GENERALIST_V2_WORK = ITEMS.map((it) => ({
   name: it.name,
   type: 'assignment',
   title: titleOf(it),
+  formerTitles: formerTitlesOf(it),
   description: describe(it),
   week: it.week,
   session: it.week, // what the Learning pointer groups on: a Generalist module is a week

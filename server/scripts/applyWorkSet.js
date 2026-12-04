@@ -91,9 +91,10 @@ export async function applyWorkSet(batch, key, { apply = false, log = console.lo
     return urls.get(rel);
   };
 
-  const keepTitles = new Set(set.work.map((w) => w.title));
+  const keepTitles = new Set(set.work.flatMap((w) => [w.title, ...(w.formerTitles || [])]));
   for (const w of set.work) {
     const want = {
+      title: w.title,
       type: w.type,
       description: w.description,
       week: w.week,
@@ -109,12 +110,13 @@ export async function applyWorkSet(batch, key, { apply = false, log = console.lo
       solutionUrl: w.solution ? await urlOf(w.solution) : '',
       materials: await Promise.all((w.starters || []).map(async (s) => ({ url: await urlOf(s.file), name: s.name, kind: 'resource' }))),
     };
-    const existing = await Assignment.findOne({ batchId: batch._id, title: w.title });
+    const existing = await Assignment.findOne({ batchId: batch._id, title: w.title })
+      || await Assignment.findOne({ batchId: batch._id, title: { $in: w.formerTitles || [] } });
     if (!existing) {
       log(`   + ${w.type.padEnd(10)} ${w.groupLabel}  ${w.title}`);
       log(`       rubric ${w.rubricClass} · needs ${w.requiredDriveTypes.join(', ')}${w.allowHtml ? ' · html allowed' : ''} · ${w.deliverables.length} deliverables · ${(w.starters || []).length} starter file(s)${w.brief ? '' : ' · no PDF'}`);
       tally.created++;
-      if (apply) await Assignment.create({ batchId: batch._id, title: w.title, startDate: null, dueDate: null, ...want });
+      if (apply) await Assignment.create({ batchId: batch._id, startDate: null, dueDate: null, ...want });
       continue;
     }
     // What the admin uploaded or removed by hand is not the set's to overwrite.
@@ -137,13 +139,21 @@ export async function applyWorkSet(batch, key, { apply = false, log = console.lo
   const curriculumItems = kick ? kick.build(program) : [];
   const curriculumTitles = new Set(curriculumItems.map((it) => it.title));
   for (const it of set.keepCurriculum ? curriculumItems.filter(set.keepCurriculum) : []) {
-    keepTitles.add(it.title);
-    if (await Assignment.exists({ batchId: batch._id, title: it.title })) { log(`   = kept (curriculum ${it.type}): ${it.title}`); tally.kept++; continue; }
-    log(`   + ${it.type.padEnd(10)} ${it.groupLabel}  ${it.title}  (from the curriculum)`);
+    const title = set.renameKept ? set.renameKept(it.title) : it.title;
+    keepTitles.add(title).add(it.title);
+    if (await Assignment.exists({ batchId: batch._id, title })) { log(`   = kept (curriculum ${it.type}): ${title}`); tally.kept++; continue; }
+    const former = await Assignment.findOne({ batchId: batch._id, title: it.title }).select('_id');
+    if (former) {
+      log(`   ~ ${it.type.padEnd(10)} ${it.title} → ${title}`);
+      tally.updated++;
+      if (apply) await Assignment.updateOne({ _id: former._id }, { $set: { title } });
+      continue;
+    }
+    log(`   + ${it.type.padEnd(10)} ${it.groupLabel}  ${title}  (from the curriculum)`);
     tally.created++;
     if (apply) {
       await Assignment.create({
-        batchId: batch._id, title: it.title, type: it.type, description: it.description, week: it.week, groupLabel: it.groupLabel,
+        batchId: batch._id, title, type: it.type, description: it.description, week: it.week, groupLabel: it.groupLabel,
         rubricClass: it.rubricClass, deliverables: it.deliverables, taught: it.taught, requiredDriveTypes: it.requiredDriveTypes, allowHtml: it.allowHtml,
         startDate: null, dueDate: null,
       });

@@ -20,6 +20,12 @@ import { bareTitle } from './programmes.js';
 import { KICKSTARTER_V3, KICKSTARTER_V3_WORK } from './kickstarterV3.js';
 import { GENERALIST_V2, GENERALIST_V2_WORK } from './generalistV2.js';
 
+// A set may show the curriculum's Milestone Projects under a shorter name.
+// The curriculum keeps the long one, which is what files and the same work in
+// another batch are matched on.
+export const shortProjectTitle = (title) => String(title || '').replace(/^Milestone Project (\d+) ·/, 'Project $1 ·');
+export const curriculumTitleOf = (title) => String(title || '').replace(/^Project (\d+) ·/, 'Milestone Project $1 ·');
+
 export const WORK_SETS = {
   [KICKSTARTER_V3]: {
     programme: 'kickstarter',
@@ -39,6 +45,7 @@ export const WORK_SETS = {
     unit: 'Week',
     cardNote: 'each card carries the brief',
     keepCurriculum: (item) => item.type === 'project',
+    renameKept: shortProjectTitle,
     // The old weekly rows a student handed in against stay (their grade hangs
     // off them) but lose the old brief and solution PDFs: utils/workMaterials.js.
     dropOldFiles: true,
