@@ -118,10 +118,14 @@ test('viewing Nov they see A1–A6 and the projects, never the old weekly rows',
   assert.deepEqual(idsOf(out), ['a1', 'k1', 'mp1n']);
 });
 
-test('handed-in work shows whichever batch is in view', () => {
-  const mine = (id) => (id === 'old2n' || id === 'old1' ? { status: 'graded' } : null);
-  assert.ok(idsOf(setWorkInView(rows, [gSept, gNov], 'gn', mine, workSetFor)).includes('old1'));
-  assert.ok(idsOf(setWorkInView(rows, [gSept, gNov], 'gs', mine, workSetFor)).includes('old2n'));
+test('handed-in work shows from either batch, except what the new set retires', () => {
+  const mine = (id) => (['old1', 'old2n', 'mp1s'].includes(id) ? { status: 'graded' } : null);
+  const inNov = idsOf(setWorkInView(rows, [gSept, gNov], 'gn', mine, workSetFor));
+  assert.ok(inNov.includes('mp1s'), 'a handed-in project still shows');
+  assert.ok(!inNov.includes('old1') && !inNov.includes('old2n'), 'old weekly rows are gone from Nov');
+  const inSept = idsOf(setWorkInView(rows, [gSept, gNov], 'gs', mine, workSetFor));
+  assert.ok(inSept.includes('old1'), 'Sept keeps its own');
+  assert.ok(!inSept.includes('old2n'));
 });
 
 test('a Nov-only student never sees an old weekly row they did not hand in', () => {

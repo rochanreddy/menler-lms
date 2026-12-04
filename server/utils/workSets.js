@@ -49,6 +49,9 @@ export const WORK_SETS = {
     // The old weekly rows a student handed in against stay (their grade hangs
     // off them) but lose the old brief and solution PDFs: utils/workMaterials.js.
     dropOldFiles: true,
+    // The earlier weekly rows: off the student's screen even where handed in
+    // (utils/studentBatches.js). Their grades stay on the Grades page.
+    retired: (item) => /^Weekly Assignment:/i.test(item.title),
   },
 };
 

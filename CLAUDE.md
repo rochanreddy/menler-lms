@@ -677,8 +677,9 @@ and projects, grades, class reviews owed, doubt sessions, notifications, chat
 curriculum's set and Nov on `generalist-v2`, so a student in both saw the union
 (the old six and A1–A6 together). `setWorkInView()` narrows the Assignments tab
 to the work set of the batch in view, for that programme only; anything they
-handed in shows from either side, and an old weekly row left on a
-`dropOldFiles` batch is hidden from anyone who did not submit to it. Batches on
+handed in shows from either side, except what a set `retired`s: the old weekly
+rows are off the Nov Assignments tab even for who handed them in (grades stay
+on the Grades page). Batches on
 the same set behave exactly as before.
 
 **Each piece of work shows once.** Every batch has its own row per title, so

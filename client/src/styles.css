@@ -507,6 +507,10 @@ a:focus-visible,
 /* The stacked-form margin would double up against the grid gap. */
 .field-grid > label { margin: 0; min-width: 0; }
 
+/* A file-picking <label> dressed as a button: .panel label must not restyle it. */
+.panel label.btn { display: inline-flex; margin: 0; color: #fff; font-weight: 600; }
+.panel label.btn.quiet { color: var(--ink-2); }
+
 /* A native <input type="file"> button can't be restyled directly, so it's hidden
    and triggered by a real .btn instead — the chosen name renders alongside it. */
 .file-picker { display: flex; align-items: center; gap: 12px; margin-top: 5px; }

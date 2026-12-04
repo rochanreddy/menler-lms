@@ -43,8 +43,11 @@ export default function BriefsManager({ program, batches, onClose }) {
     setBusy('');
   }
 
+  // A batch on the new set keeps a few old "Weekly Assignment: …" rows only
+  // because students handed in against them. Nothing to upload there.
+  const onNewSet = (rows || []).some((r) => /^Weekly Assignment \d+ ·/.test(r.title));
   const shown = (rows || [])
-    .filter((r) => r.type === type)
+    .filter((r) => r.type === type && !(onNewSet && r.title.startsWith('Weekly Assignment:')))
     .sort((a, b) => (a.week ?? 99) - (b.week ?? 99) || a.title.localeCompare(b.title, undefined, { numeric: true }));
 
   return (

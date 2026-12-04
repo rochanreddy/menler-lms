@@ -45,11 +45,10 @@ export function inView(batches, wanted) {
  * The work a student is SET, for the batch in view. Two batches of one
  * programme on different work sets (Sept on the curriculum's, Nov on
  * generalist-v2) set different work, so a student in both sees the set of the
- * batch the dropdown picks, not the union. Never hidden, whatever is in view:
- * a row they handed in against, and anything of another programme. A row of
- * a set that drops the old work (dropOldFiles) that is not the set's own —
- * an old weekly row kept only because someone else submitted to it — is
- * hidden from a student who never handed it in.
+ * batch the dropdown picks, not the union. Work they handed in still shows,
+ * and so does anything of another programme. The exception is what a set
+ * retires (the old weekly assignments on Nov): that is gone from its batch,
+ * and from the view of it, handed in or not.
  *
  * @param workSetFor (key) => the set definition or null (utils/workSets.js)
  */
@@ -57,12 +56,12 @@ export function setWorkInView(assignments, batches, activeId, submissionOf, work
   const batchById = new Map((batches || []).map((b) => [idOf(b), b]));
   const active = batchById.get(idOf(activeId));
   return assignments.filter((a) => {
-    if (submissionOf(idOf(a))) return true;
     const b = batchById.get(idOf(a.batchId));
     if (!b) return true;
-    const set = workSetFor(b.workSet);
-    if (set?.dropOldFiles && !set.work.some((w) => w.title === a.title || w.formerTitles?.includes(a.title)) && !(set.keepCurriculum && set.keepCurriculum(a))) return false;
-    if (!active || idOf(b.programId) !== idOf(active.programId)) return true;
+    const inViewProgramme = Boolean(active) && idOf(b.programId) === idOf(active.programId);
+    if (workSetFor(b.workSet)?.retired?.(a)) return false;
+    if (inViewProgramme && workSetFor(active.workSet)?.retired?.(a)) return false;
+    if (submissionOf(idOf(a)) || !inViewProgramme) return true;
     return (b.workSet || '') === (active.workSet || '');
   });
 }
