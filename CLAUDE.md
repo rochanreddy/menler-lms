@@ -92,6 +92,14 @@ cd server && npm run test:flows # drives all three roles against a RUNNING serve
 cd server && npm run test:rubric # the grading rubric's arithmetic, the curriculum
                                # classifier, the link checker's refusals and the
                                # duplicate detector. No network, no DB, no API key.
+cd server && node scripts/addGeneralistTopics.js           # dry run; --apply appends the
+                               # Generalist "Key topics covered" bullets live is missing
+                               # from curricula.js. Never rewrites a body or an id, so
+                               # admin edits and progress survive (needs CONFIRM_DB).
+cd server && node scripts/retireGeneralistTopics.js        # dry run; --apply removes or
+                               # rewords the bullets the revised syllabus retired (VAPI,
+                               # Cursor, Bolt.new, Routines → Scheduled Tasks), in
+                               # curricula.js and live alike (needs CONFIRM_DB).
 cd server && node scripts/seedContent.js Engineering       # seed:content for one programme,
                                # leaving the other trees untouched (needs CONFIRM_DB)
 cd server && npm run calibrate  # does the rubric agree with the mentors? Compares
@@ -377,6 +385,24 @@ AI Kickstarter · Nov 2026 is the first; Sept 2026 stays on the curriculum's set
   example quotes numbers computed from the generated dataset.
 - `applyWorkSet.js` removes only rows whose title is one of the curriculum's
   work titles AND that have no submission. Rules in `tests/workSets.test.js`.
+
+### Generalist v2: A1–A6 on the Nivaas Stays case
+
+The same mechanism carries the updated AI Generalist assignments
+([utils/generalistV2.js](server/utils/generalistV2.js), key `generalist-v2`):
+six weekly assignments, one fictional case company. AI Generalist · Nov 2026 is
+on it and new Generalist intakes default to it; Sept 2026 is untouched.
+
+- **The Milestone Projects stay.** `keepCurriculum` keeps the curriculum's four
+  project rows (created if a batch has none) with their PDFs; only the weekly
+  assignments are replaced.
+- **The old docs are gone for the batch.** In Learning each `Weekly Assignment: …`
+  chapter becomes a pointer to that week's A-row, with its brief, solution and
+  notes cleared (`scopeWork`). An old weekly row kept because someone handed in
+  against it no longer resolves the old PDFs either (`dropOldFiles`,
+  `curriculumFilesFor()` in workMaterials.js).
+- **A1–A6 have no PDF yet**: the source is a one-page summary, so the card's
+  text is the brief and the chip reads "No brief yet" until one is added.
 
 ### Programme names
 

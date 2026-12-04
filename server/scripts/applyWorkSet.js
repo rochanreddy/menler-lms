@@ -103,14 +103,16 @@ export async function applyWorkSet(batch, key, { apply = false, log = console.lo
       taught: w.taught,
       requiredDriveTypes: w.requiredDriveTypes,
       allowHtml: w.allowHtml,
-      briefUrl: await urlOf(w.brief),
-      solutionUrl: await urlOf(w.solution),
-      materials: await Promise.all(w.starters.map(async (s) => ({ url: await urlOf(s.file), name: s.name, kind: 'resource' }))),
+      // A set with no PDF for a row (Generalist v2) leaves the slot empty,
+      // which the card shows as "No brief yet" rather than the curriculum's.
+      briefUrl: w.brief ? await urlOf(w.brief) : '',
+      solutionUrl: w.solution ? await urlOf(w.solution) : '',
+      materials: await Promise.all((w.starters || []).map(async (s) => ({ url: await urlOf(s.file), name: s.name, kind: 'resource' }))),
     };
     const existing = await Assignment.findOne({ batchId: batch._id, title: w.title });
     if (!existing) {
       log(`   + ${w.type.padEnd(10)} ${w.groupLabel}  ${w.title}`);
-      log(`       rubric ${w.rubricClass} · needs ${w.requiredDriveTypes.join(', ')}${w.allowHtml ? ' · html allowed' : ''} · ${w.deliverables.length} deliverables · ${w.starters.length} starter file(s)`);
+      log(`       rubric ${w.rubricClass} · needs ${w.requiredDriveTypes.join(', ')}${w.allowHtml ? ' · html allowed' : ''} · ${w.deliverables.length} deliverables · ${(w.starters || []).length} starter file(s)${w.brief ? '' : ' · no PDF'}`);
       tally.created++;
       if (apply) await Assignment.create({ batchId: batch._id, title: w.title, startDate: null, dueDate: null, ...want });
       continue;
@@ -125,9 +127,26 @@ export async function applyWorkSet(batch, key, { apply = false, log = console.lo
     if (apply) { Object.assign(existing, want); await existing.save(); }
   }
 
-  // The curriculum's own work on this batch, which the set replaces.
+  // The curriculum's own work on this batch, which the set replaces — except
+  // what the set keeps (Generalist v2 keeps the Milestone Projects): those
+  // rows are left exactly as they are, and created as the sync would if the
+  // batch is new and has none.
   const kick = PROGRAMS.find((p) => bareTitle(p.title).toLowerCase().includes(set.programme));
-  const curriculumTitles = new Set(kick ? kick.build(program).map((it) => it.title) : []);
+  const curriculumItems = kick ? kick.build(program) : [];
+  const curriculumTitles = new Set(curriculumItems.map((it) => it.title));
+  for (const it of set.keepCurriculum ? curriculumItems.filter(set.keepCurriculum) : []) {
+    keepTitles.add(it.title);
+    if (await Assignment.exists({ batchId: batch._id, title: it.title })) { log(`   = kept (curriculum ${it.type}): ${it.title}`); tally.kept++; continue; }
+    log(`   + ${it.type.padEnd(10)} ${it.groupLabel}  ${it.title}  (from the curriculum)`);
+    tally.created++;
+    if (apply) {
+      await Assignment.create({
+        batchId: batch._id, title: it.title, type: it.type, description: it.description, week: it.week, groupLabel: it.groupLabel,
+        rubricClass: it.rubricClass, deliverables: it.deliverables, taught: it.taught, requiredDriveTypes: it.requiredDriveTypes, allowHtml: it.allowHtml,
+        startDate: null, dueDate: null,
+      });
+    }
+  }
   const others = await Assignment.find({ batchId: batch._id, title: { $nin: [...keepTitles] } }).select('title type startDate dueDate');
   for (const a of others) {
     if (!curriculumTitles.has(a.title)) { log(`   = kept (not the curriculum's, made by hand): ${a.title}`); tally.kept++; continue; }

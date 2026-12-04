@@ -17,6 +17,20 @@
 import { Batch } from '../models/Batch.js';
 import { Program } from '../models/Program.js';
 import { materialInBatch } from './materialScope.js';
+import { workSetFor } from './workSets.js';
+
+/**
+ * Whether a row on this batch takes its PDFs from the curriculum. Not when
+ * the batch is on a set that drops the old files (Generalist v2): its old
+ * weekly rows stay only because a student handed in against them, and the
+ * old brief must not come back through them. What the set keeps (the
+ * Milestone Projects) still resolves.
+ */
+export function curriculumFilesFor(row, batch) {
+  const set = workSetFor(batch?.workSet);
+  if (!set?.dropOldFiles) return true;
+  return Boolean(set.keepCurriculum && set.keepCurriculum(row));
+}
 
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -81,7 +95,7 @@ export async function attachWorkMaterials(assignments) {
   if (!assignments.length) return assignments;
 
   const batchIds = [...new Set(assignments.map(batchIdOf).filter(Boolean))];
-  const batches = await Batch.find({ _id: { $in: batchIds } }).select('programId createdAt').lean();
+  const batches = await Batch.find({ _id: { $in: batchIds } }).select('programId createdAt workSet').lean();
   const programIds = [...new Set(batches.map((b) => String(b.programId || '')).filter(Boolean))];
   if (!programIds.length) return assignments.map((a) => withOwnFiles(a));
 
@@ -103,7 +117,7 @@ export async function attachWorkMaterials(assignments) {
   // its own files (a work set's, see utils/workSets.js) keeps them.
   return assignments.map((a) => {
     const batch = batchById.get(batchIdOf(a));
-    const hit = batch && byProgram.get(String(batch.programId))?.get(norm(a.title));
+    const hit = batch && curriculumFilesFor(a, batch) && byProgram.get(String(batch.programId))?.get(norm(a.title));
     const fromCurriculum = hit
       ? { ...hit, materials: hit.materials.filter((m) => materialInBatch(m, batch)).map(plain) }
       : NONE;

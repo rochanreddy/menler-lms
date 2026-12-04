@@ -15,7 +15,8 @@ import path from 'node:path';
 
 import { KICKSTARTER_V3, KICKSTARTER_V3_WORK } from '../utils/kickstarterV3.js';
 import { scopeWork, pointerBody, workSetFor, defaultWorkSetFor } from '../utils/workSets.js';
-import { withOwnFiles } from '../utils/workMaterials.js';
+import { withOwnFiles, curriculumFilesFor } from '../utils/workMaterials.js';
+import { GENERALIST_V2, GENERALIST_V2_WORK } from '../utils/generalistV2.js';
 import { CLASS_KEYS } from '../utils/rubric.js';
 
 const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/curriculum-pdfs');
@@ -112,7 +113,7 @@ test('a curriculum row with no files of its own resolves exactly as before', () 
 test('new Kickstarter intakes default to v3; other programmes to their curriculum', () => {
   assert.equal(defaultWorkSetFor('AI Kickstarter'), KICKSTARTER_V3);
   assert.equal(defaultWorkSetFor('Kickstarter'), KICKSTARTER_V3, 'a database seeded before the rename');
-  assert.equal(defaultWorkSetFor('AI Generalist'), '');
+  assert.equal(defaultWorkSetFor('AI Generalist'), GENERALIST_V2);
   assert.equal(defaultWorkSetFor('AI Engineering Fellowship - FDE'), '');
   assert.equal(workSetFor('nope'), null);
 });
@@ -120,4 +121,63 @@ test('new Kickstarter intakes default to v3; other programmes to their curriculu
 test('the pointer falls back to the whole set when a module has no session number', () => {
   const body = pointerBody(workSetFor(KICKSTARTER_V3), null);
   assert.match(body, /Project 04 · Red Team/);
+});
+
+// ── AI Generalist v2: A1–A6 replace the weekly assignments, projects stay ───
+const gTree = () => ({
+  title: 'AI Generalist',
+  modules: [
+    { title: 'WEEK 1 · UNDERSTAND AI · See the Landscape Clearly', chapters: [
+      { _id: 'c1', title: 'S1 · Week 1: How AI Actually Works', topics: [{ _id: 'k1', title: 'Key topics covered', body: 'topics', readingUrl: '/uploads/ebook' }] },
+      { _id: 'c2', title: 'Weekly Assignment: My AI Landscape Report', description: 'old brief', readingUrl: '/uploads/old', notesUrl: '/uploads/oldsol', materials: [{ url: '/uploads/n' }],
+        topics: [{ _id: 's1', title: 'Submission', body: 'Submit as: PDF', readingUrl: '/uploads/old2' }] },
+    ] },
+    { title: 'WEEK 2 · TALK WITH AI', chapters: [
+      { _id: 'c3', title: 'Milestone Project 1 · My Claude OS', description: 'project brief', readingUrl: '/uploads/p1', topics: [{ _id: 's2', title: 'Submission', body: 'criteria' }] },
+    ] },
+  ],
+});
+const gNov = { _id: 'gn', workSet: GENERALIST_V2 };
+
+test('Generalist v2 is six assignments, one a week, each with a checklist', () => {
+  assert.deepEqual(GENERALIST_V2_WORK.map((w) => w.code), ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']);
+  assert.deepEqual(GENERALIST_V2_WORK.map((w) => w.week), [1, 2, 3, 4, 5, 6]);
+  for (const w of GENERALIST_V2_WORK) {
+    assert.equal(w.type, 'assignment');
+    assert.ok(CLASS_KEYS.includes(w.rubricClass), w.title);
+    assert.ok(w.deliverables.length >= 4, w.title);
+    assert.equal(w.brief, '', 'no PDF exists yet, so the card must say so rather than show an old one');
+  }
+});
+
+test('a v2 batch sees the old weekly assignment as a pointer with its PDFs gone; projects untouched', () => {
+  const out = scopeWork(gTree(), [gNov]);
+  const [session, work] = out.modules[0].chapters;
+  assert.equal(session.topics[0].body, 'topics');
+  assert.equal(session.topics[0].readingUrl, '/uploads/ebook');
+  assert.equal(work._id, 'c2');
+  assert.equal(work.readingUrl, '');
+  assert.equal(work.notesUrl, '');
+  assert.deepEqual(work.materials, []);
+  assert.match(work.description, /A1 · AI Decision Memo/);
+  assert.doesNotMatch(work.description, /A2 ·/, 'only that week\'s work');
+  assert.equal(work.topics[0]._id, 's1', 'ids kept');
+  assert.equal(work.topics[0].readingUrl, '');
+  assert.match(work.topics[0].body, /Week 1's work/);
+  const project = out.modules[1].chapters[0];
+  assert.equal(project.description, 'project brief');
+  assert.equal(project.readingUrl, '/uploads/p1');
+});
+
+test('a September Generalist batch is untouched, and so is a student in both', () => {
+  const t = gTree();
+  assert.equal(scopeWork(t, [sept]), t);
+  assert.equal(scopeWork(t, [sept, gNov]), t);
+});
+
+test('on a v2 batch only the kept projects resolve curriculum PDFs', () => {
+  assert.equal(curriculumFilesFor({ type: 'assignment', title: 'Weekly Assignment: X' }, gNov), false);
+  assert.equal(curriculumFilesFor({ type: 'project', title: 'Milestone Project 1 · My Claude OS' }, gNov), true);
+  assert.equal(curriculumFilesFor({ type: 'assignment' }, sept), true);
+  assert.equal(curriculumFilesFor({ type: 'assignment' }, nov), true, 'Kickstarter v3 resolves as before');
 });
