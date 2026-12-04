@@ -404,6 +404,16 @@ on it and new Generalist intakes default to it; Sept 2026 is untouched.
 - **A1–A6 have no PDF yet**: the source is a one-page summary, so the card's
   text is the brief and the chip reads "No brief yet" until one is added.
 
+### Briefs & solutions, per batch
+
+Admin → Programs → **Briefs & solutions**
+([BriefsManager](client/src/components/BriefsManager.jsx)): pick a batch, then
+upload, replace or remove the brief and the solution of each assignment and
+project (`PATCH /assignments/:id/files`). It writes that batch's row only. A
+slot touched here is listed in `Assignment.adminFiles` and is final: the
+curriculum's file no longer shows through it and `applyWorkSet.js` leaves it
+alone. Learning → Content still shows the curriculum's own files.
+
 ### Programme names
 
 The programmes read **AI Kickstarter**, **AI Generalist** and **AI Engineering

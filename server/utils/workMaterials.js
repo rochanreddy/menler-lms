@@ -133,10 +133,12 @@ export async function attachWorkMaterials(assignments) {
 export function withOwnFiles(a, fromCurriculum = NONE) {
   const own = (a.materials || []).filter((m) => m && m.url).map(plain);
   const seen = new Set(own.map((m) => m.url));
+  // A slot the admin set or removed stands as it is, empty included.
+  const slot = (name, field) => ((a.adminFiles || []).includes(name) ? a[field] || '' : a[field] || fromCurriculum[field] || '');
   return {
     ...a,
-    briefUrl: a.briefUrl || fromCurriculum.briefUrl || '',
-    solutionUrl: a.solutionUrl || fromCurriculum.solutionUrl || '',
+    briefUrl: slot('brief', 'briefUrl'),
+    solutionUrl: slot('solution', 'solutionUrl'),
     materials: [...own, ...(fromCurriculum.materials || []).filter((m) => !seen.has(m.url))],
   };
 }

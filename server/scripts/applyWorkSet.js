@@ -117,6 +117,8 @@ export async function applyWorkSet(batch, key, { apply = false, log = console.lo
       if (apply) await Assignment.create({ batchId: batch._id, title: w.title, startDate: null, dueDate: null, ...want });
       continue;
     }
+    // What the admin uploaded or removed by hand is not the set's to overwrite.
+    for (const slot of existing.adminFiles || []) delete want[`${slot}Url`];
     const changed = Object.entries(want).filter(([k, v]) => {
       const cur = existing[k]?.toObject ? existing[k].toObject() : existing[k];
       return Array.isArray(v) ? !sameList(Array.isArray(cur) ? cur.map((x) => (x && typeof x === 'object' ? { url: x.url, name: x.name, kind: x.kind } : x)) : cur, v) : (cur ?? null) !== (v ?? null);

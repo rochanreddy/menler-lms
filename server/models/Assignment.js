@@ -80,6 +80,11 @@ const assignmentSchema = new mongoose.Schema(
       default: [],
     },
 
+    // Which of 'brief' / 'solution' the admin has set or removed by hand for
+    // this batch. Such a slot is final: no curriculum file shows through it and
+    // scripts/applyWorkSet.js leaves it alone.
+    adminFiles: { type: [String], enum: ['brief', 'solution'], default: [] },
+
     // Stamps for the two reminder mails (utils/assignmentReminders.js), each
     // claimed atomically before the mail goes out so a restart or a second
     // instance cannot send it twice.

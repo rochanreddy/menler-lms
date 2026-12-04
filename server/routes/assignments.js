@@ -77,6 +77,25 @@ router.post('/', requireAuth, async (req, res) => {
   res.status(201).json({ assignment });
 });
 
+// PATCH /api/lms/assignments/:id/files — admin puts up or removes (url '') the
+// brief or the solution of one batch's row. The PDF goes up through /uploads.
+router.patch('/:id/files', requireAuth, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: 'Forbidden.' });
+  const { slot, url = '' } = req.body || {};
+  if (!['brief', 'solution'].includes(slot)) return res.status(400).json({ error: 'slot must be brief or solution.' });
+  if (typeof url !== 'string' || (url && !/^\/uploads\/[a-f0-9]{24}$/i.test(url))) {
+    return res.status(400).json({ error: 'Upload the PDF first.' });
+  }
+  const a = await Assignment.findByIdAndUpdate(
+    req.params.id,
+    { $set: { [`${slot}Url`]: url }, $addToSet: { adminFiles: slot } },
+    { new: true },
+  );
+  if (!a) return res.status(404).json({ error: 'Assignment not found.' });
+  const [assignment] = await attachWorkMaterials([a.toObject()]);
+  res.json({ assignment });
+});
+
 // GET /api/lms/assignments/:id
 router.get('/:id', requireAuth, async (req, res) => {
   const a = await Assignment.findById(req.params.id).populate('batchId', 'name');

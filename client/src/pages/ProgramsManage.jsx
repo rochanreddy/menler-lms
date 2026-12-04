@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import Empty from '../components/Empty.jsx';
 import CurriculumEditor from '../components/CurriculumEditor.jsx';
 import MaterialsManager from '../components/MaterialsManager.jsx';
+import BriefsManager from '../components/BriefsManager.jsx';
 
 // Admin: create + list programs, and manage each program's curriculum (upload
 // docs → auto-structured lessons students see in Learning).
@@ -20,6 +21,8 @@ export default function ProgramsManage() {
   // programId whose reading materials are open: the drop-and-done page.
   const [materials, setMaterials] = useState(null);
   const [batches, setBatches] = useState([]);
+  // The programme whose assignment and project files are open.
+  const [briefs, setBriefs] = useState(null);
   // Per-programme "add a cohort" draft, keyed by programme id.
   const [draft, setDraft] = useState({});
 
@@ -40,6 +43,9 @@ export default function ProgramsManage() {
   }
 
   if (materials) return <MaterialsManager programId={materials} onClose={() => { setMaterials(null); load(); }} />;
+  if (briefs) {
+    return <BriefsManager program={briefs} batches={batches.filter((b) => String(b.programId) === String(briefs._id))} onClose={() => setBriefs(null)} />;
+  }
   if (editing) {
     return (
       <CurriculumEditor
@@ -114,6 +120,7 @@ export default function ProgramsManage() {
             </div>
             {isAdmin && (
               <div className="row-actions">
+                <button className="btn sm quiet" onClick={() => setBriefs(p)}>Briefs &amp; solutions</button>
                 <button className="btn sm quiet" onClick={() => setMaterials(p._id)}>Teacher notes</button>
                 <button className="btn sm" onClick={() => setEditing({ programId: p._id })}>Manage curriculum</button>
               </div>
