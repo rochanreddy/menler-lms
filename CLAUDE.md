@@ -659,6 +659,14 @@ and projects, grades, class reviews owed, doubt sessions, notifications, chat
 `viewBatchIds(req)`; anything a student owes or has handed in stays on
 `myBatchIds`, or switching would hide it.
 
+**Except where the two batches set different work.** Sept Generalist is on the
+curriculum's set and Nov on `generalist-v2`, so a student in both saw the union
+(the old six and A1–A6 together). `setWorkInView()` narrows the Assignments tab
+to the work set of the batch in view, for that programme only; anything they
+handed in shows from either side, and an old weekly row left on a
+`dropOldFiles` batch is hidden from anyone who did not submit to it. Batches on
+the same set behave exactly as before.
+
 **Each piece of work shows once.** Every batch has its own row per title, so
 `onePerWork()` ([utils/studentBatches.js](server/utils/studentBatches.js)) keeps
 one per title per programme: the row holding their work, else the newest

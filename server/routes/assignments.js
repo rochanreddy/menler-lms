@@ -3,10 +3,11 @@ import { requireAuth } from '../middleware/auth.js';
 import { Assignment } from '../models/Assignment.js';
 import { Submission } from '../models/Submission.js';
 import { Batch } from '../models/Batch.js';
-import { canAccessBatch, isMentorOfBatch, myBatchIds, isBlockedFromAssignment } from '../utils/access.js';
+import { canAccessBatch, isMentorOfBatch, myBatchIds, isBlockedFromAssignment, activeBatchId } from '../utils/access.js';
+import { workSetFor } from '../utils/workSets.js';
 import { notifyMany } from '../utils/notify.js';
 import { attachWorkMaterials } from '../utils/workMaterials.js';
-import { onePerWork } from '../utils/studentBatches.js';
+import { onePerWork, setWorkInView } from '../utils/studentBatches.js';
 
 const router = Router();
 
@@ -33,11 +34,14 @@ router.get('/', requireAuth, async (req, res) => {
   if (scope === 'mine') {
     const subs = await Submission.find({ studentId: req.user._id, isDeleted: false, assignmentId: { $in: assignments.map((a) => a._id) } });
     const byId = new Map(subs.map((s) => [s.assignmentId.toString(), s]));
-    // In two batches of a programme, every title has two rows. Not narrowed to
-    // the batch in view: a student's work reads the same from either.
+    // In two batches of a programme, every title has two rows. Narrowed to the
+    // batch in view only where the two set different work (a work set on one
+    // of them): see setWorkInView. Handed-in work shows from either.
     if (req.user.role === 'student' && !batchId) {
-      const batches = await Batch.find({ _id: { $in: filter.batchId.$in } }).select('programId startDate createdAt').lean();
-      assignments = onePerWork(assignments, (id) => byId.get(id), batches);
+      const batches = await Batch.find({ _id: { $in: filter.batchId.$in } }).select('programId startDate createdAt workSet').lean();
+      const mine = (id) => byId.get(id);
+      assignments = setWorkInView(assignments, batches, await activeBatchId(req), mine, workSetFor);
+      assignments = onePerWork(assignments, mine, batches);
     }
     const withMedia = await attachWorkMaterials(assignments.map((a) => a.toObject()));
     return res.json({ assignments: withMedia.map((a) => ({ ...a, mySubmission: byId.get(a._id.toString()) || null })) });

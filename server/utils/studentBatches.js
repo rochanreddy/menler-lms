@@ -39,6 +39,32 @@ export function inView(batches, wanted) {
   return list.filter((b) => idOf(b) === idOf(active) || idOf(b.programId) !== idOf(active.programId));
 }
 
+/**
+ * The work a student is SET, for the batch in view. Two batches of one
+ * programme on different work sets (Sept on the curriculum's, Nov on
+ * generalist-v2) set different work, so a student in both sees the set of the
+ * batch the dropdown picks, not the union. Never hidden, whatever is in view:
+ * a row they handed in against, and anything of another programme. A row of
+ * a set that drops the old work (dropOldFiles) that is not the set's own —
+ * an old weekly row kept only because someone else submitted to it — is
+ * hidden from a student who never handed it in.
+ *
+ * @param workSetFor (key) => the set definition or null (utils/workSets.js)
+ */
+export function setWorkInView(assignments, batches, activeId, submissionOf, workSetFor) {
+  const batchById = new Map((batches || []).map((b) => [idOf(b), b]));
+  const active = batchById.get(idOf(activeId));
+  return assignments.filter((a) => {
+    if (submissionOf(idOf(a))) return true;
+    const b = batchById.get(idOf(a.batchId));
+    if (!b) return true;
+    const set = workSetFor(b.workSet);
+    if (set?.dropOldFiles && !set.work.some((w) => w.title === a.title) && !(set.keepCurriculum && set.keepCurriculum(a))) return false;
+    if (!active || idOf(b.programId) !== idOf(active.programId)) return true;
+    return (b.workSet || '') === (active.workSet || '');
+  });
+}
+
 // Work first, so nothing handed in can be hidden by an empty row of the same title.
 const workRank = (submission) => {
   if (!submission) return 0;

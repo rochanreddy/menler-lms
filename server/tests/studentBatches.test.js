@@ -8,7 +8,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { inView, onePerWork, pickActiveBatch } from '../utils/studentBatches.js';
+import { inView, onePerWork, pickActiveBatch, setWorkInView } from '../utils/studentBatches.js';
+import { workSetFor } from '../utils/workSets.js';
+import { GENERALIST_V2 } from '../utils/generalistV2.js';
 
 const GEN = 'gen';
 const KICK = 'kick';
@@ -89,4 +91,46 @@ test('a populated batch reads the same as an id', () => {
 test('work set for one batch alone stays, and the order holds', () => {
   const rows = [row('extra', sept, 'Extra'), row('a-sept', sept, 'Report'), row('a-nov', nov, 'Report'), row('last', nov, 'Last')];
   assert.deepEqual(ids(onePerWork(rows, subs({ 'a-sept': { status: 'submitted' } }), [sept, nov])), ['extra', 'a-sept', 'last']);
+});
+
+// ── Two batches on different work sets ──────────────────────────────────────
+const gSept = { _id: 'gs', programId: 'gen', startDate: '2026-09-01', workSet: '' };
+const gNov = { _id: 'gn', programId: 'gen', startDate: '2026-11-01', workSet: GENERALIST_V2 };
+const kSept = { _id: 'ks', programId: 'kick', startDate: '2026-09-01', workSet: '' };
+const rows = [
+  { _id: 'old1', batchId: 'gs', type: 'assignment', title: 'Weekly Assignment: My AI Landscape Report' },
+  { _id: 'mp1s', batchId: 'gs', type: 'project', title: 'Milestone Project 1 · My Claude OS' },
+  { _id: 'a1', batchId: 'gn', type: 'assignment', title: 'A1 · AI Decision Memo' },
+  { _id: 'old2n', batchId: 'gn', type: 'assignment', title: 'Weekly Assignment: My Claude OS, First Build' },
+  { _id: 'mp1n', batchId: 'gn', type: 'project', title: 'Milestone Project 1 · My Claude OS' },
+  { _id: 'k1', batchId: 'ks', type: 'assignment', title: 'Assignment: AI Audit' },
+];
+const none = () => null;
+const idsOf = (xs) => xs.map((x) => x._id).sort();
+
+test('viewing Sept, a student in Sept and Nov sees Sept\'s set, not Nov\'s A1–A6', () => {
+  const out = setWorkInView(rows, [gSept, gNov, kSept], 'gs', none, workSetFor);
+  assert.deepEqual(idsOf(out), ['k1', 'mp1s', 'old1'], 'another programme is never narrowed');
+});
+
+test('viewing Nov they see A1–A6 and the projects, never the old weekly rows', () => {
+  const out = setWorkInView(rows, [gSept, gNov, kSept], 'gn', none, workSetFor);
+  assert.deepEqual(idsOf(out), ['a1', 'k1', 'mp1n']);
+});
+
+test('handed-in work shows whichever batch is in view', () => {
+  const mine = (id) => (id === 'old2n' || id === 'old1' ? { status: 'graded' } : null);
+  assert.ok(idsOf(setWorkInView(rows, [gSept, gNov], 'gn', mine, workSetFor)).includes('old1'));
+  assert.ok(idsOf(setWorkInView(rows, [gSept, gNov], 'gs', mine, workSetFor)).includes('old2n'));
+});
+
+test('a Nov-only student never sees an old weekly row they did not hand in', () => {
+  const out = setWorkInView(rows.filter((r) => r.batchId === 'gn'), [gNov], null, none, workSetFor);
+  assert.deepEqual(idsOf(out), ['a1', 'mp1n']);
+});
+
+test('two batches on the same set behave exactly as before', () => {
+  const s2 = { ...gSept, _id: 'gs2', startDate: '2026-10-01' };
+  const r = [...rows.filter((x) => x.batchId === 'gs'), { _id: 'old1b', batchId: 'gs2', type: 'assignment', title: 'Weekly Assignment: My AI Landscape Report' }];
+  assert.equal(setWorkInView(r, [gSept, s2], 'gs', none, workSetFor).length, r.length);
 });
