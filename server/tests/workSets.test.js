@@ -139,18 +139,24 @@ const gTree = () => ({
 });
 const gNov = { _id: 'gn', workSet: GENERALIST_V2 };
 
-test('Generalist v2 is six assignments, one a week, each with a checklist', () => {
-  assert.deepEqual(GENERALIST_V2_WORK.map((w) => w.code), ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']);
-  assert.deepEqual(GENERALIST_V2_WORK.map((w) => w.week), [1, 2, 3, 4, 5, 6]);
+test('Generalist v2 is six assignments and four projects, each with a checklist', () => {
+  assert.deepEqual(GENERALIST_V2_WORK.map((w) => w.code), ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'P1', 'P2', 'P3', 'P4']);
+  assert.deepEqual(GENERALIST_V2_WORK.map((w) => w.week), [1, 2, 3, 4, 5, 6, 2, 3, 5, 6]);
   for (const w of GENERALIST_V2_WORK) {
-    assert.equal(w.type, 'assignment');
+    assert.equal(w.type, w.code.startsWith('P') ? 'project' : 'assignment');
     assert.ok(CLASS_KEYS.includes(w.rubricClass), w.title);
     assert.ok(w.deliverables.length >= 4, w.title);
-    assert.equal(w.brief, '', 'no PDF exists yet, so the card must say so rather than show an old one');
+    if (w.type === 'assignment') assert.equal(w.brief, '', 'no PDF exists yet, so the card must say so rather than show an old one');
+    else {
+      assert.ok(w.brief && w.solution, `${w.title} ships its brief and solution`);
+      for (const f of [w.brief, w.solution]) assert.ok(existsSync(path.join(ASSETS, f)), f);
+    }
   }
+  assert.deepEqual(GENERALIST_V2_WORK.filter((w) => w.type === 'project').map((w) => w.title),
+    ['Project 1 · Receipts', 'Project 2 · The Monday Morning Test', 'Project 3 · Opportunity Radar', 'Project 4 · Ship to One']);
 });
 
-test('a v2 batch sees the old weekly assignment as a pointer with its PDFs gone; projects untouched', () => {
+test('a v2 batch sees the old weekly assignment as a pointer with its PDFs gone; the old milestone chapter points at the new projects', () => {
   const out = scopeWork(gTree(), [gNov]);
   const [session, work] = out.modules[0].chapters;
   assert.equal(session.topics[0].body, 'topics');
@@ -165,8 +171,11 @@ test('a v2 batch sees the old weekly assignment as a pointer with its PDFs gone;
   assert.equal(work.topics[0].readingUrl, '');
   assert.match(work.topics[0].body, /Week 1's work/);
   const project = out.modules[1].chapters[0];
-  assert.equal(project.description, 'project brief');
-  assert.equal(project.readingUrl, '/uploads/p1');
+  assert.equal(project._id, 'c3');
+  assert.equal(project.readingUrl, '');
+  assert.match(project.description, /Project 1 · Receipts/);
+  assert.match(project.description, /Project 4 · Ship to One/);
+  assert.equal(project.topics[0]._id, 's2', 'ids kept');
 });
 
 test('a September Generalist batch is untouched, and so is a student in both', () => {
@@ -175,9 +184,9 @@ test('a September Generalist batch is untouched, and so is a student in both', (
   assert.equal(scopeWork(t, [sept, gNov]), t);
 });
 
-test('on a v2 batch only the kept projects resolve curriculum PDFs', () => {
+test('on a v2 batch no row resolves the curriculum\'s PDFs', () => {
   assert.equal(curriculumFilesFor({ type: 'assignment', title: 'Weekly Assignment: X' }, gNov), false);
-  assert.equal(curriculumFilesFor({ type: 'project', title: 'Milestone Project 1 · My Claude OS' }, gNov), true);
+  assert.equal(curriculumFilesFor({ type: 'project', title: 'Milestone Project 1 · My Claude OS' }, gNov), false);
   assert.equal(curriculumFilesFor({ type: 'assignment' }, sept), true);
   assert.equal(curriculumFilesFor({ type: 'assignment' }, nov), true, 'Kickstarter v3 resolves as before');
 });

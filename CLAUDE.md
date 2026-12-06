@@ -397,15 +397,18 @@ on it and new Generalist intakes default to it; Sept 2026 is untouched.
   kept as `formerTitles`) and its projects `Project n · …`. The curriculum still
   says `Milestone Project n · …`; `curriculumTitleOf()` maps back for the PDFs
   and for showing one piece of work once across two batches.
-- **The Milestone Projects stay.** `keepCurriculum` keeps the curriculum's four
-  project rows (created if a batch has none) with their PDFs; only the weekly
-  assignments are replaced.
+- **The four projects are the set's own** (Receipts, The Monday Morning Test,
+  Opportunity Radar, Ship to One: `genralist/new projects`). Each carries its
+  brief and solution PDF from `assets/curriculum-pdfs/generalist-v2`, and takes
+  over the batch's earlier `Project n · …` row in place (`formerTitles`), so a
+  hand-in keeps its row. The old `Milestone Project n · …` chapters in Learning
+  point at them, like the weekly ones.
 - **The old docs are gone for the batch.** In Learning each `Weekly Assignment: …`
   chapter becomes a pointer to that week's A-row, with its brief, solution and
   notes cleared (`scopeWork`). An old weekly row kept because someone handed in
   against it no longer resolves the old PDFs either (`dropOldFiles`,
   `curriculumFilesFor()` in workMaterials.js).
-- **A1–A6 have no PDF yet**: the source is a one-page summary, so the card's
+- **A1–A6 have no PDF yet** (add them in Briefs & solutions): the source is a one-page summary, so the card's
   text is the brief and the chip reads "No brief yet" until one is added.
 
 ### Briefs & solutions, per batch

@@ -34,18 +34,14 @@ export const WORK_SETS = {
     unit: 'Session',
     cardNote: 'each card carries its brief, its solution book and any starter files',
   },
-  // A Generalist set replaces the six weekly assignments and KEEPS the
-  // curriculum's four Milestone Projects: `keepCurriculum` picks the
-  // curriculum rows that stay (applyWorkSet creates them if missing and never
-  // removes them), and their Learning chapters are left as they are.
+  // A Generalist set replaces the six weekly assignments AND the four
+  // Milestone Projects with its own rows (A1–A6, P1–P4).
   [GENERALIST_V2]: {
     programme: 'generalist',
-    label: 'the updated AI Generalist assignments (A1–A6, the Nivaas Stays case)',
+    label: 'the updated AI Generalist assignments and projects (the Nivaas Stays case)',
     work: GENERALIST_V2_WORK,
     unit: 'Week',
     cardNote: 'each card carries the brief',
-    keepCurriculum: (item) => item.type === 'project',
-    renameKept: shortProjectTitle,
     // The old weekly rows a student handed in against stay (their grade hangs
     // off them) but lose the old brief and solution PDFs: utils/workMaterials.js.
     dropOldFiles: true,
@@ -72,23 +68,25 @@ const isOldWorkLesson = (title) => {
 // CHAPTER (its brief the chapter's page and PDFs, "Submission" the lesson
 // under it). Milestone Project chapters are not matched: a Generalist set
 // keeps them.
-const isOldWorkChapter = (title) => /^Weekly Assignment:/i.test(String(title || '').trim());
+const isOldWorkChapter = (title) => /^(Weekly Assignment:|Milestone Project \d)/i.test(String(title || '').trim());
 
 // A Kickstarter module is "S01 · …", a Generalist one "WEEK 1 · …".
 const sessionOf = (moduleTitle) => Number((String(moduleTitle || '').match(/^(?:S|WEEK\s+)(\d+)/i) || [])[1]) || null;
 
 /** The body that replaces an old work lesson for a work-set batch. */
 export function pointerBody(set, session, kind = 'assignment') {
-  const mine = set.work.filter((w) => w.session === session);
+  // An old Milestone Project sits in another week than the new project that
+  // replaces it, so its pointer lists all of the set's projects.
+  const mine = kind === 'milestone' ? set.work.filter((w) => w.type === 'project') : set.work.filter((w) => w.session === session);
   const list = (mine.length ? mine : set.work)
     .map((w) => `- **${w.title}** · ${w.type} · ${w.effort}`)
     .join('\n');
   const unit = set.unit || 'Session';
   const label = unit === 'Week' ? `Week ${session}` : `${unit} ${String(session).padStart(2, '0')}`;
   return [
-    `**Your batch is on ${set.label}.** This lesson describes the earlier course's ${kind}, which your batch is not set.`,
+    `**Your batch is on ${set.label}.** This lesson describes the earlier course's ${kind === 'milestone' ? 'project' : kind}, which your batch is not set.`,
     '',
-    mine.length ? `${label}'s work for your batch:` : 'Your batch\'s work:',
+    kind === 'milestone' ? 'Your batch\'s projects:' : (mine.length ? `${label}'s work for your batch:` : 'Your batch\'s work:'),
     '',
     list,
     '',
@@ -121,8 +119,8 @@ export function scopeWork(program, batches) {
           ? {
             ...ch,
             ...clearMedia,
-            description: pointerBody(set, session),
-            topics: (ch.topics || []).map((t) => ({ ...t, ...clearMedia, body: pointerBody(set, session) })),
+            description: pointerBody(set, session, /^Milestone/i.test(ch.title) ? 'milestone' : 'assignment'),
+            topics: (ch.topics || []).map((t) => ({ ...t, ...clearMedia, body: pointerBody(set, session, /^Milestone/i.test(ch.title) ? 'milestone' : 'assignment') })),
           }
           : {
             ...ch,

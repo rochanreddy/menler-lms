@@ -23,13 +23,12 @@ import { workSetFor, curriculumTitleOf } from './workSets.js';
  * Whether a row on this batch takes its PDFs from the curriculum. Not when
  * the batch is on a set that drops the old files (Generalist v2): its old
  * weekly rows stay only because a student handed in against them, and the
- * old brief must not come back through them. What the set keeps (the
- * Milestone Projects) still resolves.
+ * old brief must not come back through them.
  */
 export function curriculumFilesFor(row, batch) {
   const set = workSetFor(batch?.workSet);
   if (!set?.dropOldFiles) return true;
-  return Boolean(set.keepCurriculum && set.keepCurriculum(row));
+  return false;
 }
 
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();

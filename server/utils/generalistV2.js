@@ -8,15 +8,17 @@
 // new six live here and a batch opts in with Batch.workSet = 'generalist-v2'.
 // For such a batch:
 //
-//   · its Assignments & Projects tab holds A1–A6 plus the curriculum's four
-//     Milestone Projects, which are NOT replaced (`keepCurriculum`): they keep
-//     their row, their submissions and their curriculum PDFs;
-//   · the old "Weekly Assignment: …" chapters in Learning turn into a pointer
-//     to this tab for its students, with the old brief and solution PDFs off
-//     them (scopeWork in utils/workSets.js);
-//   · A1–A6 carry no PDF yet. There is none: the source is a one-page summary,
-//     so the brief is the card's text, and "No brief yet" is the honest chip
-//     until a PDF is added to the row.
+//   · its Assignments & Projects tab holds A1–A6 and the four projects P1–P4
+//     (Menler-Fellowship-Projects.pdf). A project row takes over the Nov
+//     batch's earlier "Project n · …" row in place (`formerTitles`), so a
+//     hand-in keeps its row;
+//   · the old "Weekly Assignment: …" and "Milestone Project n · …" chapters in
+//     Learning turn into a pointer to this tab for its students, with the old
+//     brief and solution PDFs off them (scopeWork in utils/workSets.js);
+//   · the projects ship their own brief and solution PDF in
+//     assets/curriculum-pdfs/generalist-v2; A1–A6 carry none yet (the source
+//     is a one-page summary), so "No brief yet" until one is added to the row
+//     in the admin's Briefs & solutions screen.
 
 export const GENERALIST_V2 = 'generalist-v2';
 
@@ -80,6 +82,53 @@ const ITEMS = [
   },
 ];
 
+const DIR = 'generalist-v2';
+
+// The four projects (Menler-Fellowship-Projects.pdf): one per assignment it
+// builds on, each with its own brief and solution book.
+const PROJECTS = [
+  {
+    code: 'P1', name: 'Receipts', tagline: 'a 60-second documentary where every claim has a source',
+    week: 2, after: 'S04', effort: '~6–7 h', buildsOn: 'Weekly Assignment 2',
+    build: 'Research a real topic and make a 60-second documentary with AI visuals, voiceover and captions: a 4-step prompt chain, a claim ledger with a source for every fact, and a reusable Skill. The reviewer checks 3 claims live, then gives you a new topic.',
+    outcome: 'Makes AI content that can be trusted: every claim sourced, failures diagnosed, and the method reusable on a new topic.',
+    topics: 'Prompt chaining, failure diagnosis, research and RAG basics, Claude Skills, one creative medium, verification, AI disclosure.',
+    deliverables: ['Video (55–65 sec)', 'Claim ledger (sheet)', 'SKILL.md file', 'Prompt chain with failure log'],
+    rubricClass: 'D', requiredDriveTypes: ['video', 'doc'], slug: 'P1-Receipts',
+  },
+  {
+    code: 'P2', name: 'The Monday Morning Test', tagline: 'a Claude chief of staff graded on a mystery week',
+    week: 3, after: 'S06', effort: '~7 h', buildsOn: 'Weekly Assignment 3',
+    build: 'A Claude chief-of-staff system for a fictional founder: 3 Projects, 3 Skills, a Notion tracker, a Monday Schedule, a plugin, a Friday Routine and Office outputs. Practise on one data pack, then get graded on a hidden pack with 10 planted traps.',
+    outcome: 'Builds an AI workflow that holds up on data it has never seen: 7 of 10 traps caught and nothing sent without a human.',
+    topics: 'Projects and system prompts, Skills, Connectors and Plugins, scheduled tasks, Claude in Office, evals on held-out data.',
+    deliverables: ['Playbook (PDF)', 'SKILL.md files', 'Practice score sheet', 'Brief (Word) and metrics (Excel)', 'Screenshots of scheduled runs'],
+    rubricClass: 'C', requiredDriveTypes: ['doc', 'image'], slug: 'P2-Monday-Morning-Test',
+  },
+  {
+    code: 'P3', name: 'Opportunity Radar', tagline: 'an agent that watches the world and talks to you',
+    week: 5, after: 'S10', effort: '~8 h + 7 days running', buildsOn: 'Weekly Assignments 4 and 5',
+    build: 'An n8n agent that scans public listings (hackathons, scholarships, internships) each morning, scores them with Gemini against your profile, logs to Notion or Airtable and sends a Telegram voice note. Reply by voice for a drafted note; nothing is sent without approval.',
+    outcome: 'Runs a voice-enabled automation unattended: top-5 picks match your own in 3 of 5, and prompt injection is ignored.',
+    topics: 'Automation patterns, n8n, AI inside n8n, agent harness, evals and agent security, voice agents.',
+    deliverables: ['Workflow export (keys removed)', 'Voice-note samples', '20-listing test and eval sheet', '7-day run log', 'Runbook (PDF)'],
+    rubricClass: 'C', requiredDriveTypes: ['doc', 'image'], slug: 'P3-Opportunity-Radar',
+  },
+  {
+    code: 'P4', name: 'Ship to One', tagline: 'a tool for one real person',
+    week: 6, after: 'S12', effort: '~12 h + day-7 check', buildsOn: 'Weekly Assignment 6',
+    build: 'Interview one real person with a repeated problem, write a 1-page PRD they have read, prototype, build a live AI app with a fallback model and trust states, hand it over and check use after 7 days. A 2-min pitch and a 3-min live demo.',
+    outcome: 'Ships a product someone actually uses: live URL, 12 of 15 evals, used on 3 of 7 days. An honest postmortem earns the same marks.',
+    topics: 'Design to build, app builders and agentic IDEs, AI inside your app, shipping, Demo Day prep, portfolio.',
+    deliverables: ['Live URL', 'GitHub repo (README, CLAUDE.md)', 'PRD and handover guide', '2-min deck and portfolio write-up', '300-word postmortem'],
+    rubricClass: 'E', requiredDriveTypes: ['doc'], slug: 'P4-Ship-to-One',
+  },
+];
+
+// The Nov rows were "Project n · <curriculum name>" first: renamed in place.
+const OLD_PROJECT_NAMES = ['My Claude OS', 'AI Media Kit, Real Brand, Real Assets', 'My Automated AI System', 'Ship It, The AI Generalist Capstone'];
+const projectNo = (p) => Number(p.code.slice(1));
+
 const titleOf = (it) => `Weekly Assignment ${it.week} · ${it.name}`;
 // What the row was called before: applyWorkSet renames it in place.
 const formerTitlesOf = (it) => [`${it.code} · ${it.name}`];
@@ -106,7 +155,7 @@ const describe = (it) => [
   'Every assignment runs on Nivaas Stays, a fictional company with 40 homestays across India, using the synthetic case pack; you may swap in your own organisation with the same deliverables. Each assignment reuses the previous one\'s output. Never upload real personal data, passwords, API keys or client data.',
 ].join('\n');
 
-export const GENERALIST_V2_WORK = ITEMS.map((it) => ({
+const WEEKLY = ITEMS.map((it) => ({
   code: it.code,
   name: it.name,
   type: 'assignment',
@@ -126,3 +175,46 @@ export const GENERALIST_V2_WORK = ITEMS.map((it) => ({
   starters: [],
   effort: it.effort,
 }));
+
+const describeProject = (p) => [
+  `**Project ${projectNo(p)} · ${p.name}** · ${p.tagline} · after ${p.after} · ${p.effort} · builds on ${p.buildsOn}`,
+  '',
+  `**Outcome:** ${p.outcome}`,
+  '',
+  '## What to build',
+  '',
+  p.build,
+  '',
+  '## Hand in',
+  '',
+  ...p.deliverables.map((d) => `- ${d}`),
+  '',
+  '## Topics this uses',
+  '',
+  p.topics,
+  '',
+  'Graded on the 100-point rubric plus three gates: it runs live, it holds no secrets, and every reported number was measured. Never upload real personal data, passwords, API keys or client data.',
+].join('\n');
+
+const PROJECT_ROWS = PROJECTS.map((p) => ({
+  code: p.code,
+  name: p.name,
+  type: 'project',
+  title: `Project ${projectNo(p)} · ${p.name}`,
+  formerTitles: [`Project ${projectNo(p)} · ${OLD_PROJECT_NAMES[projectNo(p) - 1]}`, `Milestone Project ${projectNo(p)} · ${OLD_PROJECT_NAMES[projectNo(p) - 1]}`],
+  description: describeProject(p),
+  week: p.week,
+  session: p.week,
+  groupLabel: `Week ${p.week}`,
+  rubricClass: p.rubricClass,
+  deliverables: p.deliverables,
+  taught: `Week ${p.week} (after ${p.after}): ${p.topics}`,
+  requiredDriveTypes: p.requiredDriveTypes,
+  allowHtml: false,
+  brief: `${DIR}/Menler-Fellowship-${p.slug}-Project-Brief.pdf`,
+  solution: `${DIR}/Menler-Fellowship-${p.slug}-Solution-Book.pdf`,
+  starters: [],
+  effort: p.effort,
+}));
+
+export const GENERALIST_V2_WORK = [...WEEKLY, ...PROJECT_ROWS];
