@@ -46,6 +46,13 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
+    // Zoom display names this student has been seen under ("Rakesh's iPhone"),
+    // stored as nameKey() from utils/zoomMatch.js. The webhook matches a join
+    // that carries no known email against these, so an admin maps a name once
+    // and every later class counts on its own. Learned when an admin matches an
+    // unmatched Zoom join on the attendance sheet.
+    zoomNames: { type: [String], default: [], index: true },
+
     // Last authenticated request, stamped (throttled) by requireAuth. Drives the
     // inactivity signal in at-risk detection. Null = never seen since this was
     // added, which the scorer treats as "unknown" rather than "inactive".

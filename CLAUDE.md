@@ -1398,6 +1398,21 @@ session on at `join_time` in a batch the student is in, never to the meeting
 id alone. Changing a session's link re-derives its meeting id, even if the
 form echoes the old one back.
 
+**A Zoom join is matched by name too, and never dropped.** Zoom sends an email
+only for a signed-in participant, so matching on email alone put not one C2
+join on the register: students join as "Ankita's Macbook", and every present
+came from the LMS Join button. [utils/zoomMatch.js](server/utils/zoomMatch.js)
+tries, among the students of the class on now: a name an admin mapped before
+(`User.zoomNames`), the full name, the email's local part, then a first name
+that fits exactly one student; it refuses when two fit
+(`tests/zoomMatch.test.js`). A staff email is skipped. Anything still unplaced
+is kept in `lms_zoom_unmatched` with its minutes and listed on that class's
+**Mark attendance** sheet: **Match** marks it (45% rule once the class is
+over), remembers the name for every later class and settles the same name in
+other classes; **Not a student** hides the name for good. `lms_zoom_status`
+records Zoom's last event and last bad signature, so the sheet can say "Zoom
+has never called" apart from "students used other names".
+
 Attendance % is present ÷ records, so a no-show with no record would not count
 against anyone. [utils/attendanceSweep.js](server/utils/attendanceSweep.js)
 runs at boot and every 5 min: once a class's window closes it writes `absent`

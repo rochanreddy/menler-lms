@@ -43,6 +43,37 @@ export function Attendance({ session, students, onDone }) {
       setMarks(m);
     } catch { setMarks({}); }
     finally { setLoading(false); }
+    loadZoom();
+  }
+
+  // Zoom joins the webhook could not tie to a student (a device name, no
+  // email). Matching one marks it here and teaches the LMS the name for every
+  // later class.
+  const [zoom, setZoom] = useState(null);
+  const [pick, setPick] = useState({});
+  const [busyRow, setBusyRow] = useState('');
+  const [zoomMsg, setZoomMsg] = useState('');
+  async function loadZoom() {
+    try { setZoom(await api(`/zoom/unmatched/session/${session._id}`)); } catch { setZoom(null); }
+  }
+  async function resolveRow(row) {
+    const studentId = pick[row._id];
+    if (!studentId) return;
+    setBusyRow(row._id); setZoomMsg('');
+    try {
+      const r = await api(`/zoom/unmatched/${row._id}/resolve`, { method: 'POST', body: { studentId } });
+      setMarks((m) => ({ ...m, [r.studentId]: r.status === 'present' }));
+      const who = students.find((s) => s._id === r.studentId);
+      setZoomMsg(`"${row.name}" is ${who?.fullName || 'that student'} from now on${r.status === 'absent' ? ' (under 45% of this class, so still absent)' : ''}${r.alsoSettled ? `; ${r.alsoSettled} other class${r.alsoSettled > 1 ? 'es' : ''} updated too` : ''}.`);
+      await loadZoom();
+    } catch (e) { setZoomMsg(e.message); }
+    finally { setBusyRow(''); }
+  }
+  async function ignoreRow(row) {
+    setBusyRow(row._id); setZoomMsg('');
+    try { await api(`/zoom/unmatched/${row._id}/ignore`, { method: 'POST' }); await loadZoom(); }
+    catch (e) { setZoomMsg(e.message); }
+    finally { setBusyRow(''); }
   }
   const present = students.filter((s) => marks[s._id]).length;
   const set = (id, val) => setMarks((m) => ({ ...m, [id]: val }));
@@ -98,6 +129,35 @@ export function Attendance({ session, students, onDone }) {
                   );
                 })}
             </div>
+
+            {zoom && (zoom.rows.length > 0 || !zoom.zoom.lastEventAt) && (
+              <div className="att-zoom">
+                <div className="att-zoom-head">Zoom joins we couldn't match</div>
+                {!zoom.zoom.lastEventAt ? (
+                  <p className="muted att-zoom-note">
+                    Zoom has not sent the LMS a single join yet, so this register only knows who pressed Join in the LMS.
+                    {zoom.zoom.lastBadSignatureAt ? ' Zoom is calling, but with the wrong secret token: copy it again from the Zoom app into ZOOM_WEBHOOK_SECRET_TOKEN.' : ' In the Zoom app, add the event subscriptions "Participant/Host joined meeting" and "Participant/Host left meeting".'}
+                  </p>
+                ) : (
+                  <p className="muted att-zoom-note">These people were in the Zoom room under a name or email the LMS doesn't know. Say who each one is once and they're matched by themselves from the next class.</p>
+                )}
+                {zoom.rows.map((r) => (
+                  <div key={r._id} className="att-zoom-row">
+                    <div className="att-zoom-who">
+                      <strong>{r.name}</strong>
+                      <span className="muted">{r.email ? `${r.email} · ` : ''}{r.inRoom ? 'in the room now' : `${r.minutes} min`}</span>
+                    </div>
+                    <select value={pick[r._id] || ''} onChange={(e) => setPick((p) => ({ ...p, [r._id]: e.target.value }))} aria-label={`Who is ${r.name}?`}>
+                      <option value="">Who is this?</option>
+                      {students.map((s) => <option key={s._id} value={s._id}>{s.fullName || s.email}</option>)}
+                    </select>
+                    <button className="btn sm" disabled={!pick[r._id] || busyRow === r._id} onClick={() => resolveRow(r)}>Match</button>
+                    <button className="att-link" disabled={busyRow === r._id} onClick={() => ignoreRow(r)}>Not a student</button>
+                  </div>
+                ))}
+                {zoomMsg && <p className="att-zoom-msg">{zoomMsg}</p>}
+              </div>
+            )}
 
             <div className="att-foot">
               <button className="btn ghost" onClick={() => setOpen(false)} disabled={saving}>Cancel</button>
