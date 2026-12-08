@@ -37,7 +37,7 @@ router.get('/', requireAuth, async (req, res) => {
 router.get('/:id', requireAuth, async (req, res) => {
   if (!(await canAccessBatch(req.user, req.params.id))) return res.status(403).json({ error: 'Forbidden.' });
   // Block state (and its reason) is admin-only information.
-  const memberFields = req.user.role === 'admin' ? 'fullName email blocked' : 'fullName email';
+  const memberFields = req.user.role === 'admin' ? 'fullName email phone blocked' : 'fullName email';
   const b = await Batch.findById(req.params.id)
     .populate('programId', 'title')
     .populate('mentorIds', memberFields)

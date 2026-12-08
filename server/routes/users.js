@@ -127,7 +127,7 @@ router.post('/:id/reset-password', requireAuth, requireRole('admin'), async (req
 router.get('/my-students', requireAuth, requireRole('mentor'), async (req, res) => {
   const batches = await Batch.find({ mentorIds: req.user._id }).select('name studentIds');
   const ids = [...new Set(batches.flatMap((b) => (b.studentIds || []).map(String)))];
-  const students = await User.find({ _id: { $in: ids } }).select('fullName email lastActiveAt').sort({ fullName: 1 });
+  const students = await User.find({ _id: { $in: ids } }).select('fullName email phone lastActiveAt').sort({ fullName: 1 });
   res.json({
     // Handed back so the client can offer a "filter by batch" dropdown without
     // a second request.
@@ -138,6 +138,7 @@ router.get('/my-students', requireAuth, requireRole('mentor'), async (req, res) 
         id: s._id,
         full_name: s.fullName,
         email: s.email,
+        phone: s.phone || '',
         last_active_at: s.lastActiveAt,
         batch_ids: inBatches.map((b) => String(b._id)),
         batches: inBatches.map((b) => b.name),

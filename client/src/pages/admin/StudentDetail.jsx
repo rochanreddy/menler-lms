@@ -5,6 +5,8 @@ import { Donut, Meter, SEQ, SEQ_AQUA, EMPTY_SLICE } from '../../components/Chart
 import { CheckBadge, SubmissionCheckPanel } from '../../components/SubmissionCheck.jsx';
 import AiReview from '../../components/AiReview.jsx';
 import Empty from '../../components/Empty.jsx';
+import ContactButtons from '../../components/ContactButtons.jsx';
+import { checkInMessage } from '../../contactLinks.js';
 
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '-');
 
@@ -130,7 +132,7 @@ export default function StudentDetail() {
             {u.full_name || u.email}
             {isAdmin && lmsBlocked && <span className="badge badge-blocked" style={{ marginLeft: 'var(--space-3)' }}>blocked</span>}
           </h1>
-          <p className="muted">{u.email}{u.phone ? ` · ${u.phone}` : ''} · joined {fmtDate(u.created_at)} · last active {fmtDate(u.last_active_at)}</p>
+          <p className="muted">{u.email}{u.phone ? ` · ${u.phone}` : ''} <ContactButtons phone={u.phone} message={checkInMessage(u.full_name)} /> · joined {fmtDate(u.created_at)} · last active {fmtDate(u.last_active_at)}</p>
         </div>
         <div className="row">
           {msg && <span className="ws-flash">{msg}</span>}

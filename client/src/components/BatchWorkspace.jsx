@@ -4,6 +4,8 @@ import { api, downloadFile, mailNote } from '../api.js';
 import LineIcon from './LineIcon.jsx';
 import Markdown from './Markdown.jsx';
 import Empty from './Empty.jsx';
+import ContactButtons from './ContactButtons.jsx';
+import { checkInMessage } from '../contactLinks.js';
 import { AnnouncementForm, SessionForm, BulkSessionForm, SessionEditForm, AssignmentForm, DRIVE_TYPES } from './BatchForms.jsx';
 import { Attendance, Submissions } from './BatchGrading.jsx';
 import { ShowcasePanel } from './Showcase.jsx';
@@ -499,6 +501,7 @@ function MemberRow({ user, kind, href, blocked, onToggleBlock, onRemove }) {
         </div>
       </div>
       <div className="member-actions">
+        {kind === 'student' && <ContactButtons phone={user.phone} message={checkInMessage(user.fullName)} />}
         <button type="button" className={`btn sm ${blocked ? 'ghost' : 'ghost-danger'}`} onClick={onToggleBlock}>
           {blocked ? 'Unblock course' : 'Block course'}
         </button>

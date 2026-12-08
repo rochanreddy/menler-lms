@@ -2507,6 +2507,15 @@ input:hover:not(:disabled):not(:focus), select:hover:not(:disabled):not(:focus),
 .member-name:hover { color: var(--violet); text-decoration: underline; }
 .member-tags { display: flex; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
 .member-actions { display: flex; gap: 8px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+
+/* WhatsApp and call buttons beside a student's number (ContactButtons.jsx). */
+.contact-btns { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+.contact-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid transparent; border-radius: 8px; color: var(--muted); text-decoration: none; transition: color .12s, background .12s, border-color .12s; }
+.contact-btn svg { width: 16px; height: 16px; }
+.contact-btn:hover { color: var(--ink); background: var(--line-soft); border-color: var(--line); }
+.contact-btn-wa:hover { color: #128c4b; background: rgba(37,211,102,.12); border-color: rgba(37,211,102,.35); }
+.contact-btn:active { transform: scale(.92); }
+.contact-btn:focus-visible { outline: 2px solid var(--violet); outline-offset: 1px; }
 @media (max-width: 900px) {
   .roster { grid-template-columns: 1fr; }
   .member-row { flex-wrap: wrap; }

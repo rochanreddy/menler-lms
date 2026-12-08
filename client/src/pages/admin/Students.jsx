@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, mailNote } from '../../api.js';
 import LineIcon from '../../components/LineIcon.jsx';
 import Empty from '../../components/Empty.jsx';
+import ContactButtons from '../../components/ContactButtons.jsx';
+import { checkInMessage } from '../../contactLinks.js';
 
 // Admin: add students and see everyone. Add a student here (creates the account),
 // or enrol them straight into a cohort under Batches (which also auto-creates).
@@ -110,6 +112,7 @@ export default function AdminStudents() {
               <div className="muted">{s.email}</div>
             </div>
             <div className="row">
+              <ContactButtons phone={s.phone} message={checkInMessage(s.full_name)} />
               <span className="badge badge-muted">{s.batch_ids?.length || 0} batch{(s.batch_ids?.length || 0) === 1 ? '' : 'es'}</span>
               <Link className="btn sm" to={`/app/students/${s.id}`}>Open</Link>
               <button className="btn sm ghost" onClick={(e) => { e.stopPropagation(); remove(s); }}>Delete</button>

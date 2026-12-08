@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../api.js';
 import Empty from '../../components/Empty.jsx';
+import ContactButtons from '../../components/ContactButtons.jsx';
+import { checkInMessage } from '../../contactLinks.js';
 
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString([], { day: 'numeric', month: 'short' }) : '-');
 
@@ -55,7 +57,10 @@ export default function MentorStudents() {
               <strong>{s.full_name || '-'}</strong>
               <div className="muted">{s.email} · {s.batches.join(', ') || 'no batch'} · last active {fmtDate(s.last_active_at)}</div>
             </div>
-            <Link className="btn sm" to={`/app/students/${s.id}`}>Open</Link>
+            <div className="row">
+              <ContactButtons phone={s.phone} message={checkInMessage(s.full_name)} />
+              <Link className="btn sm" to={`/app/students/${s.id}`}>Open</Link>
+            </div>
           </div>
         ))}
         {shown.length === 0 && (
