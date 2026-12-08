@@ -8,6 +8,8 @@ import { Submission } from '../models/Submission.js';
 import { Attendance } from '../models/Attendance.js';
 import { buildCohortHealth, reportRecipients, sendCohortHealth } from '../utils/cohortHealth.js';
 import { cohortHealthEmail } from '../utils/emailTemplates.js';
+import { previewStudentWeekly } from '../utils/studentWeekly.js';
+import { sendMail } from '../utils/email.js';
 
 const router = Router();
 
@@ -48,6 +50,28 @@ router.post('/cohort-health/send', requireAuth, requireRole('admin'), async (_re
   if (!r.to.length) return res.status(400).json({ error: 'No one to send it to. Set COHORT_REPORT_TO or add an admin.' });
   if (!r.sent) return res.status(502).json({ error: 'The mail could not be sent.', ...r });
   res.json(r);
+});
+
+// GET /api/lms/reports/student-weekly/:studentId, one student's Monday
+// summary as it would go out right now: their numbers and the rendered mail.
+router.get('/student-weekly/:studentId', requireAuth, requireRole('admin'), async (req, res) => {
+  const d = await previewStudentWeekly(req.params.studentId);
+  if (!d) return res.status(404).json({ error: 'That student is not in an ongoing batch.' });
+  res.json(d);
+});
+
+// POST /api/lms/reports/student-weekly/:studentId/send, mail it to that student
+// now (or to ?to=address, to check it in your own inbox). Does not touch Monday.
+router.post('/student-weekly/:studentId/send', requireAuth, requireRole('admin'), async (req, res) => {
+  const d = await previewStudentWeekly(req.params.studentId);
+  if (!d) return res.status(404).json({ error: 'That student is not in an ongoing batch.' });
+  const to = String(req.query.to || d.student.email).trim();
+  try {
+    await sendMail({ to, subject: d.subject, text: d.text, html: d.html });
+    res.json({ to, sent: 1 });
+  } catch (err) {
+    res.status(502).json({ error: err?.message || 'The mail could not be sent.' });
+  }
 });
 
 // GET /api/lms/reports/platform, one row per batch: enrolment + engagement.

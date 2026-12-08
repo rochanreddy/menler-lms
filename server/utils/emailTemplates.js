@@ -817,3 +817,89 @@ export function cohortHealthEmail({ from, to, batches }) {
 
   return { subject, text, html };
 }
+
+const istShort = (at) => new Date(at).toLocaleString('en-IN', {
+  weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata',
+});
+const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
+
+/**
+ * The Monday summary to one student — what is due, what is overdue, the
+ * classes this week and how last week went. `week` is what summarizeStudent()
+ * in utils/studentWeekly.js returns, plus the student's name and address.
+ */
+export function studentWeeklyEmail({
+  fullName, email, now = Date.now(), batchNames = [], dueThisWeek = [], overdue = [], upcoming = [],
+  lastWeek = { held: 0, attended: 0, missed: [] }, attendance = { present: 0, total: 0, pct: null },
+  overdueShown = 5, datedWork = true,
+}) {
+  const first = firstNameOf(fullName, email);
+  const range = `${istDay(now)} – ${istDay(now + 6 * 24 * 60 * 60 * 1000)}`;
+  const href = appUrl('/app');
+  const batches = batchNames.join(' and ');
+
+  const headline = [
+    dueThisWeek.length && `${plural(dueThisWeek.length, 'submission')} due`,
+    upcoming.length && plural(upcoming.length, 'class', 'classes'),
+    overdue.length && `${overdue.length} still to submit`,
+  ].filter(Boolean);
+  const subject = `Your week ahead · ${range}`;
+  const preview = headline.length ? `${cap(headline.join(', '))}.` : 'Your weekly summary from Menler.';
+
+  const attText = attendance.pct === null
+    ? 'No classes marked yet'
+    : `${attendance.pct}% (${attendance.present} of ${plural(attendance.total, 'class', 'classes')})`;
+
+  // Each block is [heading, rows] with plain-text values; escaped once below
+  // for the HTML and used as-is for the text version.
+  const blocks = [
+    datedWork && ['Due this week', dueThisWeek.length
+      ? dueThisWeek.map((a) => [a.title, `Due ${istShort(a.dueDate)}`])
+      : [['Nothing due', 'No submissions due this week']]],
+    overdue.length && ['Still to submit', [
+      ...overdue.slice(0, overdueShown).map((a) => [a.title, `Was due ${istDay(a.dueDate)}`]),
+      overdue.length > overdueShown && ['And more', `${overdue.length - overdueShown} more on the Learning tab`],
+    ].filter(Boolean)],
+    ['Classes this week', upcoming.length
+      ? upcoming.map((s) => [s.title, `${istShort(s.startsAt)} IST`])
+      : [['None yet', 'Your next class will appear on your LMS Home']]],
+    ['Last week', [
+      ['Classes attended', lastWeek.held ? `${lastWeek.attended} of ${lastWeek.held}` : 'No classes held'],
+      ...lastWeek.missed.map((s) => ['Missed', `${s.title} (${istDay(s.startsAt)})`]),
+      ['Overall attendance', attText],
+    ]],
+  ].filter(Boolean);
+
+  const behind = overdue.length || lastWeek.missed.length;
+  const intro = `Here is your week${batches ? ` in ${batches}` : ''} (${range}).`;
+  const nudge = behind
+    ? 'A little behind? That is fine. Catch up from the Learning tab, and if you are stuck, post a doubt and a mentor will help.'
+    : 'You are on track. Keep it going!';
+
+  const html = shell({
+    title: subject,
+    preview,
+    greeting: first,
+    body: [
+      P(esc(intro)),
+      ...blocks.map(([h, rows]) => factsBox(h, rows.map(([k, v]) => [esc(k), esc(v)]))),
+      P(esc(nudge)),
+    ].join('\n'),
+    cta: { label: 'Open the LMS', href },
+    help: `If the link does not work, sign in at <a href="${href}" style="color:#534AB7; text-decoration:underline;">${href}</a> or write to ${mailtoLink()}.`,
+    closing: 'See you in class!',
+    why: `You're receiving this weekly summary because you are enrolled${batches ? ` in ${esc(batches)}` : ''} on the Menler LMS, as ${esc(email)}. It is sent every Monday morning.`,
+  });
+
+  const text = [
+    `Dear ${first},`, '',
+    intro,
+    ...blocks.flatMap(([h, rows]) => ['', h.toUpperCase(), ...rows.map(([k, v]) => `${k}: ${v}`)]),
+    '', nudge, '',
+    href, '',
+    `If the link does not work, write to ${SUPPORT_EMAIL}.`, '',
+    SIGN_OFF,
+  ].join('\n');
+
+  return { subject, text, html };
+}
