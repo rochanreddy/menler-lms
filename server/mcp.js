@@ -58,7 +58,7 @@ import { DoubtBooking } from './models/DoubtBooking.js';
 import { Webinar } from './models/Webinar.js';
 import { Specialisation, SpecialisationAllotment } from './models/Specialisation.js';
 import { PROGRAMME_TITLES, bareTitle } from './utils/programmes.js';
-import { curriculumTitleOf } from './utils/workSets.js';
+import { curriculumTitleOf, workSetFor } from './utils/workSets.js';
 import { sessionEnd } from './utils/sessionTime.js';
 import { rateLimit } from './utils/rateLimit.js';
 
@@ -224,7 +224,7 @@ async function load(W, P, now, weeksBack) {
   const programIds = programs.map((p) => p._id);
 
   const allBatches = await Batch.find({ programId: { $in: programIds } })
-    .select('name programId studentIds mentorIds startDate endDate createdAt').sort({ startDate: 1, name: 1 }).lean();
+    .select('name programId studentIds mentorIds startDate endDate createdAt workSet').sort({ startDate: 1, name: 1 }).lean();
   const batches = allBatches.map((b) => ({ ...b, phase: batchPhase(b, W, now) })).filter((b) => b.phase);
   const batchIds = batches.map((b) => b._id);
   const studentIds = [...new Set(batches.flatMap((b) => (b.studentIds || []).map(String)))];
@@ -313,6 +313,10 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
   const showByBatch = group(d.showcases, (x) => x.batchId);
   const annByBatch = group(d.announcements, (x) => x.batchId);
   const rowsByBatch = group(d.assignments, (a) => a.batchId);
+  // The work a batch actually sets. A work set retires rows a batch kept only
+  // because someone handed in against them (Generalist Nov keeps the old
+  // weekly rows): the LMS hides them from that batch, and so does the report.
+  const workOf = (b) => (rowsByBatch.get(String(b._id)) || []).filter((a) => !workSetFor(b.workSet)?.retired?.(a));
   const subsByAssignment = group(d.submissions, (s) => s.assignmentId);
   const unmatchedBySession = new Map();
   for (const z of d.zoomUnmatched) for (const sid of z.sessionIds || []) unmatchedBySession.set(String(sid), (unmatchedBySession.get(String(sid)) || 0) + 1);
@@ -379,7 +383,7 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
     const marksOf = (s) => [...enrolled].map((sid) => markOf.get(`${s._id}:${sid}`)).filter(Boolean);
     const marks = heldC.flatMap(marksOf);
     const present = marks.filter((a) => a.status === 'present');
-    const rows = rowsByBatch.get(bid) || [];
+    const rows = workOf(b);
     const subs = rows.flatMap((a) => (subsByAssignment.get(String(a._id)) || []).filter((s) => enrolled.has(String(s.studentId))));
     const handIns = subs.filter((s) => X.has(handedInAt(s)));
     // Submission keeps no grading date: a graded row last touched in the week.
@@ -427,7 +431,7 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
     const { enrolled } = now7;
     const course = courseOf(b);
     const heldAll = (sessionsByBatch.get(bid) || []).filter((s) => sessionEnd(s) <= W.cutoff);
-    const rows = rowsByBatch.get(bid) || [];
+    const rows = workOf(b);
     const subFor = (sid, a) => {
       const s = subOfWork.get(`${sid}|${workKey(a)}`);
       return s && handedInAt(s) < W.cutoff ? s : null;
