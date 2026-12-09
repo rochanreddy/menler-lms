@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  weekWindow, assessStudent, tokenAllowed, secretAllowed, ist, weekLabel, batchPhase, programmeKeyOf, redactPath,
+  weekWindow, assessStudent, tokenAllowed, secretAllowed, ist, weekLabel, batchPhase, programmeKeyOf, redactPath, reportHtml,
 } from '../mcp.js';
 
 const NOW = Date.parse('2026-12-09T12:00:00Z');
@@ -123,4 +123,12 @@ test('a batch that has ended has nobody at risk, only who did not finish', () =>
   const r = assessStudent({ ...quiet, lastActiveAt: null, overdue: 2, completionPct: 40 });
   assert.equal(r.status, 'watch');
   assert.deepEqual(r.reasons, ['never opened the LMS', '2 pieces of work never handed in', 'finished with lessons 40% done']);
+});
+
+test('the report page carries the report, and no name in it can end the script tag', () => {
+  const html = reportHtml({ meta: { week: { label: '2–9 Dec 2026' } }, programmes: [], name: '</script><script>alert(1)</script>' });
+  assert.ok(html.includes('window.__REPORT__='), 'report injected');
+  assert.ok(!html.includes('</script><script>alert(1)'), 'every < escaped');
+  assert.ok(html.indexOf('window.__REPORT__') < html.indexOf("'use strict'"), 'before the renderer runs');
+  assert.equal(redactPath('/mcp/secret-key-0123456789abcdef/report'), '/mcp/[key]/report', 'the key never reaches a log');
 });

@@ -32,6 +32,7 @@
 
 import { Router } from 'express';
 import crypto from 'crypto';
+import fs from 'fs';
 import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -911,7 +912,7 @@ function buildDesk(d, W, now, current, anyBatchById, programById) {
 
 // ── the MCP server ──────────────────────────────────────────────────────────
 
-function buildServer() {
+function buildServer({ pageUrl } = {}) {
   const server = new McpServer(
     { name: 'menler-lms-reports', version: '3.0.0' },
     {
@@ -931,6 +932,7 @@ function buildServer() {
         "- programmes: always all three. Each has status, this week, vs last week, course to date and top issues, then every batch in full: course position, mentors, this week's classes (attendance, Zoom minutes, rating), feedback with comments, work and the grading queue, forum, and every student (status with reasons, this week, to date). Then doubt sessions, and specialisations for the Generalist.",
         '- mail, support, certificates, masterclasses, new_student_accounts: the company-wide desk.',
         '- definitions: what each figure means and where the data cannot say.',
+        '- meta.report_page (when connected by URL): the same report as a web page to open or share with the team; it reads the LMS live whenever it is opened.',
         'weeks_back=0 is the 7 days ending now (use this in a weekly scheduled task), 1 the 7 days before that, up to 52.',
       ].join('\n'),
       inputSchema: {
@@ -942,6 +944,7 @@ function buildServer() {
     async ({ weeks_back: weeksBack = 0 }) => {
       try {
         const report = await buildWeeklyStats({ weeksBack });
+        if (pageUrl) report.meta.report_page = weeksBack ? `${pageUrl}?weeks_back=${weeksBack}` : pageUrl;
         return { content: [{ type: 'text', text: JSON.stringify(report) }] };
       } catch (err) {
         console.error('[mcp] get_weekly_stats failed:', err?.stack || err);
@@ -986,7 +989,8 @@ async function handle(req, res) {
     return rpcError(res, 401, 'Unauthorized.');
   }
 
-  const server = buildServer();
+  // Only a caller who put the key in the URL is handed a page URL carrying it.
+  const server = buildServer({ pageUrl: req.params.key ? `${req.protocol}://${req.get('host')}/mcp/${encodeURIComponent(req.params.key)}/report` : null });
   // Stateless: no session id, and a plain JSON reply rather than an SSE
   // stream, since one tool call is one answer.
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
@@ -1004,7 +1008,44 @@ const notAllowed = (_req, res) => {
   rpcError(res, 405, 'Method not allowed. This MCP server is stateless: POST only.');
 };
 
+// ── the report as a page ────────────────────────────────────────────────────
+
+const PAGE = new URL('./assets/weekly-report.html', import.meta.url);
+
+/**
+ * The report page with this report in it. The JSON goes into a script tag, so
+ * every "<" is escaped: a student who names themself "</script>" must not be
+ * able to end the tag and run something in the reader's browser.
+ */
+export function reportHtml(report, html = fs.readFileSync(PAGE, 'utf8')) {
+  const data = JSON.stringify(report).replace(/</g, '\\u003c');
+  const page = html.replace(/\r\n/g, '\n');
+  const at = page.indexOf('<script>\n');
+  if (at < 0) throw new Error('weekly-report.html has no <script> to put the report before');
+  return `${page.slice(0, at)}<script>window.__REPORT__=${data};</script>\n${page.slice(at)}`;
+}
+
+const pageError = (res, status, message) => res.status(status).type('text/plain').send(message);
+
+async function page(req, res) {
+  if (!(await rateLimit(`mcp:${req.ip}`, 30, 60 * 1000))) return pageError(res, 429, 'Too many requests. Try again in a minute.');
+  if (!tokens().length) return pageError(res, 503, 'The report is not configured (MCP_TOKEN is unset).');
+  if (!secretAllowed(req.params.key)) return pageError(res, 401, 'Unauthorized.');
+  const weeksBack = Math.min(MAX_WEEKS_BACK, Math.max(0, Number.parseInt(req.query.weeks_back, 10) || 0));
+  try {
+    const html = reportHtml(await buildWeeklyStats({ weeksBack }));
+    // Names and emails: never cached or indexed, and the URL (which carries
+    // the key) is never sent on as a referrer.
+    res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' });
+    res.type('html').send(html);
+  } catch (err) {
+    console.error('[mcp] report page failed:', err?.stack || err);
+    pageError(res, 500, 'The report could not be built. The server log has the detail.');
+  }
+}
+
 const router = Router();
+router.get('/:key/report', page);
 router.post('/', handle);
 router.post('/:key', handle);
 router.all('/', notAllowed);

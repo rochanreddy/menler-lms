@@ -1222,8 +1222,16 @@ then every batch in full: course position, mentors, the week's classes and
 feedback, work and the grading queue, forum, course to date and every student
 with status and reasons; then doubt sessions, and specialisations for the
 Generalist), then `mail`, `support`, `certificates`, `masterclasses` and
-`definitions`. [docs/weekly-report-preview.html](docs/weekly-report-preview.html)
-shows the report laid out as a page, on invented data. **All three
+`definitions`.
+
+**The report is also a page.** `GET /mcp/<token>/report` (`?weeks_back=n` for an
+earlier week) serves [server/assets/weekly-report.html](server/assets/weekly-report.html)
+with the live report injected as `window.__REPORT__`, every `<` escaped so no
+name can end the script tag; no-store, noindex, no referrer. It lives under
+`server/` because Render deploys only that folder. A caller connected by URL gets
+the link back as `meta.report_page`, which is how the Monday scheduled task hands
+over the page rather than a chat summary. Opened as a file, the same page shows
+invented sample data. **All three
 programmes always appear, in the order Kickstarter, Generalist, FDE**, with
 status `no_batch` where none runs, because a report that drops a programme
 reads as one with nothing wrong. A batch is in scope by its dates (`batchPhase`):
