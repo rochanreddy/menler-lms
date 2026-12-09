@@ -180,6 +180,16 @@ export function assessStudent(m) {
   let score = 0;
   const flag = (points, text) => { score += points; reasons.push(text); };
 
+  // A batch that has ended has nobody left to rescue: no classes to miss and no
+  // reason to visit. What is left to know is who did not finish, so the only
+  // signals are unfinished work and lessons, and the most it says is "watch".
+  if (m.ended) {
+    if (!m.lastActiveAt) reasons.push('never opened the LMS');
+    if (m.overdue > 0) reasons.push(`${plural(m.overdue, 'piece')} of work never handed in`);
+    if (m.completionPct != null && m.completionPct < 70) reasons.push(`finished with lessons ${m.completionPct}% done`);
+    return { status: reasons.length ? 'watch' : 'on_track', reasons };
+  }
+
   if (!m.lastActiveAt) flag(3, 'has never opened the LMS');
   // Someone who joins class straight from Zoom never stamps a visit, so a
   // quiet LMS weighs less for a student who was in class.
@@ -441,6 +451,7 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
         overdue,
         completionPct: c?.pct ?? null,
         expectedPct: course.elapsed_pct,
+        ended: b.phase === 'ended',
       });
       const alsoIn = d.batches.filter((x) => String(x._id) !== bid && (x.studentIds || []).some((y) => String(y) === sid)).map((x) => cleanName(x.name));
       return {
@@ -735,7 +746,7 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
   const arrow = (c, unit = ' pts') => (c == null || c === 0 ? '' : ` (${c > 0 ? '▲' : '▼'} ${Math.abs(c)}${unit} on last week)`);
   const runningProgs = programmes.filter((p) => !['no_batch', 'not_started'].includes(p.status));
   const summary = [
-    `${hNow.students} students across ${plural(live.length, 'running batch', 'running batches')} in ${plural(runningProgs.length, 'programme')}${newEnrolments ? `; ${newEnrolments} new enrolments this week` : ''}.`,
+    `${hNow.students} students across ${plural(live.filter((x) => x.report.phase === 'running').length, 'running batch', 'running batches')}${live.some((x) => x.report.phase === 'ended') ? ` and ${plural(live.filter((x) => x.report.phase === 'ended').length, 'batch', 'batches')} that ended recently` : ''} in ${plural(runningProgs.length, 'programme')}${newEnrolments ? `; ${newEnrolments} new enrolments this week` : ''}.`,
     hNow.classes_held
       ? `${plural(hNow.classes_held, 'class', 'classes')} held, attendance ${hNow.attendance_pct}%${arrow(headline.attendance_pct.change)}; ${hNow.engaged_pct}% of students did something this week${arrow(headline.engaged_pct.change)}.`
       : `No classes were held this week; ${hNow.engaged_pct ?? 0}% of students did something on the LMS.`,
@@ -819,7 +830,7 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
       week: 'The 7 days ending at meta.week.to. weeks_back=0 ends at the moment of the call, so a task run at the same time each week covers every hour once.',
       batches: 'A batch is in the report if it ran during the week, ended up to 14 days before it, or starts within 60 days after it (phase not_started).',
       engaged: "Did something in the week: attended a class, handed in work, wrote a class review, asked a forum doubt or posted a showcase entry. LMS visits are reported separately (opened_lms) because past weeks' visits are not stored.",
-      status: 'at_risk: never opened the LMS, or several signals at once. watch: one signal. on_track: none. reasons lists the signals. A student in two batches is assessed in each and counted once, at their worst, in the headline.',
+      status: 'at_risk: never opened the LMS, or several signals at once. watch: one signal. on_track: none. reasons lists the signals. In a batch that has ended nobody is at_risk: watch means they finished with work or lessons undone. A student in two batches is assessed in each and counted once, at their worst, in the headline.',
       attendance: 'Present ÷ marked, for classes that ended inside the week, among students enrolled now. to_date counts every class held so far.',
       live_minutes: 'Time in live classes as measured by Zoom. The LMS records no reading or video time, so this is the only "time spent" there is; it is 0 where attendance was marked by hand or by the Join button alone.',
       work: "hand_ins: submissions handed in during the week. graded: graded rows last changed during the week (no grading date is stored). work_reached: pieces whose deadline has passed or that someone has handed in. hand_in_rate_pct: hand-ins on reached work ÷ (students × reached work). A hand-in on another batch's row of the same work counts.",

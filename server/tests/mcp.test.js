@@ -116,3 +116,11 @@ test('a key in the path is checked like a Bearer token and never logged', () => 
   assert.equal(redactPath('/mcp'), '/mcp');
   assert.equal(redactPath('/api/lms/batches/123'), '/api/lms/batches/123');
 });
+
+test('a batch that has ended has nobody at risk, only who did not finish', () => {
+  const quiet = { ...base, ended: true, daysQuietAtWindowEnd: 30, classesHeld: 0, classesAttended: 0 };
+  assert.deepEqual(assessStudent({ ...quiet, completionPct: 100 }), { status: 'on_track', reasons: [] }, 'finished: no visit since is fine');
+  const r = assessStudent({ ...quiet, lastActiveAt: null, overdue: 2, completionPct: 40 });
+  assert.equal(r.status, 'watch');
+  assert.deepEqual(r.reasons, ['never opened the LMS', '2 pieces of work never handed in', 'finished with lessons 40% done']);
+});

@@ -1239,7 +1239,7 @@ touched that week; there is no grading date. Reminder mails are estimated from
 batch size; welcome and reset mails are not in the database. The grading
 queue is always today's. A student joining class straight from Zoom stamps no
 visit, so a quiet LMS weighs less for someone who was in class, and "high" on
-at-risk needs three students as well as a quarter of the batch. Rules in
+at-risk needs three students as well as a quarter of the batch. A batch that has ended has no one at risk: visits and classes stop counting, and "watch" means finished with work or lessons undone. Rules in
 `tests/mcp.test.js`.
 
 ### Grading a submission
