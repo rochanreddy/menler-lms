@@ -294,7 +294,7 @@ export default function AssignmentCard({ a, onChange, onSubmissionChange, defaul
                 </ul>
               </div>
 
-              <label className="sub-field-label" htmlFor={`drive-${a._id}`}>Google Drive folder link</label>
+              <label className="sub-field-label" htmlFor={`drive-${a._id}`}>Google Drive link: a folder, or a single Doc or file</label>
               <div className="assign-submit">
                 <input
                   id={`drive-${a._id}`}
@@ -302,7 +302,7 @@ export default function AssignmentCard({ a, onChange, onSubmissionChange, defaul
                   inputMode="url"
                   autoComplete="off"
                   spellCheck="false"
-                  placeholder="https://drive.google.com/drive/folders/…"
+                  placeholder="https://drive.google.com/…  or  https://docs.google.com/document/d/…"
                   value={driveLink}
                   onChange={(e) => setDriveLink(e.target.value)}
                   required

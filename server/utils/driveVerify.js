@@ -137,26 +137,55 @@ async function driveGet(path, apiKey) {
 }
 
 /**
+ * A link to one file (a Google Doc, a PDF, a video) is a whole hand-in of one
+ * file. It used to be sent back with "put it in a folder", which cost the
+ * student a round trip for no reason: the grader reads a single Doc exactly
+ * as it reads the same Doc inside a folder. Only what makes a file
+ * ungradable still stops it: it is private, or it is a type we never open.
+ * The required-types list is a folder rule (one of each kind), so it does not
+ * apply here; the rubric's brief compliance judges what is missing.
+ */
+async function verifySingleFile(fileId, apiKey, { allowHtml }) {
+  let meta;
+  try {
+    const res = await driveGet(`/files/${fileId}?fields=id,name,mimeType,webViewLink`, apiKey);
+    if (res.status === 403 || res.status === 404) {
+      return { status: 'NEEDS_FIXES', errorDetail: 'This file is not public. In Drive, use Share and set General access to "Anyone with the link" (Viewer), then resubmit.', files: [] };
+    }
+    if (!res.ok) {
+      return { status: 'CHECK_FAILED', errorDetail: `Drive API error while checking the file (HTTP ${res.status}).`, files: [] };
+    }
+    meta = await res.json();
+  } catch (err) {
+    return { status: 'CHECK_FAILED', errorDetail: `Could not reach Google Drive to check the file: ${reachMsg(err)}`, files: [] };
+  }
+  const name = meta.name || 'Submitted file';
+  const type = classifyFile(name, meta.mimeType || '', { allowHtml });
+  if (type === 'dangerous') {
+    return { status: 'NEEDS_FIXES', errorDetail: `This file type is not allowed: ${name}. Submit a document, PDF, image, video or slides instead.`, files: [] };
+  }
+  return {
+    status: 'READY',
+    errorDetail: null,
+    files: [{ name, type, webViewLink: meta.webViewLink || `https://drive.google.com/file/d/${fileId}/view`, mimeType: meta.mimeType || '' }],
+  };
+}
+
+/**
  * verifyDriveFolder(driveLink, { requiredTypes, allowHtml }) -> { status, errorDetail, files }
+ * A folder link is checked as a folder; a link to one file as a one-file hand-in.
  * status: 'READY' | 'NEEDS_FIXES' | 'CHECK_FAILED'
  */
 export async function verifyDriveFolder(driveLink, { requiredTypes = ['image', 'doc'], allowHtml = false } = {}) {
   if (!driveLink || typeof driveLink !== 'string') {
-    return { status: 'NEEDS_FIXES', errorDetail: 'A Drive folder link is required.', files: [] };
+    return { status: 'NEEDS_FIXES', errorDetail: 'A Google Drive link is required.', files: [] };
   }
 
   const { kind, id: folderId } = parseDriveLink(driveLink);
-  if (kind === 'file') {
-    return {
-      status: 'NEEDS_FIXES',
-      errorDetail: 'That link points to a single file (or a Google Doc), not to a folder. In Drive, put your work in a folder, open that folder, use Share → Copy link, and paste that link here.',
-      files: [],
-    };
-  }
   if (!folderId) {
     return {
       status: 'NEEDS_FIXES',
-      errorDetail: 'That does not look like a Google Drive link. It should start with https://drive.google.com/drive/folders/ — open your folder in Drive, use Share → Copy link, and paste the whole link.',
+      errorDetail: 'That does not look like a Google Drive link. In Drive, open your folder or file, use Share → Copy link, and paste the whole link.',
       files: [],
     };
   }
@@ -167,12 +196,14 @@ export async function verifyDriveFolder(driveLink, { requiredTypes = ['image', '
   if (!apiKey) {
     return { status: 'CHECK_FAILED', errorDetail: 'Drive verification is not configured on the server (missing API key).', files: [] };
   }
+  const htmlOk = allowHtml || requiredTypes.includes('html');
+  if (kind === 'file') return verifySingleFile(folderId, apiKey, { allowHtml: htmlOk });
 
   // 1. Folder metadata first — a restricted folder can return 200 + an empty
   // file list, so this is the only reliable way to detect "not public".
   let folderMeta;
   try {
-    const res = await driveGet(`/files/${folderId}?fields=id,mimeType`, apiKey);
+    const res = await driveGet(`/files/${folderId}?fields=id,name,mimeType,webViewLink`, apiKey);
     if (res.status === 403 || res.status === 404) {
       return { status: 'NEEDS_FIXES', errorDetail: 'This Drive folder is not public. Set sharing to "Anyone with the link can view" and resubmit.', files: [] };
     }
@@ -184,9 +215,8 @@ export async function verifyDriveFolder(driveLink, { requiredTypes = ['image', '
     return { status: 'CHECK_FAILED', errorDetail: `Could not reach Google Drive to verify the folder: ${reachMsg(err)}`, files: [] };
   }
 
-  if (folderMeta.mimeType !== 'application/vnd.google-apps.folder') {
-    return { status: 'NEEDS_FIXES', errorDetail: 'This link points to a file, not a folder. Submit a link to the folder containing your files.', files: [] };
-  }
+  // A legacy ?id= link turned out to name a file.
+  if (folderMeta.mimeType !== 'application/vnd.google-apps.folder') return verifySingleFile(folderId, apiKey, { allowHtml: htmlOk });
 
   // 2. List contents.
   let items;
@@ -210,9 +240,8 @@ export async function verifyDriveFolder(driveLink, { requiredTypes = ['image', '
   const dangerousNames = [];
   const privateNames = [];
   const files = [];
-  // Required implies allowed: an assignment that demands an .html file plainly
-  // permits one, whichever way the caller said it.
-  const htmlOk = allowHtml || requiredTypes.includes('html');
+  // Required implies allowed (htmlOk above): an assignment that demands an
+  // .html file plainly permits one, whichever way the caller said it.
 
   for (const item of items) {
     const type = classifyFile(item.name, item.mimeType || '', { allowHtml: htmlOk });

@@ -683,7 +683,11 @@ to the work set of the batch in view, for that programme only; anything they
 handed in shows from either side, except what a set `retired`s: the old weekly
 rows are off the Nov Assignments tab even for who handed them in (grades stay
 on the Grades page). Batches on
-the same set behave exactly as before.
+the same set behave exactly as before. The staff side follows: `GET
+/assignments?batchId=` (the batch page, Briefs & solutions) leaves a batch's
+retired rows out and says how many; `&retired=1` lists them marked `retired`,
+behind the batch page's "Show N old assignments", for the grades on them. The
+weekly report leaves them out too.
 
 **Each piece of work shows once.** Every batch has its own row per title, so
 `onePerWork()` ([utils/studentBatches.js](server/utils/studentBatches.js)) keeps
@@ -1284,6 +1288,13 @@ this shipped carry no `submittedAt` and are left for a mentor. No
 `GEMINI_API_KEY`, or `AUTO_GRADE=off`, and nothing is auto-graded. Rules in
 `tests/autoGrade.test.js`. Full rubric reasoning in
 [docs/AI-GRADING-RUBRIC.md](docs/AI-GRADING-RUBRIC.md).
+
+**A link to one file is a hand-in.** The Drive check takes a folder or a single
+file (a Google Doc, a PDF, a video): a file only has to be public and of a type
+we open, then goes to the grader as a one-file folder. The one-of-each
+`requiredDriveTypes` rule is a folder rule and does not apply to it; the
+rubric's brief compliance judges what is missing. It used to be sent back with
+"put it in a folder". Rules in `tests/driveVerify.test.js`.
 
 **Text and photos are evaluated; nothing else.** Documents, Claude Artifacts,
 HTML, PDFs and photos are read. Audio and slide decks are listed in the manifest
