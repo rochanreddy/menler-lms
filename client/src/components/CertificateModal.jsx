@@ -4,6 +4,7 @@ import anthropicLogo from '../assets/certificate/anthropic.png';
 import msmeLogo from '../assets/certificate/msme.png';
 import sarvamLogo from '../assets/certificate/sarvam.png';
 import startupIndiaLogo from '../assets/certificate/startup-india.png';
+import { batchLabel } from '../certificateLabels.js';
 
 /**
  * The certificate itself, as a printable sheet.
@@ -128,6 +129,11 @@ function CertificateModal({ cert, onClose }) {
 
           <div className="cert-rule" />
 
+          {/* The middle of the sheet, between the rule and the footer. On the
+              printed A4 page it is centred in the space left over, so the spare
+              height splits above and below it rather than collecting as one
+              empty band over the footer. */}
+          <div className="cert-main">
           <div className="cert-kicker">Certificate of Fellowship</div>
           <p className="cert-lede">This certificate is proudly presented to</p>
           <div className="cert-name">{cert.name}</div>
@@ -146,6 +152,7 @@ function CertificateModal({ cert, onClose }) {
               printed copy of one that was withdrawn should not be able to show
               it as if nothing had happened. */}
           {cert.revoked && <div className="cert-revoked">This certificate has been revoked</div>}
+          </div>
 
           <footer className="cert-foot">
             <div className="cert-idblock">
@@ -155,7 +162,7 @@ function CertificateModal({ cert, onClose }) {
               <div className="cert-idtext">
                 <div className="cert-id">{cert.certId}</div>
                 <div className="cert-issued">Issued on {monthYear(cert.issuedAt)}</div>
-                {cert.batch && <div className="cert-issued">{cert.batch}</div>}
+                {cert.batch && <div className="cert-issued">Batch: {batchLabel(cert.batch)}</div>}
               </div>
             </div>
 

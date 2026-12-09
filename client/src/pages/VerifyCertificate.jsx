@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { publicGet } from '../api.js';
+import { programmeLabel, batchLabel } from '../certificateLabels.js';
 
 /**
  * The page behind the QR code on a certificate.
@@ -47,23 +48,24 @@ export default function VerifyCertificate() {
   return (
     <div className="vfy">
       <div className="vfy-card">
-        <div className="vfy-brand">menler</div>
+        {/* The wordmark as the certificate draws it: the rule under "menle"
+            and the green dot over the r. */}
+        <div className="vfy-brand" aria-label="menler">
+          <span className="vfy-brand-ruled">menle</span>r
+          <span className="vfy-brand-dot" />
+        </div>
 
         {state.status === 'checking' && <p className="vfy-checking">Checking this certificate…</p>}
 
         {state.status === 'valid' && (
           <>
             <div className="vfy-verdict vfy-ok">
-              <span className="vfy-tick" aria-hidden="true">✓</span> Verified certificate
+              <span className="vfy-tick" aria-hidden="true">✓</span> Verified Certificate
             </div>
             <dl className="vfy-rows">
               <div><dt>Name</dt><dd>{cert.name}</dd></div>
-              <div><dt>Programme</dt><dd>{cert.programme}</dd></div>
-              {cert.batch && <div><dt>Batch</dt><dd>{cert.batch}</dd></div>}
-              {/* Who signed it is printed on the certificate, so a verifier
-                  holding the paper can check this row against it — which is
-                  the whole job of this page. */}
-              {cert.mentorName && <div><dt>Signed by</dt><dd>{cert.mentorName}</dd></div>}
+              <div><dt>Programme</dt><dd>{programmeLabel(cert.programme)}</dd></div>
+              {cert.batch && <div><dt>Batch</dt><dd>{batchLabel(cert.batch)}</dd></div>}
               <div><dt>Issued</dt><dd>{issued}</dd></div>
               <div><dt>Certificate ID</dt><dd className="vfy-code">{cert.code}</dd></div>
             </dl>
@@ -79,7 +81,7 @@ export default function VerifyCertificate() {
             <div className="vfy-verdict vfy-bad">Certificate revoked</div>
             <dl className="vfy-rows">
               <div><dt>Name</dt><dd>{cert.name}</dd></div>
-              <div><dt>Programme</dt><dd>{cert.programme}</dd></div>
+              <div><dt>Programme</dt><dd>{programmeLabel(cert.programme)}</dd></div>
               <div><dt>Certificate ID</dt><dd className="vfy-code">{cert.code}</dd></div>
             </dl>
             <p className="vfy-note">
