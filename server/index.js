@@ -16,6 +16,7 @@ import { startAutoGrader } from './utils/autoGrade.js';
 import { startCohortHealth } from './utils/cohortHealth.js';
 import { startStudentWeekly } from './utils/studentWeekly.js';
 import routes from './routes/index.js';
+import mcpRouter, { redactPath } from './mcp.js';
 
 const app = express();
 const port = Number(process.env.PORT || 4100); // 4100 avoids clashing with the marketing API (4000) in local dev.
@@ -57,7 +58,8 @@ app.use((req, res, next) => {
   // req.path has been reduced to the fragment the innermost router saw — "/"
   // for most real requests. req.originalUrl is never mutated. The query string
   // is dropped rather than logged: reset tokens and emails ride in there.
-  const path = req.originalUrl.split('?')[0];
+  // The MCP key can ride in the path (/mcp/<key>); it never reaches a log line.
+  const path = redactPath(req.originalUrl.split('?')[0]);
 
   const startedAt = process.hrtime.bigint();
   res.on('finish', () => {
@@ -136,6 +138,9 @@ app.get('/health', (_req, res) => {
   res.status(dbUp ? 200 : 503).json({ ok: dbUp, db: mongoose.connection.readyState });
 });
 app.use('/api/lms', routes);
+// Read-only MCP server for the weekly report (see mcp.js): MCP_TOKEN as a
+// Bearer header or as /mcp/<token> for a claude.ai connector; closed when unset.
+app.use('/mcp', mcpRouter);
 
 // Express's built-in 404 answers with an HTML page. api() in the client parses
 // every response as JSON, so a typo'd path surfaced as a parse error rather
@@ -154,7 +159,7 @@ app.use((err, req, res, next) => {
     msg: 'unhandled',
     id: req.id,
     method: req.method,
-    path: req.originalUrl.split('?')[0], // see the access log above — req.path is router-relative
+    path: redactPath(req.originalUrl.split('?')[0]), // see the access log above — req.path is router-relative
     status,
     err: err.message,
     // The stack is the entire point of logging this; it never goes in the body.

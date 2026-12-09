@@ -1195,6 +1195,53 @@ the dock has caught up. The admin's **Student view** tab renders the same
 `SpecialisationView`. Mentors see none of it; every route but `/mine` is
 `requireRole('admin')`.
 
+### The weekly report over MCP
+
+`POST /mcp` ([server/mcp.js](server/mcp.js)) is a read-only MCP server with one
+tool, `get_weekly_stats({ weeks_back })`, made for a Claude scheduled task that
+writes the weekly update for whoever runs the programmes rather than teaches
+them. Streamable HTTP, **stateless**: a fresh `McpServer` and transport per
+request, JSON replies, no session id, so it lives on the API's own port on
+Render and a restart between calls is invisible. GET and DELETE are 405.
+
+**Closed unless `MCP_TOKEN` is set.** The report names students and carries
+their emails. A caller sends the token as `Authorization: Bearer <token>`
+(Claude Code, scripts) or as the path, `POST /mcp/<token>`, because a scheduled
+task reaches MCP through a claude.ai connector, which takes a URL and no
+header. `redactPath()` blanks that segment in the access and error logs.
+Comma-separate several tokens so each person can be revoked alone.
+
+**One report, no views** (`meta.schema_version` 3). The CEO and the
+programme managers read the same thing in full; it was once split into a
+`ceo_view` and a `programme_manager_view`, and the split only decided who was
+not told what. Top to bottom: `meta` (the week, `how_to_read`), `summary`
+(ready-made sentences), `headline` (figures as `{this_week, last_week,
+change}`), `needs_attention` (every issue ranked high, medium, low, each with a
+suggested action), `programmes` (each with its status, figures and top issues,
+then every batch in full: course position, mentors, the week's classes and
+feedback, work and the grading queue, forum, course to date and every student
+with status and reasons; then doubt sessions, and specialisations for the
+Generalist), then `mail`, `support`, `certificates`, `masterclasses` and
+`definitions`. [docs/weekly-report-preview.html](docs/weekly-report-preview.html)
+shows the report laid out as a page, on invented data. **All three
+programmes always appear, in the order Kickstarter, Generalist, FDE**, with
+status `no_batch` where none runs, because a report that drops a programme
+reads as one with nothing wrong. A batch is in scope by its dates (`batchPhase`):
+running in the week, ended up to 14 days before, or starting within 60 days.
+
+Every figure is only as precise as the data under it, and `definitions` says
+so rather than guessing. **Engaged** means did something (attended, handed in,
+reviewed, asked a doubt, showcased); a visit is not counted, because
+`lastActiveAt` holds only the latest one, so last week's visits are unknowable
+and the week-on-week trend would lie. "Time spent" is Zoom minutes in class,
+since the LMS records no reading time. "Graded this week" is a graded row last
+touched that week; there is no grading date. Reminder mails are estimated from
+batch size; welcome and reset mails are not in the database. The grading
+queue is always today's. A student joining class straight from Zoom stamps no
+visit, so a quiet LMS weighs less for someone who was in class, and "high" on
+at-risk needs three students as well as a quarter of the batch. Rules in
+`tests/mcp.test.js`.
+
 ### Grading a submission
 
 **Assignments are graded by the AI, end to end**

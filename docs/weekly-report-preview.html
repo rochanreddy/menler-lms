@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menler · Weekly report</title>
+<!--
+  The weekly MCP report (get_weekly_stats, schema 3) laid out as a page.
+
+  Opens on invented sample data. "Open a report" reads a real get_weekly_stats
+  JSON, either the bare report or the MCP envelope ({result:{content:[{text}]}}),
+  entirely in this browser: nothing is uploaded anywhere. Self-contained on
+  purpose: no fonts, scripts or images from the network.
+-->
+<style>
+:root{
+  --ink:#26215C; --ink-2:#4a4472; --muted:#6b6690; --faint:#9a96b5;
+  --line:#e7e4f0; --line-soft:#f1eff7; --bg:#f7f6f3; --card:#fff;
+  --stage:#1a1640; --stage-2:#241f52; --stage-line:#37316b;
+  --violet:#534AB7; --violet-soft:#efedfb;
+  --teal:#0d9488; --teal-soft:#e4f6f4;
+  --amber:#c2680a; --amber-soft:#fdf1e1;
+  --rose:#d81b60; --rose-soft:#fce9ef;
+  --green:#1D9E75; --green-soft:#e3f5ef;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{margin:0;font-weight:600}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ── hero ── */
+.hero{position:relative;overflow:hidden;color:#fff;background:var(--stage);padding:54px 0 120px}
+.hero::before{content:"";position:absolute;inset:-40% -10% auto -10%;height:140%;
+  background:
+    radial-gradient(38% 46% at 12% 30%, rgba(83,74,183,.55), transparent 70%),
+    radial-gradient(30% 40% at 78% 18%, rgba(13,148,136,.35), transparent 70%),
+    radial-gradient(26% 36% at 92% 78%, rgba(194,104,10,.30), transparent 70%);
+  filter:blur(8px);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(transparent 0 calc(100% - 1px), rgba(255,255,255,.05) 0) 0 0/100% 44px;pointer-events:none;mask:linear-gradient(#000,transparent 85%)}
+.hero .wrap{position:relative}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#bdb8ea}
+.mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#7d74e0,#534AB7);font:700 15px/1 var(--serif);color:#fff;letter-spacing:0;box-shadow:0 6px 18px rgba(83,74,183,.5)}
+.hero h1{font:500 clamp(40px,6vw,68px)/1.02 var(--serif);letter-spacing:-.02em;margin:22px 0 10px}
+.hero h1 em{font-style:italic;color:#cfcaf6}
+.hero .sub{color:#aaa5d6;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.hero .sub b{color:#e4e1fb;font-weight:500}
+.lede{margin:34px 0 0;max-width:880px;padding:0;list-style:none;counter-reset:l}
+.lede li{position:relative;padding:9px 0 9px 34px;border-top:1px solid rgba(255,255,255,.09);color:#dcd9f6;font-size:16px}
+.lede li:first-child{font:400 22px/1.35 var(--serif);color:#fff;border-top:0;padding-left:0}
+.hero.sm{padding:44px 0 112px}
+.hero.sm::before{background:radial-gradient(40% 60% at 8% 30%,color-mix(in srgb,var(--c) 70%,transparent),transparent 70%),radial-gradient(30% 50% at 85% 20%,rgba(83,74,183,.4),transparent 70%)}
+.hero.sm h1{font-size:clamp(34px,5vw,54px);margin:16px 0 12px}
+.hero .tag{display:inline-block;width:28px;height:6px;border-radius:3px;background:var(--c)}
+.hero .status{font-size:12px}
+.tops{margin:22px 0 0;padding:0;list-style:none;max-width:860px}
+.tops li{padding:8px 0 8px 18px;border-top:1px solid rgba(255,255,255,.09);color:#dcd9f6;font-size:15px;position:relative}
+.tops li::before{content:"";position:absolute;left:0;top:17px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.lede li:not(:first-child)::before{counter-increment:l;content:counter(l,decimal-leading-zero);position:absolute;left:0;top:12px;font-size:11px;color:#7f79b8;letter-spacing:.06em}
+
+/* ── toolbar ── */
+.bar{position:sticky;top:0;z-index:20;background:rgba(247,246,243,.86);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:6px;height:56px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;align-self:stretch}
+.tabs a{position:relative;display:flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none;font-size:14px;font-weight:500;color:var(--muted);padding:0 14px}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--ink)}
+.tabs a.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--violet)}
+.sd{width:8px;height:8px;border-radius:50%;background:#c9c5dc}
+.sd-on_track{background:var(--green)} .sd-watch{background:var(--amber)} .sd-needs_attention{background:var(--rose)}
+.badge{font-size:11px;font-weight:700;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:grid;place-items:center;background:var(--rose);color:#fff}
+.src{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--amber-soft);color:#8c4a00;white-space:nowrap}
+.src.real{background:var(--green-soft);color:#107253}
+.btn{font:500 13px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#cfcae6}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+
+/* ── layout ── */
+.panel{display:none}
+.panel.on{display:block}
+main{position:relative;margin-top:-84px;padding-bottom:40px}
+.pad{padding:20px 22px}
+section.block{margin-top:56px}
+section.block:first-child{margin-top:0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
+.sh h2{font:500 30px/1.15 var(--serif);letter-spacing:-.01em}
+.sh p{margin:0;color:var(--muted);font-size:13px}
+.sh2{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sh2 .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--c,var(--violet));color:#fff;font:600 13px var(--sans);flex:none}
+.sh2 h3{font:500 22px/1.2 var(--serif)}
+.sh2 .aside{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 0 rgba(38,33,92,.03),0 10px 30px -18px rgba(38,33,92,.18)}
+.k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* ── KPI tiles ── */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px -30px rgba(26,22,64,.45)}
+.kpis.six{grid-template-columns:repeat(6,1fr)}
+.kpis.six .kpi .v{font-size:34px}
+.kpi{background:var(--card);padding:20px 22px 18px;min-height:150px;display:flex;flex-direction:column}
+.kpi .v{font:500 40px/1 var(--serif);letter-spacing:-.02em;margin:14px 0 6px}
+.kpi .v small{font:500 15px var(--sans);color:var(--muted);margin-left:3px;letter-spacing:0}
+.kpi .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.cmp{display:grid;gap:3px;width:88px}
+.cmp i{display:block;height:5px;border-radius:3px;background:var(--line)}
+.cmp i.now{background:var(--c,var(--violet))}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.up{background:var(--green-soft);color:#107253}
+.chip.down{background:var(--rose-soft);color:#a01345}
+.chip.flat{background:var(--line-soft);color:var(--muted)}
+.minis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.mini{padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.mini b{font:500 24px var(--serif)}
+
+/* ── attention ── */
+.att-head{display:flex;gap:8px;flex-wrap:wrap}
+.sev{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.sev.high{background:var(--rose-soft);color:#a01345}
+.sev.medium{background:var(--amber-soft);color:#8c4a00}
+.sev.low{background:var(--line-soft);color:var(--muted)}
+.att-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.att-col{overflow:hidden;border-top:4px solid var(--s)}
+.att-col.high{--s:var(--rose)} .att-col.medium{--s:var(--amber)} .att-col.low{--s:#c9c5dc}
+.att-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line-soft);font-size:14px}
+.att{list-style:none;margin:0;padding:0}
+.att li{border-top:1px solid var(--line-soft)}
+.att li:first-child{border-top:0}
+.att a{display:block;padding:14px 18px;text-decoration:none}
+.att a:hover{background:var(--line-soft)}
+.att .issue{font-weight:600;font-size:14px}
+.att .where{font-size:12px;color:var(--muted);margin-bottom:2px}
+.att .act{color:var(--ink-2);font-size:13px;margin-top:4px}
+.att .act::before{content:"→ ";color:var(--faint)}
+
+/* ── programmes overview ── */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pcard{padding:22px;position:relative;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;align-items:flex-start;transition:transform .2s,box-shadow .2s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
+.pcard h3{font:500 21px/1.2 var(--serif);margin:10px 0 2px}
+.pcard .meta{font-size:13px;color:var(--muted)}
+.ring{--p:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line-soft) 0)}
+.ring::after{content:"";grid-area:1/1;width:72px;height:72px;border-radius:50%;background:var(--card)}
+.ring b{grid-area:1/1;z-index:1;font:500 22px var(--serif)}
+.ring b small{font:500 11px var(--sans);color:var(--muted)}
+.prow{display:flex;align-items:center;gap:18px;margin:18px 0 14px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;flex:1}
+.facts div{font-size:12px;color:var(--muted)}
+.facts b{display:block;font:600 17px var(--sans);color:var(--ink)}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-on_track{background:var(--green-soft);color:#107253}
+.st-watch{background:var(--amber-soft);color:#8c4a00}
+.st-needs_attention{background:var(--rose-soft);color:#a01345}
+.st-not_started,.st-no_batch{background:var(--line-soft);color:var(--muted)}
+.issues{margin:0;padding:12px 0 0;border-top:1px dashed var(--line);list-style:none;font-size:13px;color:var(--ink-2)}
+.issues li{padding:3px 0 3px 16px;position:relative}
+.pcard .issues{align-self:stretch}
+.pcard .go{display:inline-block;margin-top:auto;padding-top:14px;font-size:13px;font-weight:600;color:var(--c)}
+.issues li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--c)}
+
+/* ── programme tab ── */
+.todate{font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px}
+.todate b{color:var(--ink);font-weight:600}
+.bsw{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.bsw a{display:flex;flex-direction:column;gap:2px;min-width:180px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;transition:border-color .15s}
+.bsw a:hover{border-color:#cfcae6}
+.bsw a b{font:500 18px var(--serif)}
+.bsw a span{font-size:12px;color:var(--muted)}
+.bsw a i{font-style:normal;text-transform:capitalize}
+.bsw a em{font-style:normal;color:#a01345;text-transform:none}
+.bsw a.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset;background:var(--c-soft)}
+.bpane{display:none}
+.bpane.on{display:block}
+
+/* ── batch ── */
+.bhead{padding:22px 24px 18px;display:grid;grid-template-columns:1fr auto;gap:12px 24px;align-items:start;margin-bottom:12px}
+.bhead h3{font:500 24px/1.2 var(--serif)}
+.bhead .meta{font-size:13px;color:var(--muted);margin-top:4px}
+.phase{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:6px;background:var(--line-soft);color:var(--muted)}
+.phase.running{background:var(--c-soft);color:var(--c)}
+.track{grid-column:1/-1;margin-top:4px}
+.track .rail{height:8px;border-radius:4px;background:var(--line-soft);overflow:hidden}
+.track .fill{height:100%;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c))}
+.track .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.bsec{margin-top:34px}
+.figrow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fig{padding:14px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.fig b{font:500 26px/1.15 var(--serif)}
+.fig .m{font:400 13px var(--sans);color:var(--muted)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+.two h4,.extras h4{margin-bottom:12px}
+.cls{list-style:none;margin:0;padding:0}
+.cls li{padding:10px 0;border-top:1px solid var(--line-soft)}
+.cls li:first-child{border-top:0;padding-top:0}
+.cls .t{font-weight:600;font-size:14px;line-height:1.35}
+.cls .w{font-size:12px;color:var(--muted);margin:2px 0 6px}
+.cls .bits{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--line-soft);color:var(--ink-2)}
+.pill.warn{background:var(--amber-soft);color:#8c4a00}
+.next{margin-top:12px;font-size:13px;padding:10px 12px;border-radius:10px;background:var(--c-soft);color:var(--ink-2)}
+.next b{color:var(--ink)}
+.rate{display:grid;grid-template-columns:92px 1fr 30px;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-bottom:7px}
+.rate .rail{height:6px;border-radius:3px;background:var(--line-soft)}
+.rate .rail i{display:block;height:100%;border-radius:3px;background:var(--c)}
+.rate b{color:var(--ink);text-align:right}
+.quote{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);font:italic 15px/1.45 var(--serif);color:var(--ink-2)}
+.quote cite{display:block;font:normal 11px var(--sans);color:var(--muted);margin-top:5px}
+.quote.low{background:var(--rose-soft)}
+.empty{font-size:13px;color:var(--faint)}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:0 10px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.type{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:5px;background:var(--violet-soft);color:var(--violet)}
+.type.project{background:var(--amber-soft);color:#8c4a00}
+.hbar{display:flex;align-items:center;gap:8px;min-width:150px}
+.hbar .rail{flex:1;height:6px;border-radius:3px;background:var(--line-soft);overflow:hidden}
+.hbar .rail i{display:block;height:100%;background:var(--c)}
+.hbar span{font-size:12px;color:var(--muted);white-space:nowrap;min-width:44px;text-align:right}
+.queue{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tbl{overflow-x:auto}
+.wk{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.wk ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+
+.mix{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line-soft);margin:10px 0 8px}
+.mix i{display:block}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--d);margin-right:6px}
+.contact{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.who{border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-left:3px solid var(--rose)}
+.who b{font-size:14px}
+.who .e{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.who ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}
+.who li{font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--rose-soft);color:#a01345}
+details.all{margin-top:16px}
+details.all summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--violet);list-style:none;display:inline-flex;align-items:center;gap:6px}
+details.all summary::-webkit-details-marker{display:none}
+details.all summary::before{content:"▸";transition:transform .15s}
+details.all[open] summary::before{transform:rotate(90deg)}
+details.all .tbl{margin-top:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.d-at_risk{background:var(--rose)} .d-watch{background:var(--amber)} .d-on_track{background:var(--green)}
+.why{font-size:12px;color:var(--muted)}
+
+/* ── extras + desk ── */
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tracks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.desk{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.desk h3{font:500 22px var(--serif);margin-bottom:12px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.big3 div{background:var(--bg);border-radius:12px;padding:12px}
+.big3 b{display:block;font:500 26px var(--serif)}
+.big3 span{font-size:12px;color:var(--muted)}
+.lst{list-style:none;margin:0;padding:0;font-size:13px}
+.lst li{padding:9px 0;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:12px}
+.lst li:first-child{border-top:0}
+.lst .s{color:var(--muted);font-size:12px;white-space:nowrap}
+footer{padding:24px 28px 40px;font-size:12px;color:var(--muted)}
+
+dialog{border:0;border-radius:18px;padding:24px;width:min(720px,92vw);box-shadow:0 40px 100px -20px rgba(26,22,64,.5)}
+dialog::backdrop{background:rgba(26,22,64,.45);backdrop-filter:blur(3px)}
+dialog textarea{width:100%;height:300px;font:12px/1.5 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;resize:vertical}
+.err{color:#a01345;font-size:13px;min-height:18px}
+.drop{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(83,74,183,.12);border:3px dashed var(--violet);font:500 26px var(--serif);color:var(--violet)}
+body.dragging .drop{display:grid}
+
+@media (max-width:980px){
+  .kpis,.minis,.figrow{grid-template-columns:repeat(2,1fr)}
+  .kpis.six{grid-template-columns:repeat(3,1fr)}
+  .trio,.two,.extras,.desk,.wk{grid-template-columns:1fr}
+  .bar .src{display:none}
+}
+@media print{
+  .bar,.drop,dialog{display:none!important}
+  body{background:#fff}
+  .hero{padding-bottom:60px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{margin-top:-40px}
+  .panel,.bpane{display:block!important}
+  .panel+.panel{break-before:page}
+  .bsw{display:none}
+  .bpane+.bpane{break-before:page;margin-top:24px}
+  .card,.kpi,.who,.fig{box-shadow:none;break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pcard{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="drop">Drop the report JSON to open it</div>
+
+<dialog id="paste">
+  <h3 style="font:500 24px var(--serif)">Open a real report</h3>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:14px">Paste what <code>get_weekly_stats</code> returned: the report itself, or the whole MCP reply. It is read in this browser only; nothing leaves the page.</p>
+  <textarea id="pasteText" spellcheck="false" placeholder='{"meta":{"schema_version":3,…},"summary":[…],…}'></textarea>
+  <div class="err" id="pasteErr"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+    <button class="btn" id="pasteCancel">Cancel</button>
+    <button class="btn primary" id="pasteGo">Show report</button>
+  </div>
+</dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ════════════════════════════════════════════════════════════════════════
+   SAMPLE DATA. Invented students and figures, generated with the server's own
+   rules (assessStudent, the attention thresholds, the summary sentences), so
+   the sample reads the way a real week would. A real report replaces all of it.
+   ════════════════════════════════════════════════════════════════════════ */
+function sampleReport(){
+  const DAY=864e5, HOUR=36e5, IST=5.5*HOUR;
+  const NOW=Date.parse('2026-12-09T03:30:00Z');           // Wed 9 Dec 2026, 09:00 IST
+  const FROM=NOW-7*DAY;
+  const ist=(ms)=>ms==null?null:new Date(ms+IST).toISOString().slice(0,16).replace('T',' ')+' IST';
+  const at=(d,hm='19:00')=>Date.parse(`${d}T${hm}:00+05:30`);
+  let seed=20261209;
+  const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+  const r1=(x)=>Math.round(x*10)/10, r2=(x)=>Math.round(x*100)/100;
+  const sum=(a)=>a.reduce((s,x)=>s+x,0);
+  const avg=(a)=>a.length?r1(sum(a)/a.length):null;
+  const avg2=(a)=>a.length?r2(sum(a)/a.length):null;
+  const pct=(n,d)=>d?Math.round(n/d*100):null;
+  const trend=(a,b)=>({this_week:a,last_week:b,change:a==null||b==null?null:r1(a-b)});
+  const plural=(n,w,ws)=>`${n} ${n===1?w:(ws||w+'s')}`;
+
+  const FIRST=['Aarav','Ananya','Ishaan','Diya','Kabir','Meera','Vihaan','Saanvi','Arjun','Kavya','Reyansh','Aditi','Rohan','Nisha','Aditya','Tanvi','Siddharth','Riya','Karthik','Pooja','Nikhil','Sneha','Aryan','Ira','Dhruv','Myra','Varun','Neha','Harsh','Anika','Yash','Shreya','Pranav','Zoya','Kunal','Lakshmi','Rahul','Fatima','Manav','Simran','Omkar','Jahnavi','Tejas','Bhavna','Gaurav','Ritika','Sahil','Mehak','Vikram','Divya'];
+  const LAST=['Sharma','Iyer','Reddy','Menon','Kulkarni','Patel','Nair','Gupta','Das','Joshi','Banerjee','Rao','Chopra','Pillai','Bhat','Shetty','Verma','Desai','Mehta','Ghosh','Kapoor','Sinha','Khan','Agarwal','Naidu','Saxena','Mishra','Hegde','Dutta','Bose'];
+  const used=new Set();
+  const person=()=>{for(;;){const n=`${FIRST[Math.floor(rnd()*FIRST.length)]} ${LAST[Math.floor(rnd()*LAST.length)]}`;if(!used.has(n)){used.add(n);return n}}};
+  const emailOf=(n)=>n.toLowerCase().replace(' ','.')+'@example.com';
+
+  const COMMENTS={
+    good:['The live build of the agent made it click. More of this, please.','Clear, practical, and I used it at work the next morning.','Loved the walkthrough of the evaluation log; finally get why we test prompts.','Great pace. The examples from real companies helped a lot.','Best session so far. The Q&A at the end was gold.'],
+    mid:['Good content but we ran over by 20 minutes.','Would like the slides before class, not after.','The second half was rushed; the demo deserved more time.'],
+    bad:['Audio dropped twice and I lost the thread of the demo.','Too fast for beginners. I could not follow the Zapier part.']
+  };
+
+  COMMENTS.good.push('The eval harness exercise was the most useful two hours of the fellowship so far.','Mentor answered every question in the chat, even the basic ones.','Seeing three bad prompts fixed live taught me more than the reading.','Capstone feedback was specific and kind. Thank you.','Loved the case study, it felt like a real client.');
+  COMMENTS.mid.push('Useful, but the breakout rooms needed clearer instructions.','Could we get the dataset a day earlier?');
+  const pool={good:[...COMMENTS.good],mid:[...COMMENTS.mid],bad:[...COMMENTS.bad]};
+
+  // One spec per batch: who is in it and how the week went for them.
+  const SPECS=[
+    {prog:'kickstarter',name:'AI Kickstarter · Sept 2026',phase:'ended',start:'2026-09-01',end:'2026-12-08',n:22,health:.86,held:14,sched:14,lessons:38,
+     mentors:['Rahul Verma','Priya Nambiar'],rating:4.5,
+     classes:[{title:'S04 · Demo Day: show what you built',when:at('2026-12-05','11:00'),minutes:150}],
+     lw:{classes_held:1,attendance_pct:79,engaged_pct:82,hand_ins:14,graded:15,avg_score:7.4,class_rating:4.3,live_hours:24.5,reviews:13},
+     work:[['Assignment: AI Audit','assignment','2026-09-14',.95,0,7.2],['Assignment: Prompt rewrite battle','assignment','2026-09-28',.91,0,7.6],['P01 · Personal AI Operating System','project','2026-10-19',.86,0,7.8],['P02 · Research agent','project','2026-11-09',.82,0,7.5],['P03 · Workflow automation','project','2026-11-23',.77,.05,7.3],['P04 · Capstone build','project','2026-12-06',.73,.6,8.1]],
+     notReached:0,queue:{awaiting:3,oldest_hours:20,needs_fixes:1,check_failed:0},forum:{doubts:2,answered:2,unanswered:0},
+     notices:['Demo Day running order','Certificates: what happens next'],showcase:2,certs:17,certsWeek:9,next:null},
+    {prog:'kickstarter',name:'AI Kickstarter · Nov 2026',phase:'running',start:'2026-11-01',end:'2027-02-07',n:28,health:.83,held:5,sched:14,lessons:38,
+     mentors:['Priya Nambiar','Imran Qureshi'],rating:4.4,
+     classes:[{title:'S03 · Work with data: analysis you can trust',when:at('2026-12-05','11:00'),minutes:120}],
+     lw:{classes_held:1,attendance_pct:80,engaged_pct:84,hand_ins:31,graded:29,avg_score:7.1,class_rating:4.2,live_hours:41.6,reviews:19},
+     work:[['A1.1 · Trust Audit','assignment','2026-11-09',.96,0,7.4],['A1.2 · Prompt Spec Sheet','assignment','2026-11-16',.9,0,7.2],['A2.1 · Skill with a Test Suite','assignment','2026-11-23',.84,.1,6.9],['A2.2 · The Operator Desk','assignment','2026-11-30',.78,.35,7.1],['Project 01 · Research Desk','project','2026-12-07',.64,.62,7.6]],
+     notReached:7,queue:{awaiting:4,oldest_hours:6,needs_fixes:2,check_failed:0},forum:{doubts:6,answered:6,unanswered:0},
+     notices:['Session 3 dataset is up','Office hours moved to Thursday'],showcase:4,certs:0,certsWeek:0,
+     next:{title:'S03 · Work with data, part 2',when:ist(at('2026-12-12','11:00'))}},
+    {prog:'kickstarter',name:'AI Kickstarter · Jan 2027',phase:'not_started',start:'2027-01-03',end:'2027-04-11',n:9,lessons:38,
+     mentors:['Rahul Verma'],classes:[],work:[],notReached:12,sched:14,held:0},
+
+    {prog:'generalist',name:'AI Generalist · Sept 2026',phase:'running',start:'2026-09-06',end:'2026-12-13',n:24,health:.78,held:13,sched:14,lessons:22,
+     mentors:['Sneha Kulkarni','Imran Qureshi'],rating:4.2,
+     classes:[{title:'Week 14 · Ship it: capstone reviews',when:at('2026-12-06','10:00'),minutes:240}],
+     lw:{classes_held:1,attendance_pct:71,engaged_pct:75,hand_ins:19,graded:22,avg_score:7.2,class_rating:4.1,live_hours:62.1,reviews:14},
+     work:[['Weekly Assignment: AI Audit','assignment','2026-09-20',.92,0,7.1],['Weekly Assignment: Prompt systems','assignment','2026-10-04',.88,0,7.3],['Milestone Project 1 · Personal brand kit','project','2026-10-25',.83,0,7.6],['Milestone Project 2 · Media kit','project','2026-11-15',.75,0,7.2],['Milestone Project 3 · Automation','project','2026-11-29',.67,.2,6.8],['Milestone Project 4 · Capstone','project','2026-12-13',.42,.42,7.9]],
+     notReached:0,queue:{awaiting:9,oldest_hours:97,needs_fixes:2,check_failed:1},forum:{doubts:4,answered:3,unanswered:1},
+     notices:['Capstone review slots','Final week: what to submit'],showcase:0,certs:0,certsWeek:0,
+     next:{title:'Week 14 · Ship it: final presentations',when:ist(at('2026-12-13','10:00'))}},
+    {prog:'generalist',name:'AI Generalist · Nov 2026',phase:'running',start:'2026-11-01',end:'2027-02-07',n:31,health:.74,held:5,sched:14,lessons:22,
+     mentors:['Sneha Kulkarni','Rahul Verma'],rating:3.9,
+     classes:[{title:'Week 6 · Automate with AI: routines and workflows',when:at('2026-12-06','10:00'),minutes:240}],
+     lw:{classes_held:1,attendance_pct:81,engaged_pct:83,hand_ins:34,graded:33,avg_score:7.0,class_rating:4.3,live_hours:96.4,reviews:22},
+     work:[['Weekly Assignment 1 · AI Decision Memo','assignment','2026-11-08',.94,0,7.0],['Weekly Assignment 2 · New Property Launch: Prompt System + Creative Pack','assignment','2026-11-15',.87,0,7.2],['Weekly Assignment 3 · My Claude OS','assignment','2026-11-22',.81,.05,6.8],['Project 1 · Receipts','project','2026-11-29',.71,.3,7.1],['Weekly Assignment 4 · Booking Enquiry Follow-up Automation','assignment','2026-12-06',.55,.55,6.6]],
+     notReached:5,queue:{awaiting:3,oldest_hours:11,needs_fixes:3,check_failed:0},forum:{doubts:9,answered:6,unanswered:3},
+     notices:['Week 6 recording is up','Doubt evening this Thursday'],showcase:0,certs:0,certsWeek:0,
+     next:{title:'Week 7 · Build an AI front desk',when:ist(at('2026-12-13','10:00'))}},
+
+    {prog:'fde',name:'AI Engineering Fellowship - FDE · Nov 2026',phase:'running',start:'2026-11-07',end:'2027-01-30',n:12,health:.9,held:10,sched:24,lessons:48,
+     mentors:['Arvind Rao','Imran Qureshi'],rating:4.7,unmatched:2,
+     classes:[{title:'S1 · Week 5: Evaluation harnesses that catch regressions',when:at('2026-12-05','18:00'),minutes:120},{title:'S2 · Week 5: Shipping evals into CI',when:at('2026-12-06','18:00'),minutes:120}],
+     lw:{classes_held:2,attendance_pct:90,engaged_pct:100,hand_ins:11,graded:11,avg_score:7.9,class_rating:4.6,live_hours:39.8,reviews:19},
+     work:[['Weekly Assignment 1 · Discovery brief for Case 1','assignment','2026-11-15',1,0,7.8],['Weekly Assignment 2 · Workflow map and baseline','assignment','2026-11-22',.95,0,8.0],['Milestone Project 1 · Case 1 pilot','project','2026-11-22',.95,0,8.2],['Weekly Assignment 3 · Retrieval prototype','assignment','2026-11-29',.9,.08,7.7],['Weekly Assignment 4 · Evaluation harness','assignment','2026-12-06',.82,.82,8.1]],
+     notReached:13,queue:{awaiting:1,oldest_hours:3,needs_fixes:0,check_failed:0},forum:{doubts:5,answered:5,unanswered:0},
+     notices:['Case 3 pack released'],showcase:0,certs:0,certsWeek:0,
+     next:{title:'S1 · Week 6: Agents with tools',when:ist(at('2026-12-12','18:00'))}},
+  ];
+
+  const assess=(m)=>{
+    const reasons=[];let score=0;const flag=(p,t)=>{score+=p;reasons.push(t)};
+    if(!m.lastActive)flag(3,'has never opened the LMS');
+    else if(m.quiet>=7)flag(m.attended>0?1:2,`no LMS visit for ${m.quiet} days`);
+    if(m.held>0&&m.attended===0)flag(2,m.held===1?"missed this week's class":`missed all ${m.held} classes this week`);
+    else if(m.held>1&&m.attended/m.held<.5)flag(1,`attended ${m.attended} of ${m.held} classes this week`);
+    if(m.overdue>0)flag(Math.min(m.overdue,2),`${plural(m.overdue,'piece')} of work overdue`);
+    if(m.expected>=20&&m.lessons<m.expected-30)flag(1,`lessons ${m.lessons}% done against ~${m.expected}% of the course elapsed`);
+    return {status:!m.lastActive||score>=3?'at_risk':score>=1?'watch':'on_track',reasons};
+  };
+
+  const built=SPECS.map((s)=>{
+    const start=Date.parse(s.start+'T00:00:00+05:30'), end=Date.parse(s.end+'T23:59:00+05:30');
+    const elapsed=Math.round(clamp((NOW-start)/(end-start))*100);
+    const ofWeeks=Math.ceil((end-start)/(7*DAY));
+    const week=NOW>start?Math.min(Math.ceil((NOW-start)/(7*DAY)),ofWeeks):null;
+    const course={summary:week?`week ${week} of ${ofWeeks}, ${s.held} of ${s.sched} classes held`:'not started',week,of_weeks:ofWeeks,elapsed_pct:NOW>start?elapsed:0,classes_held:s.held,classes_scheduled:s.sched};
+    const live=s.phase!=='not_started';
+    const reachedRows=s.work.filter((w)=>Date.parse(w[2]+'T23:59:00+05:30')<NOW||w[3]>0);
+    const reviewsAll=[];
+    const students=Array.from({length:s.n},(_,i)=>{
+      const name=person();
+      if(!live){
+        const opened=rnd()<.7;
+        return {name,email:emailOf(name),status:'on_track',reasons:[],last_active:opened?ist(NOW-Math.floor(rnd()*9)*DAY-rnd()*10*HOUR):null,opened_lms_this_week:opened,
+          this_week:{classes_attended:0,classes_held:0,live_minutes:0,hand_ins:0,reviews:0,doubts:0},
+          to_date:{attendance_pct:null,classes_attended:0,classes_held:0,work_handed_in:0,work_reached:0,work_graded:0,avg_score:null,overdue:0,lessons_pct:opened?Math.round(rnd()*6):0,lessons_done:0}};
+      }
+      const h=clamp(s.health+gauss()*.16,.04,1);
+      const never=h<.1&&course.week<8;
+      const quiet=never?null:h>.62?Math.floor(rnd()*4):h>.38?Math.floor(rnd()*11):4+Math.floor(rnd()*19);
+      const attendedMask=s.classes.map(()=>rnd()<clamp(h*1.08));
+      const attended=attendedMask.filter(Boolean).length;
+      const attPct=Math.round(clamp(h+gauss()*.07,.05,1)*100);
+      const handed=reachedRows.filter((w)=>rnd()<clamp(w[3]+(h-s.health)*.9)).length;
+      const dueReached=reachedRows.filter((w)=>Date.parse(w[2]+'T23:59:00+05:30')<NOW).length;
+      const overdue=Math.max(0,Math.min(dueReached,reachedRows.length-handed));
+      const score=handed?r1(clamp(5+h*4+gauss()*.55,3.8,9.8)):null;
+      const lessons=Math.round(clamp(elapsed/100*(.5+h*.62)+gauss()*.05)*100);
+      const minutes=s.classes.map((c,k)=>attendedMask[k]?Math.round(c.minutes*clamp(.78+rnd()*.24)):0);
+      const reviews=s.classes.map((c,k)=>attendedMask[k]&&rnd()<.72?k:null).filter((k)=>k!=null);
+      for(const k of reviews){
+        const o=Math.round(clamp(s.rating+gauss()*.75,1,5));
+        reviewsAll.push({k,name,overall:o,useful:Math.round(clamp(o+gauss()*.5,1,5)),understanding:Math.round(clamp(o-.2+gauss()*.6,1,5)),instructor:Math.round(clamp(o+.2+gauss()*.4,1,5))});
+      }
+      const handInsWeek=rnd()<h*.85?1+(rnd()<.25?1:0):0;
+      const doubts=rnd()<.14?1:0;
+      const {status,reasons}=assess({lastActive:!never,quiet,attended,held:s.classes.length,overdue,expected:elapsed,lessons});
+      return {name,email:emailOf(name),status,reasons,
+        last_active:never?null:ist(NOW-quiet*DAY-rnd()*9*HOUR),opened_lms_this_week:never?false:quiet<7,
+        this_week:{classes_attended:attended,classes_held:s.classes.length,live_minutes:sum(minutes),hand_ins:handInsWeek,reviews:reviews.length,doubts},
+        to_date:{attendance_pct:attPct,classes_attended:Math.round(attPct*s.held/100),classes_held:s.held,work_handed_in:handed,work_reached:reachedRows.length,work_graded:Math.max(0,handed-(rnd()<.12?1:0)),avg_score:score,overdue,lessons_pct:lessons,lessons_done:Math.round(lessons*s.lessons/100)},
+        _mask:attendedMask,_minutes:minutes};
+    });
+    const rank={at_risk:0,watch:1,on_track:2};
+    students.sort((a,b)=>rank[a.status]-rank[b.status]||a.name.localeCompare(b.name));
+
+    const classes=s.classes.map((c,k)=>{
+      const present=students.filter((x)=>x._mask&&x._mask[k]);
+      const rv=reviewsAll.filter((r)=>r.k===k);
+      return {title:c.title,when:ist(c.when),held:true,present:present.length,absent:s.n-present.length,attendance_pct:pct(present.length,s.n),
+        avg_live_minutes:present.length?Math.round(sum(present.map((x)=>x._minutes[k]))/present.length):0,
+        rating:avg2(rv.map((r)=>r.overall)),reviews:rv.length,...(k===0&&s.unmatched?{zoom_joins_unmatched:s.unmatched}:{})};
+    });
+    const marks=s.n*s.classes.length, present=sum(classes.map((c)=>c.present));
+    const handIns=sum(students.map((x)=>x.this_week.hand_ins));
+    const graded=Math.max(0,handIns-s.queue?.awaiting||0);
+    const mentorGraded=Math.min(graded,Math.round(graded*.08));
+    const engaged=students.filter((x)=>x.this_week.classes_attended||x.this_week.hand_ins||x.this_week.reviews||x.this_week.doubts).length;
+    const weekScores=students.filter((x)=>x.this_week.hand_ins&&x.to_date.avg_score!=null).map((x)=>x.to_date.avg_score);
+    const thisWeek=live?{classes_held:s.classes.length,attendance_pct:pct(present,marks),live_hours:r1(sum(students.map((x)=>x.this_week.live_minutes))/60),
+      engaged_students:engaged,engaged_pct:pct(engaged,s.n),hand_ins:handIns,graded,graded_by_ai:graded-mentorGraded,graded_by_mentor:mentorGraded,
+      avg_score:avg(weekScores),class_rating:avg2(reviewsAll.map((r)=>r.overall)),reviews:reviewsAll.length,doubts_asked:s.forum.doubts,
+      opened_lms:students.filter((x)=>x.opened_lms_this_week).length,showcase_entries:s.showcase,notices_posted:s.notices}
+      :{classes_held:0,attendance_pct:null,live_hours:0,engaged_students:0,engaged_pct:0,hand_ins:0,graded:0,graded_by_ai:0,graded_by_mentor:0,avg_score:null,class_rating:null,reviews:0,doubts_asked:0,opened_lms:students.filter((x)=>x.opened_lms_this_week).length,showcase_entries:0,notices_posted:['Welcome to the January intake']};
+    const lw=s.lw||{};
+    const comments=[];
+    for(const r of [...reviewsAll].sort((a,b)=>a.overall-b.overall)){
+      if(comments.length>=3)break;
+      const kind=r.overall<=2?'bad':r.overall===3?'mid':'good';
+      if(!pool[kind].length||rnd()<.35)continue;
+      comments.push({class:s.classes[r.k].title,student:r.name,overall:r.overall,attended:true,comment:pool[kind].shift()});
+    }
+    const sorted=comments.sort((a,b)=>b.overall-a.overall);
+    const shows=Array.from({length:s.showcase||0},(_,i)=>({student:students[students.length-1-i*3]?.name,title:['A meal-planner agent for my hostel','Invoice chaser for my dad’s shop','Study buddy that quizzes me from my notes','LinkedIn post critic'][i%4]}));
+    const report={
+      name:s.name,programme:{kickstarter:'AI Kickstarter',generalist:'AI Generalist',fde:'AI Engineering Fellowship - FDE'}[s.prog],phase:s.phase,
+      dates:{start:ist(start+10*HOUR),end:ist(end)},course,mentors:s.mentors,enrolled:s.n,this_week:thisWeek,
+      vs_last_week:{attendance_pct:trend(thisWeek.attendance_pct,lw.attendance_pct??null),engaged_pct:trend(thisWeek.engaged_pct,lw.engaged_pct??null),hand_ins:trend(thisWeek.hand_ins,lw.hand_ins??null),avg_score:trend(thisWeek.avg_score,lw.avg_score??null),class_rating:trend(thisWeek.class_rating,lw.class_rating??null)},
+      to_date:{attendance_pct:live?Math.round(sum(students.map((x)=>x.to_date.attendance_pct))/s.n):null,work_reached:reachedRows.length,work_set:s.work.length+s.notReached,
+        hand_in_rate_pct:live&&reachedRows.length?pct(sum(students.map((x)=>x.to_date.work_handed_in)),s.n*reachedRows.length):null,
+        avg_score:avg(students.map((x)=>x.to_date.avg_score).filter((v)=>v!=null)),class_rating:live?r2(s.rating+.05):null,reviews:live?Math.round(s.n*s.held*.55):0,
+        avg_lessons_pct:Math.round(sum(students.map((x)=>x.to_date.lessons_pct))/s.n),certificates_issued:s.certs||0},
+      classes,next_class:s.next||null,
+      feedback:{reviews:reviewsAll.length,overall:avg2(reviewsAll.map((r)=>r.overall)),useful:avg2(reviewsAll.map((r)=>r.useful)),understanding:avg2(reviewsAll.map((r)=>r.understanding)),instructor:avg2(reviewsAll.map((r)=>r.instructor)),low_ratings:reviewsAll.filter((r)=>r.overall<=2).length,comments:sorted},
+      work:{assignments:s.work.map(([title,type,due,rate,weekShare,sc])=>{const h=Math.round(s.n*rate);return {title,type,due:ist(Date.parse(due+'T23:59:00+05:30')),handed_in:h,of:s.n,handed_in_this_week:Math.round(s.n*weekShare),graded:Math.max(0,h-(weekShare>.3?Math.ceil((s.queue?.awaiting||0)/2):0)),avg_score:sc}}),
+        not_yet_reached:s.notReached,grading_queue_now:s.queue||{awaiting:0,oldest_hours:null,needs_fixes:0,check_failed:0},showcase:shows},
+      forum:{doubts_this_week:s.forum?.doubts||0,answered_by_staff:s.forum?.answered||0,unanswered_now:s.forum?.unanswered||0},
+      student_status:{at_risk:students.filter((x)=>x.status==='at_risk').length,watch:students.filter((x)=>x.status==='watch').length,on_track:students.filter((x)=>x.status==='on_track').length},
+      students:students.map(({_mask,_minutes,...x})=>x),
+    };
+    return {s,report,lw,present,marks,reviewsAll};
+  });
+
+  // needs_attention, the server's rules
+  const attention=[];
+  const add=(severity,programme,batch,issue,action)=>attention.push({severity,programme,batch,issue,action});
+  for(const {report:r} of built){
+    if(r.phase==='not_started')continue;
+    const t=r.this_week, prog=r.programme;
+    if(t.classes_held&&t.attendance_pct<50)add('high',prog,r.name,`Attendance ${t.attendance_pct}% this week.`,'Ask the mentor why, and nudge the absent students before the next class.');
+    else if(r.vs_last_week.attendance_pct.change!=null&&r.vs_last_week.attendance_pct.change<=-15)add('medium',prog,r.name,`Attendance fell ${Math.abs(r.vs_last_week.attendance_pct.change)} points to ${t.attendance_pct}%.`,'Check whether the class time or a clash is the cause.');
+    if(t.reviews>=3&&t.class_rating<3.5)add('high',prog,r.name,`Classes rated ${t.class_rating}/5 from ${t.reviews} reviews.`,'Read the comments with the mentor this week.');
+    if(r.feedback.low_ratings>=2)add('medium',prog,r.name,`${plural(r.feedback.low_ratings,'review')} rated the class 2/5 or lower.`,'Read those comments.');
+    const ar=r.student_status.at_risk;
+    if(ar>=3&&ar/r.enrolled>=.25)add('high',prog,r.name,`${ar} of ${r.enrolled} students at risk.`,"Contact them this week: names and reasons are in the batch's students list.");
+    else if(ar)add('medium',prog,r.name,`${plural(ar,'student')} at risk.`,"Contact them this week: names and reasons are in the batch's students list.");
+    const q=r.work.grading_queue_now;
+    if(q.oldest_hours>24)add(q.oldest_hours>72?'high':'medium',prog,r.name,`${plural(q.awaiting,'hand-in')} waiting for a grade, oldest ${Math.max(1,Math.round(q.oldest_hours/24))} day(s).`,'The AI grader normally clears these in minutes: grade by hand or check the grader.');
+    if(q.check_failed)add('medium',prog,r.name,`${plural(q.check_failed,'hand-in')} failed the Drive check.`,'Open them; the student may not know.');
+    if(r.forum.unanswered_now)add('medium',prog,r.name,`${plural(r.forum.unanswered_now,'forum doubt')} without a mentor answer.`,'Ask the mentor to answer them.');
+    const um=sum(r.classes.map((c)=>c.zoom_joins_unmatched||0));
+    if(um)add('low',prog,r.name,`${plural(um,'Zoom join')} matched to no student, so attendance is understated.`,"Match them on the class's Mark attendance sheet.");
+    if(r.phase==='ended'&&r.to_date.certificates_issued<r.enrolled)add('low',prog,r.name,`Batch has ended; ${r.to_date.certificates_issued} of ${r.enrolled} certificates issued.`,'Issue the remaining certificates or note who is not eligible.');
+  }
+  add('medium',null,null,'1 campaign mail failed to send.','Open the failures on the Mail tab.');
+  add('high',null,null,'1 support ticket waiting over 48h for the team.','Answer them on the Support tab.');
+  const sev={high:0,medium:1,low:2};
+  attention.sort((a,b)=>sev[a.severity]-sev[b.severity]);
+
+  const NAMES={kickstarter:'AI Kickstarter',generalist:'AI Generalist',fde:'AI Engineering Fellowship - FDE'};
+  const agg=(xs,which)=>{
+    const st=xs.reduce((s,x)=>s+x.report.enrolled,0);
+    const w=(f)=>{const ps=xs.filter((x)=>f(x)!=null);const d=sum(ps.map((x)=>x.report.enrolled));return d?r1(sum(ps.map((x)=>f(x)*x.report.enrolled))/d):null};
+    if(which==='now')return {classes_held:sum(xs.map((x)=>x.report.this_week.classes_held)),attendance_pct:pct(sum(xs.map((x)=>x.present)),sum(xs.map((x)=>x.marks))),
+      engaged_pct:pct(sum(xs.map((x)=>x.report.this_week.engaged_students)),st),hand_ins:sum(xs.map((x)=>x.report.this_week.hand_ins)),graded:sum(xs.map((x)=>x.report.this_week.graded)),
+      avg_score:w((x)=>x.report.this_week.avg_score),class_rating:avg2(xs.flatMap((x)=>x.reviewsAll.map((r)=>r.overall))),reviews:sum(xs.map((x)=>x.reviewsAll.length)),
+      live_hours:r1(sum(xs.map((x)=>x.report.this_week.live_hours))),students:st};
+    return {classes_held:sum(xs.map((x)=>x.lw.classes_held||0)),attendance_pct:Math.round(w((x)=>x.lw.attendance_pct)),engaged_pct:Math.round(w((x)=>x.lw.engaged_pct)),
+      hand_ins:sum(xs.map((x)=>x.lw.hand_ins||0)),graded:sum(xs.map((x)=>x.lw.graded||0)),avg_score:w((x)=>x.lw.avg_score),class_rating:r2(w((x)=>x.lw.class_rating)),
+      reviews:sum(xs.map((x)=>x.lw.reviews||0)),live_hours:r1(sum(xs.map((x)=>x.lw.live_hours||0))),students:st};
+  };
+  const programmes=['kickstarter','generalist','fde'].map((key)=>{
+    const mine=built.filter((x)=>x.s.prog===key), running=mine.filter((x)=>x.report.phase!=='not_started');
+    const tw=agg(running,'now'), lw=agg(running,'last');
+    const issues=attention.filter((a)=>a.programme===NAMES[key]);
+    const status=!mine.length?'no_batch':!running.length?'not_started':issues.some((a)=>a.severity==='high')?'needs_attention':issues.some((a)=>a.severity==='medium')?'watch':'on_track';
+    return {key,name:NAMES[key],status,batches_running:running.length,students:tw.students,
+      this_week:{classes_held:tw.classes_held,attendance_pct:tw.attendance_pct,engaged_pct:tw.engaged_pct,hand_ins:tw.hand_ins,graded:tw.graded,avg_score:tw.avg_score,class_rating:tw.class_rating,reviews:tw.reviews,students_at_risk:sum(running.map((x)=>x.report.student_status.at_risk))},
+      vs_last_week:{attendance_pct:trend(tw.attendance_pct,lw.attendance_pct),engaged_pct:trend(tw.engaged_pct,lw.engaged_pct),hand_ins:trend(tw.hand_ins,lw.hand_ins),avg_score:trend(tw.avg_score,lw.avg_score),class_rating:trend(tw.class_rating,lw.class_rating)},
+      to_date:{attendance_pct:Math.round(sum(running.map((x)=>x.report.to_date.attendance_pct*x.report.enrolled))/tw.students),avg_score:avg(running.map((x)=>x.report.to_date.avg_score)),class_rating:avg2(running.map((x)=>x.report.to_date.class_rating)),avg_lessons_pct:Math.round(sum(running.map((x)=>x.report.to_date.avg_lessons_pct))/running.length),certificates_issued:sum(mine.map((x)=>x.s.certs||0)),certificates_this_week:sum(mine.map((x)=>x.s.certsWeek||0))},
+      top_issues:issues.slice(0,3).map((a)=>a.batch?`${a.batch}: ${a.issue}`:a.issue),
+      batches:mine.map((x)=>x.report),
+      doubt_sessions:key==='generalist'?[{title:'Doubt evening · Week 6',when:ist(at('2026-12-03','19:00')),held:true,slots:6,booked:5,meet_links_sent:5,batches:['AI Generalist · Nov 2026']}]
+        :key==='fde'?[{title:'Office hours · Evaluation harnesses',when:ist(at('2026-12-10','20:00')),held:false,slots:6,booked:3,meet_links_sent:0,batches:['AI Engineering Fellowship - FDE · Nov 2026']}]:[],
+      ...(key==='generalist'?{specialisations:{students:55,allotted:14,opted_out:3,undecided:38,allotted_this_week:6,by_track:{"Product Management":4,"Founder's Office":3,"Marketing":3,"Analyst":2,"Finance Operations":1,"Human Resource":1}}}:{})};
+  });
+
+  const live=built.filter((x)=>x.report.phase!=='not_started');
+  const hn=agg(live,'now'), hl=agg(live,'last');
+  const keys=['students','engaged_pct','classes_held','attendance_pct','live_hours','hand_ins','graded','avg_score','class_rating','reviews'];
+  const headline=Object.fromEntries(keys.map((k)=>[k,trend(hn[k],hl[k])]));
+  const atRisk=sum(live.map((x)=>x.report.student_status.at_risk));
+  const mail={totals:{campaign_mails_delivered:52,campaign_mails_failed:1,automatic_mails_estimated:2*(22+28+24+31)+2*2*12+31+28+12,certificate_mails:9},
+    campaigns:[
+      {subject:'Demo Day: your certificate is on its way',sent_at:ist(at('2026-12-06','18:30')),to:['AI Kickstarter · Sept 2026'],status:'sent',recipients:22,delivered:22,failed:0},
+      {subject:'Week 6 is live: your Receipts project brief',sent_at:ist(at('2026-12-02','10:00')),to:['AI Generalist · Nov 2026'],status:'sent',recipients:31,delivered:30,failed:1}],
+    automatic:{class_reminders:{sends:2*5,mails_estimated:2*(22+28+24+31)+2*2*12},assignment_opened:{mails_estimated:31+28,titles:['Weekly Assignment 4 · Booking Enquiry Follow-up Automation (AI Generalist · Nov 2026)','A3.1 · Data Interrogation (AI Kickstarter · Nov 2026)']},assignment_due_in_24h:{mails_estimated:12,titles:['Weekly Assignment 4 · Evaluation harness (AI Engineering Fellowship - FDE · Nov 2026)']}},
+    scheduled_next_7_days:[{subject:'Masterclass on Thursday: agents in production',send_at:ist(at('2026-12-10','09:00')),to:['AI Kickstarter · Nov 2026','AI Generalist · Nov 2026','AI Engineering Fellowship - FDE · Nov 2026']},{subject:'January intake: your first week',send_at:ist(at('2026-12-28','10:00')),to:['AI Kickstarter · Jan 2027']}]};
+  const certList=built[0].report.students.filter((x)=>x.status!=='at_risk').slice(0,9).map((x)=>({student:x.name,programme:'AI Kickstarter',batch:'AI Kickstarter · Sept 2026',mailed:true}));
+  const summary=[
+    `${hn.students} students across ${plural(live.length,'running batch','running batches')} in 3 programmes; 9 new enrolments this week.`,
+    `${plural(hn.classes_held,'class','classes')} held, attendance ${hn.attendance_pct}%${arrow(headline.attendance_pct.change)}; ${hn.engaged_pct}% of students did something this week${arrow(headline.engaged_pct.change)}.`,
+    `${plural(hn.hand_ins,'hand-in')}, ${hn.graded} graded${hn.avg_score!=null?`, average ${hn.avg_score}/10`:''}.`,
+    `Classes rated ${hn.class_rating}/5 from ${plural(hn.reviews,'review')}${arrow(headline.class_rating.change,'')}.`,
+    `${plural(atRisk,'student')} at risk; ${plural(attention.filter((a)=>a.severity==='high').length,'high-priority issue')}.`,
+  ];
+  function arrow(c,unit=' pts'){return c==null||c===0?'':` (${c>0?'▲':'▼'} ${Math.abs(c)}${unit} on last week)`}
+
+  return {
+    meta:{report:'Menler LMS weekly report',schema_version:3,week:{label:'2–9 Dec 2026',weeks_back:0,from:ist(FROM),to:ist(NOW),from_utc:new Date(FROM).toISOString(),to_utc:new Date(NOW).toISOString()},generated_at:ist(NOW),programmes:Object.values(NAMES),
+      how_to_read:'One report for everyone, read top to bottom.'},
+    summary,
+    headline:{...headline,students_at_risk:atRisk,new_enrolments:9,certificates_issued:9,mails_sent:mail.totals.campaign_mails_delivered+mail.totals.automatic_mails_estimated+mail.totals.certificate_mails,support_tickets_opened:5},
+    needs_attention:attention,
+    programmes,
+    mail,
+    support:{opened:5,resolved:4,by_category:{access:2,classes:1,payments:1,certificates:1},waiting_on_team_now:2,waiting_over_48h_now:1,
+      waiting:[{subject:'Recording for Week 5 will not open',category:'classes',since:ist(at('2026-12-06','21:40'))},{subject:'Name spelled wrong on my certificate',category:'certificates',since:ist(at('2026-12-08','12:15'))}]},
+    certificates:{issued:9,mailed:9,list:certList},
+    masterclasses:{held:[{title:'Masterclass · Building with MCP',when:ist(at('2026-12-04','19:00')),recording_posted:true,resources:3}],upcoming:[{title:'Masterclass · Agents in production',when:ist(at('2026-12-11','19:00'))}]},
+    new_student_accounts:11,
+  };
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   RENDERER. Reads a schema-3 report and nothing else; every string from the
+   report is escaped, since a real one carries student-written comments.
+   ════════════════════════════════════════════════════════════════════════ */
+const ACCENT={kickstarter:['#534AB7','#efedfb'],generalist:['#0d9488','#e4f6f4'],fde:['#c2680a','#fdf1e1']};
+const SHORT={kickstarter:'Kickstarter',generalist:'Generalist',fde:'FDE'};
+const STATUS={on_track:'On track',watch:'Watch',needs_attention:'Needs attention',not_started:'Not started',no_batch:'No batch'};
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,suf='')=>v==null?'—':`${typeof v==='number'?v.toLocaleString('en-IN'):esc(v)}${suf}`;
+const when=(s)=>{if(!s)return '—';const d=new Date(String(s).replace(' IST','').replace(' ','T')+':00+05:30');return isNaN(d)?esc(s):d.toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})};
+const day=(s)=>{if(!s)return '—';const d=new Date(String(s).replace(' IST','').replace(' ','T')+':00+05:30');return isNaN(d)?esc(s):d.toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'})};
+const chip=(t,{good='up',unit=' pts'}={})=>{
+  if(!t||t.change==null)return '<span class="chip flat">no comparison</span>';
+  if(t.change===0)return '<span class="chip flat">= last week</span>';
+  const up=t.change>0, ok=(good==='up')===up;
+  return `<span class="chip ${ok?'up':'down'}" title="Last week ${num(t.last_week)}">${up?'▲':'▼'} ${Math.abs(t.change)}${unit}</span>`;
+};
+const cmpBars=(t)=>{
+  const a=Number(t?.last_week)||0,b=Number(t?.this_week)||0,m=Math.max(a,b)||1;
+  return `<div class="cmp" title="Last week ${num(t?.last_week)} · this week ${num(t?.this_week)}"><i style="width:${a/m*100}%"></i><i class="now" style="width:${b/m*100}%"></i></div>`;
+};
+const hbar=(n,of,label)=>`<div class="hbar"><div class="rail"><i style="width:${of?Math.min(100,n/of*100):0}%"></i></div><span>${label??`${num(n)}/${num(of)}`}</span></div>`;
+
+/* A KPI tile. t is a {this_week,last_week,change} trend when there is one. */
+const tile=(label,val,unit,t,opts={},foot)=>`<div class="kpi"><div class="k">${label}</div>
+  <div class="v"${opts.color?` style="color:${opts.color}"`:''}>${val}${unit?`<small>${unit}</small>`:''}</div>
+  <div class="foot">${foot!=null?foot:t?chip(t,opts)+cmpBars(t):''}</div></div>`;
+const issueOf=(p,i)=>String(i).replace(p.name+" · ","");
+const shortBatch=(name)=>String(name||'').split(' · ').slice(-1)[0];
+const sec=(n,title,aside='')=>`<div class="sh2"><span class="n">${n}</span><h3>${title}</h3>${aside?`<span class="aside">${aside}</span>`:''}</div>`;
+
+function render(R,source){
+  const P=R.programmes||[], A=R.needs_attention||[];
+  const high=A.filter((a)=>a.severity==='high').length;
+  const tabs=[{id:'overview',label:'Overview',badge:high},
+    ...P.map((p)=>({id:p.key,label:SHORT[p.key]||p.name,status:p.status})),
+    {id:'desk',label:'Mail &amp; desk'}];
+  const bar=`<div class="bar"><div class="wrap">
+    <nav class="tabs">${tabs.map((t)=>`<a href="#${esc(t.id)}" data-tab="${esc(t.id)}">${t.status?`<i class="sd sd-${esc(t.status)}"></i>`:''}${t.label}${t.badge?`<span class="badge">${t.badge}</span>`:''}</a>`).join('')}</nav>
+    <span class="src ${source==='sample'?'':'real'}">${source==='sample'?'Sample data, invented':`Real report · ${esc(source)}`}</span>
+    <button class="btn" id="openFile">Open a report</button><button class="btn" id="openPaste">Paste JSON</button><button class="btn primary" onclick="print()">Save as PDF</button>
+  </div></div>`;
+  const footer=`<footer class="wrap">Menler LMS · weekly report for ${esc(R.meta?.week?.label)}, read live from the LMS by <code>get_weekly_stats</code>. ${source==='sample'?'Every name and figure on this page is invented.':''}</footer>`;
+  document.getElementById('app').innerHTML=bar
+    +`<div class="panel" data-panel="overview">${renderOverview(R)}</div>`
+    +P.map((p)=>`<div class="panel" data-panel="${esc(p.key)}" style="--c:${(ACCENT[p.key]||ACCENT.kickstarter)[0]};--c-soft:${(ACCENT[p.key]||ACCENT.kickstarter)[1]}">${renderProgramme(p)}</div>`).join('')
+    +`<div class="panel" data-panel="desk" style="--c:#534AB7;--c-soft:#efedfb">${renderDesk(R)}</div>`
+    +footer;
+  document.getElementById('openFile').onclick=()=>document.getElementById('file').click();
+  document.getElementById('openPaste').onclick=()=>{document.getElementById('pasteErr').textContent='';document.getElementById('paste').showModal()};
+  route();
+}
+
+/* #overview, #generalist, #generalist/1 (the batch), #desk */
+function route(){
+  const [tab,b]=decodeURIComponent(location.hash.slice(1)).split('/');
+  const panels=[...document.querySelectorAll('.panel')];
+  const on=panels.find((p)=>p.dataset.panel===tab)||panels[0];
+  panels.forEach((p)=>p.classList.toggle('on',p===on));
+  document.querySelectorAll('.tabs a').forEach((a)=>a.classList.toggle('on',a.dataset.tab===on.dataset.panel));
+  const panes=[...on.querySelectorAll('.bpane')];
+  if(panes.length){
+    const i=b!=null&&panes[+b]?+b:+(on.querySelector('.bsw')?.dataset.default||0);
+    panes.forEach((x,j)=>x.classList.toggle('on',j===i));
+    on.querySelectorAll('.bsw a').forEach((x,j)=>x.classList.toggle('on',j===i));
+  }
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+function renderOverview(R){
+  const H=R.headline||{}, P=R.programmes||[], A=R.needs_attention||[];
+  const cnt=(s)=>A.filter((a)=>a.severity===s).length;
+  const link=(a)=>{
+    const p=P.find((x)=>x.name===a.programme);
+    if(!p)return '#desk';
+    const i=(p.batches||[]).findIndex((b)=>b.name===a.batch);
+    return `#${p.key}${i>=0?`/${i}`:''}`;
+  };
+  const GROUPS=[['high','Act this week'],['medium','Worth a look'],['low','Housekeeping']];
+  const t=(k)=>H[k]?.this_week;
+
+  return `<header class="hero"><div class="wrap">
+    <div class="eyebrow"><span class="mark">M</span>Menler · Weekly report</div>
+    <h1>The week of <em>${esc(R.meta?.week?.label)}</em></h1>
+    <div class="sub"><span>${esc(R.meta?.week?.from)} → ${esc(R.meta?.week?.to)}</span><span>Generated <b>${esc(R.meta?.generated_at)}</b></span></div>
+    <ol class="lede">${(R.summary||[]).map((s)=>`<li>${esc(s)}</li>`).join('')}</ol>
+  </div></header>
+  <main><div class="wrap">
+    <section>
+      <div class="kpis">
+        ${tile('Students',num(t('students')),'',H.students,{unit:''})}
+        ${tile('Engaged this week',num(t('engaged_pct')),'%',H.engaged_pct)}
+        ${tile('Attendance',num(t('attendance_pct')),'%',H.attendance_pct)}
+        ${tile('Live hours in class',num(t('live_hours')),'h',H.live_hours,{unit:'h'})}
+        ${tile('Hand-ins',num(t('hand_ins')),'',H.hand_ins,{unit:''})}
+        ${tile('Average score',num(t('avg_score')),'/10',H.avg_score,{unit:''})}
+        ${tile('Class rating',num(t('class_rating')),'/5',H.class_rating,{unit:''})}
+        ${tile('Students at risk',num(H.students_at_risk),'',null,{color:H.students_at_risk?'#a01345':''},`<span>across ${num(P.reduce((n,p)=>n+(p.batches_running||0),0))} running batches</span>`)}
+      </div>
+      <div class="minis">
+        <div class="card mini"><span class="k">New enrolments</span><b>${num(H.new_enrolments)}</b></div>
+        <div class="card mini"><span class="k">Certificates issued</span><b>${num(H.certificates_issued)}</b></div>
+        <div class="card mini"><span class="k">Mails sent</span><b>${num(H.mails_sent)}</b></div>
+        <div class="card mini"><span class="k">Support tickets</span><b>${num(H.support_tickets_opened)}</b></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="sh"><h2>Needs attention</h2><div class="att-head">${GROUPS.map(([s])=>`<span class="sev ${s}">${cnt(s)} ${s}</span>`).join('')}</div></div>
+      ${A.length?`<div class="att-grid">${GROUPS.filter(([s])=>cnt(s)).map(([s,label])=>`<div class="card att-col ${s}">
+        <div class="att-top"><span class="sev ${s}">${s}</span><b>${label}</b></div>
+        <ul class="att">${A.filter((a)=>a.severity===s).map((a)=>`<li><a href="${link(a)}">
+          <div class="where">${esc(a.batch||a.programme||'Company-wide')}</div>
+          <div class="issue">${esc(a.issue)}</div>${a.action?`<div class="act">${esc(a.action)}</div>`:''}</a></li>`).join('')}</ul></div>`).join('')}</div>`
+      :'<div class="card" style="padding:22px"><span class="empty">Nothing needs attention this week.</span></div>'}
+    </section>
+
+    <section class="block">
+      <div class="sh"><h2>Programmes</h2><p>Open one for its batches, classes, work and students.</p></div>
+      <div class="trio">${P.map((p)=>{const [c,cs]=ACCENT[p.key]||ACCENT.kickstarter;const w=p.this_week||{};return `<a class="card pcard" href="#${esc(p.key)}" style="--c:${c};--c-soft:${cs}">
+        <span class="status st-${esc(p.status)}">${STATUS[p.status]||esc(p.status)}</span>
+        <h3>${esc(p.name)}</h3><div class="meta">${num(p.students)} students · ${num(p.batches_running)} batch${p.batches_running===1?'':'es'} running</div>
+        <div class="prow"><div class="ring" style="--p:${w.attendance_pct||0}"><b>${w.attendance_pct==null?'—':`${w.attendance_pct}<small>%</small>`}</b></div>
+          <div class="facts"><div>Engaged<b>${num(w.engaged_pct,'%')}</b></div><div>Hand-ins<b>${num(w.hand_ins)}</b></div><div>Rating<b>${num(w.class_rating)}</b></div><div>At risk<b>${num(w.students_at_risk)}</b></div></div></div>
+        <ul class="issues">${(p.top_issues||[]).length?p.top_issues.map((i)=>`<li>${esc(issueOf(p,i))}</li>`).join(''):'<li>No issues this week.</li>'}</ul>
+        <span class="go">Open ${esc(SHORT[p.key]||p.name)} →</span>
+      </a>`}).join('')}</div>
+    </section>
+  </div></main>`;
+}
+
+function renderProgramme(p){
+  const t=p.this_week||{}, v=p.vs_last_week||{}, d=p.to_date||{}, B=p.batches||[];
+  const def=Math.max(0,B.findIndex((b)=>b.phase==='running'));
+  const head=`<header class="hero sm"><div class="wrap">
+    <div class="eyebrow"><span class="tag"></span>Programme</div>
+    <h1>${esc(p.name)}</h1>
+    <div class="sub"><span class="status st-${esc(p.status)}">${STATUS[p.status]||esc(p.status)}</span><span>${num(p.students)} students</span><span>${num(p.batches_running)} batch${p.batches_running===1?'':'es'} running</span><span>${B.length} in this report</span></div>
+    ${(p.top_issues||[]).length?`<ul class="tops">${p.top_issues.map((i)=>`<li>${esc(issueOf(p,i))}</li>`).join('')}</ul>`:''}
+  </div></header>`;
+  if(p.status==='no_batch')return head+`<main><div class="wrap"><div class="card" style="padding:28px"><span class="empty">${esc(p.note||'No batch of this programme is running, ending or about to start in this week.')}</span></div></div></main>`;
+
+  const extras=[];
+  if((p.doubt_sessions||[]).length)extras.push(`<div class="card pad"><h4 class="k">Doubt sessions</h4><ul class="lst">${p.doubt_sessions.map((s)=>`<li><span><b>${esc(s.title)}</b><br><span class="s">${when(s.when)} · ${s.held?'held':'upcoming'}</span></span><span class="s">${num(s.booked)}/${num(s.slots)} booked · ${num(s.meet_links_sent)} links sent</span></li>`).join('')}</ul></div>`);
+  if(p.specialisations){const s=p.specialisations;extras.push(`<div class="card pad"><h4 class="k">Specialisations after the course</h4>
+    <div class="mix" style="margin-top:14px">${[['allotted','var(--c)'],['opted_out','#c9c5dc'],['undecided','#ebe8f3']].map(([k,col])=>`<i style="width:${s.students?s[k]/s.students*100:0}%;background:${col}"></i>`).join('')}</div>
+    <div class="legend"><span style="--d:var(--c)">${num(s.allotted)} allotted (${num(s.allotted_this_week)} this week)</span><span style="--d:#c9c5dc">${num(s.opted_out)} opted out</span><span style="--d:#ebe8f3">${num(s.undecided)} undecided</span></div>
+    <div class="tracks">${Object.entries(s.by_track||{}).map(([k,n])=>`<span class="pill">${esc(k)} · ${n}</span>`).join('')}</div></div>`);}
+
+  return head+`<main><div class="wrap">
+    <section>
+      <div class="kpis six">
+        ${tile('Attendance',num(t.attendance_pct),'%',v.attendance_pct)}
+        ${tile('Engaged',num(t.engaged_pct),'%',v.engaged_pct)}
+        ${tile('Hand-ins',num(t.hand_ins),'',v.hand_ins,{unit:''})}
+        ${tile('Average score',num(t.avg_score),'/10',v.avg_score,{unit:''})}
+        ${tile('Class rating',num(t.class_rating),'/5',v.class_rating,{unit:''})}
+        ${tile('At risk',num(t.students_at_risk),'',null,{color:t.students_at_risk?'#a01345':''},'<span>students</span>')}
+      </div>
+      <div class="todate"><span class="k">Course to date</span><span>Attendance <b>${num(d.attendance_pct,'%')}</b></span><span>Average score <b>${num(d.avg_score)}</b></span><span>Rating <b>${num(d.class_rating)}</b></span><span>Lessons done <b>${num(d.avg_lessons_pct,'%')}</b></span><span>Certificates <b>${num(d.certificates_issued)}</b>${d.certificates_this_week?` (+${d.certificates_this_week} this week)`:''}</span></div>
+    </section>
+    <section class="block">
+      <div class="sh"><h2>Batches</h2><p>Pick a batch to see its week.</p></div>
+      <nav class="bsw" data-default="${def}">${B.map((b,i)=>{const ar=b.student_status?.at_risk||0;return `<a href="#${esc(p.key)}/${i}">
+        <b>${esc(shortBatch(b.name))}</b><span><i>${esc(String(b.phase||'').replace('_',' '))}</i> · ${num(b.enrolled)} students${ar&&b.phase!=='not_started'?` · <em>${ar} at risk</em>`:''}</span></a>`}).join('')}</nav>
+      ${B.map((b,i)=>renderBatch(b,i)).join('')}
+    </section>
+    ${extras.length?`<section class="block"><div class="sh"><h2>Also in this programme</h2></div><div class="extras">${extras.join('')}</div></section>`:''}
+  </div></main>`;
+}
+
+function renderBatch(b,i){
+  const t=b.this_week||{}, v=b.vs_last_week||{}, td=b.to_date||{}, fb=b.feedback||{}, w=b.work||{}, q=w.grading_queue_now||{}, ss=b.student_status||{};
+  const course=b.course||{};
+  const muted=(s)=>`<span class="m">${s}</span>`;
+  const fig=(label,val,tr,o)=>`<div class="card fig"><span class="k">${label}</span><b>${val}</b>${tr?chip(tr,o):''}</div>`;
+  const rate=(label,x)=>`<div class="rate"><span>${label}</span><div class="rail"><i style="width:${x?x/5*100:0}%"></i></div><b>${num(x)}</b></div>`;
+  const atRisk=(b.students||[]).filter((s)=>s.status==='at_risk');
+  const total=(ss.at_risk||0)+(ss.watch||0)+(ss.on_track||0);
+  const head=`<div class="card bhead">
+    <div><h3>${esc(b.name)}</h3><div class="meta">${day(b.dates?.start)} – ${day(b.dates?.end)} · ${num(b.enrolled)} students · mentors ${esc((b.mentors||[]).join(', ')||'none listed')}</div></div>
+    <span class="phase ${esc(b.phase)}">${esc(String(b.phase||'').replace('_',' '))}</span>
+    <div class="track"><div class="rail"><div class="fill" style="width:${course.elapsed_pct||0}%"></div></div>
+      <div class="lbl"><span>${esc(course.summary||'')}</span><span>${num(course.elapsed_pct,'%')} of the course elapsed</span></div></div>
+  </div>`;
+  if(b.phase==='not_started')return `<div class="bpane" data-i="${i}">${head}<div class="card pad"><span class="empty">Starts ${day(b.dates?.start)}. ${num(t.opened_lms)} of ${num(b.enrolled)} enrolled students have already opened the LMS.</span></div></div>`;
+
+  return `<div class="bpane" data-i="${i}">${head}
+    <div class="bsec">${sec(1,'This week')}
+      <div class="figrow">
+        ${fig('Attendance',num(t.attendance_pct,'%'),v.attendance_pct)}
+        ${fig('Engaged',`${num(t.engaged_students)}${muted(` of ${num(b.enrolled)}`)}`,v.engaged_pct)}
+        ${fig('Hand-ins',num(t.hand_ins),v.hand_ins,{unit:''})}
+        ${fig('Average score',num(t.avg_score),v.avg_score,{unit:''})}
+        ${fig('Graded',`${num(t.graded)}${muted(` · ${num(t.graded_by_ai)} by AI`)}`)}
+        ${fig('Live hours',num(t.live_hours))}
+        ${fig('Opened the LMS',`${num(t.opened_lms)}${muted(` of ${num(b.enrolled)}`)}`)}
+        ${fig('Forum doubts',`${num(b.forum?.doubts_this_week)}${muted(` · ${num(b.forum?.unanswered_now)} open`)}`)}
+      </div></div>
+
+    <div class="bsec">${sec(2,'Classes &amp; feedback')}
+      <div class="two">
+        <div class="card pad"><h4 class="k">Classes held</h4>
+          ${(b.classes||[]).length?`<ul class="cls">${b.classes.map((c)=>`<li><div class="t">${esc(c.title)}</div><div class="w">${when(c.when)}</div>
+            <div class="bits"><span class="pill">${num(c.present)} present · ${num(c.absent)} absent</span><span class="pill">${num(c.attendance_pct,'%')}</span><span class="pill">${num(c.avg_live_minutes)} min on Zoom</span>${c.rating!=null?`<span class="pill">★ ${num(c.rating)} · ${num(c.reviews)} reviews</span>`:''}${c.zoom_joins_unmatched?`<span class="pill warn">${c.zoom_joins_unmatched} unmatched Zoom joins</span>`:''}</div></li>`).join('')}</ul>`:'<span class="empty">No class this week.</span>'}
+          ${b.next_class?`<div class="next">Next: <b>${esc(b.next_class.title)}</b> · ${when(b.next_class.when)}</div>`:''}
+        </div>
+        <div class="card pad"><h4 class="k">Feedback · ${num(fb.reviews)} reviews</h4>
+          ${fb.reviews?rate('Overall',fb.overall)+rate('Useful',fb.useful)+rate('Understood',fb.understanding)+rate('Instructor',fb.instructor):'<span class="empty">No reviews this week.</span>'}
+          ${(fb.comments||[]).map((m)=>`<blockquote class="quote ${m.overall<=2?'low':''}">“${esc(m.comment)}”<cite>${esc(m.student)} · ${'★'.repeat(m.overall||0)}${'☆'.repeat(5-(m.overall||0))}</cite></blockquote>`).join('')}
+        </div>
+      </div></div>
+
+    <div class="bsec">${sec(3,'Assignments &amp; projects',`${num(td.work_reached)} of ${num(td.work_set)} reached · ${num(td.hand_in_rate_pct,'%')} handed in`)}
+      <div class="card pad">
+        <div class="queue"><span class="pill ${q.oldest_hours>24?'warn':''}">Grading queue now: ${num(q.awaiting)}${q.oldest_hours!=null?`, oldest ${q.oldest_hours<48?`${q.oldest_hours}h`:`${Math.round(q.oldest_hours/24)} days`}`:''}</span><span class="pill">${num(q.needs_fixes)} need fixes</span><span class="pill ${q.check_failed?'warn':''}">${num(q.check_failed)} failed the Drive check</span>${w.not_yet_reached?`<span class="pill">${w.not_yet_reached} not reached yet</span>`:''}</div>
+        ${(w.assignments||[]).length?`<div class="tbl"><table><thead><tr><th>Work</th><th>Due</th><th>Handed in</th><th class="num">This week</th><th class="num">Graded</th><th class="num">Avg</th></tr></thead><tbody>
+        ${w.assignments.map((a)=>`<tr><td><span class="type ${esc(a.type)}">${esc(a.type)}</span> ${esc(a.title)}</td><td style="white-space:nowrap">${day(a.due)}</td><td>${hbar(a.handed_in,a.of)}</td><td class="num">${num(a.handed_in_this_week)}</td><td class="num">${num(a.graded)}</td><td class="num"><b>${num(a.avg_score)}</b></td></tr>`).join('')}
+        </tbody></table></div>`:'<span class="empty">No work reached yet.</span>'}
+        ${(t.notices_posted||[]).length||(w.showcase||[]).length?`<div class="wk">
+          ${(t.notices_posted||[]).length?`<div><div class="k">Notices posted</div><ul>${t.notices_posted.map((n)=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
+          ${(w.showcase||[]).length?`<div><div class="k">Showcase entries</div><ul>${w.showcase.map((s)=>`<li>${esc(s.title)} <span class="why">· ${esc(s.student)}</span></li>`).join('')}</ul></div>`:''}
+        </div>`:''}
+      </div></div>
+
+    <div class="bsec">${sec(4,'Students',`to date: attendance ${num(td.attendance_pct,'%')} · lessons ${num(td.avg_lessons_pct,'%')} · score ${num(td.avg_score)}`)}
+      <div class="card pad">
+        ${total?`<div class="mix">${[['at_risk','#d81b60'],['watch','#c2680a'],['on_track','#1D9E75']].map(([k,col])=>`<i style="width:${(ss[k]||0)/total*100}%;background:${col}"></i>`).join('')}</div>
+        <div class="legend"><span style="--d:#d81b60">${num(ss.at_risk)} at risk</span><span style="--d:#c2680a">${num(ss.watch)} watch</span><span style="--d:#1D9E75">${num(ss.on_track)} on track</span></div>`:''}
+        ${atRisk.length?`<h4 class="k" style="margin-top:20px">Contact this week</h4><div class="contact">${atRisk.map((s)=>`<div class="who"><b>${esc(s.name)}</b><div class="e">${esc(s.email)}</div><div class="e">Last seen ${s.last_active?day(s.last_active):'never'}</div><ul>${(s.reasons||[]).map((r)=>`<li>${esc(r)}</li>`).join('')}</ul></div>`).join('')}</div>`:''}
+        <details class="all"><summary>All ${num((b.students||[]).length)} students</summary><div class="tbl"><table><thead><tr><th>Student</th><th>Why</th><th>Attendance</th><th>Lessons</th><th class="num">Work</th><th class="num">Score</th><th class="num">This week</th><th>Last seen</th></tr></thead><tbody>
+          ${(b.students||[]).map((s)=>{const d2=s.to_date||{},w2=s.this_week||{};return `<tr><td style="white-space:nowrap"><span class="dot d-${esc(s.status)}"></span>${esc(s.name)}${s.blocked?' <span class="pill warn">blocked</span>':''}</td>
+            <td class="why">${(s.reasons||[]).map(esc).join('; ')||'—'}</td>
+            <td>${d2.attendance_pct==null?'—':hbar(d2.attendance_pct,100,`${d2.attendance_pct}%`)}</td><td>${hbar(d2.lessons_pct||0,100,`${num(d2.lessons_pct)}%`)}</td>
+            <td class="num">${num(d2.work_handed_in)}/${num(d2.work_reached)}${d2.overdue?` <span class="pill warn">${d2.overdue} late</span>`:''}</td><td class="num"><b>${num(d2.avg_score)}</b></td>
+            <td class="num" style="white-space:nowrap">${num(w2.classes_attended)}/${num(w2.classes_held)} class · ${num(w2.hand_ins)} in</td><td style="white-space:nowrap">${s.last_active?day(s.last_active):'never'}</td></tr>`}).join('')}
+        </tbody></table></div></details>
+      </div></div>
+  </div>`;
+}
+
+function renderDesk(R){
+  const m=R.mail||{}, mt=m.totals||{}, s=R.support||{}, c=R.certificates||{}, mc=R.masterclasses||{}, H=R.headline||{};
+  return `<header class="hero sm"><div class="wrap">
+    <div class="eyebrow"><span class="tag"></span>Company-wide</div>
+    <h1>Mail &amp; the desk</h1>
+    <div class="sub"><span>Everything that is not one programme's: mail, support, certificates and masterclasses.</span></div>
+  </div></header>
+  <main><div class="wrap">
+    <section><div class="kpis">
+      ${tile('Mails sent',num(H.mails_sent),'',null,{},`<span>${num(mt.campaign_mails_delivered)} campaign · ${num(mt.automatic_mails_estimated)} reminders (est.)</span>`)}
+      ${tile('Support tickets',num(s.opened),'',null,{},`<span>${num(s.resolved)} resolved · <span style="color:${s.waiting_over_48h_now?'#a01345':'inherit'}">${num(s.waiting_on_team_now)} waiting${s.waiting_over_48h_now?`, ${s.waiting_over_48h_now} over 48h`:''}</span></span>`)}
+      ${tile('Certificates issued',num(c.issued),'',null,{},`<span>${num(c.mailed)} mailed</span>`)}
+      ${tile('New student accounts',num(R.new_student_accounts),'',null,{},'<span>this week</span>')}
+    </div></section>
+    <section class="block"><div class="desk">
+      <div class="card pad"><h3>Mail</h3>
+        <div class="big3"><div><b>${num(mt.campaign_mails_delivered)}</b><span>campaign mails${mt.campaign_mails_failed?`, <span style="color:#a01345">${mt.campaign_mails_failed} failed</span>`:''}</span></div><div><b>${num(mt.automatic_mails_estimated)}</b><span>reminders (est.)</span></div><div><b>${num(mt.certificate_mails)}</b><span>certificate mails</span></div></div>
+        <div class="k">Campaigns sent</div><ul class="lst">${(m.campaigns||[]).length?m.campaigns.map((x)=>`<li><span><b>${esc(x.subject)}</b><br><span class="s">${when(x.sent_at)} · ${esc((x.to||[]).join(', '))}</span></span><span class="s">${num(x.delivered)}/${num(x.recipients)}${x.failed?` · ${x.failed} failed`:''}</span></li>`).join(''):'<li class="empty">No campaigns this week.</li>'}</ul>
+        ${(m.scheduled_next_7_days||[]).length?`<div class="k" style="margin-top:14px">Scheduled next</div><ul class="lst">${m.scheduled_next_7_days.map((x)=>`<li><span>${esc(x.subject)}</span><span class="s">${when(x.send_at)}</span></li>`).join('')}</ul>`:''}
+      </div>
+      <div class="card pad"><h3>Support</h3>
+        <div class="k">Opened, by kind</div><div class="tracks" style="margin:8px 0 16px">${Object.entries(s.by_category||{}).map(([k,n])=>`<span class="pill">${esc(k)} · ${n}</span>`).join('')}</div>
+        ${(s.waiting||[]).length?`<div class="k">Waiting on the team</div><ul class="lst">${s.waiting.map((x)=>`<li><span>${esc(x.subject)}</span><span class="s">${esc(x.category)} · since ${when(x.since)}</span></li>`).join('')}</ul>`:''}
+      </div>
+      <div class="card pad"><h3>Certificates</h3>
+        ${(c.list||[]).length?`<ul class="lst">${c.list.map((x)=>`<li><span>${esc(x.student)}</span><span class="s">${esc(x.batch)}${x.mailed?' · mailed':''}</span></li>`).join('')}</ul>`:'<span class="empty">None issued this week.</span>'}
+      </div>
+      <div class="card pad"><h3>Masterclasses</h3>
+        <div class="k">Held this week</div><ul class="lst">${(mc.held||[]).length?mc.held.map((x)=>`<li><span><b>${esc(x.title)}</b><br><span class="s">${when(x.when)}</span></span><span class="s">${x.recording_posted?'recording up':'<span style="color:#a01345">no recording yet</span>'} · ${num(x.resources)} resources</span></li>`).join(''):'<li class="empty">None.</li>'}</ul>
+        <div class="k" style="margin-top:14px">Coming up</div><ul class="lst">${(mc.upcoming||[]).length?mc.upcoming.map((x)=>`<li><span>${esc(x.title)}</span><span class="s">${when(x.when)}</span></li>`).join(''):'<li class="empty">Nothing booked.</li>'}</ul>
+      </div>
+    </div></section>
+  </div></main>`;
+}
+
+/* ── loading a real report ── */
+function unwrap(obj){
+  if(obj?.result?.content?.[0]?.text)return JSON.parse(obj.result.content[0].text);
+  if(obj?.content?.[0]?.text)return JSON.parse(obj.content[0].text);
+  return obj;
+}
+function show(text,source){
+  const R=unwrap(JSON.parse(text));
+  if(R?.ceo_view)throw new Error('This is a schema 2 report (ceo_view / programme_manager_view). Redeploy the server for schema 3.');
+  if(!R?.meta||!Array.isArray(R.programmes))throw new Error('Not a weekly report: expected meta and programmes.');
+  history.replaceState(null,'','#overview');render(R,source);
+}
+const fileInput=document.getElementById('file');
+fileInput.onchange=async()=>{const f=fileInput.files[0];if(!f)return;try{show(await f.text(),f.name)}catch(e){alert(e.message)}fileInput.value=''};
+document.getElementById('pasteCancel').onclick=()=>document.getElementById('paste').close();
+document.getElementById('pasteGo').onclick=()=>{try{show(document.getElementById('pasteText').value,'pasted');document.getElementById('paste').close()}catch(e){document.getElementById('pasteErr').textContent=e.message}};
+let dragDepth=0;
+addEventListener('dragenter',(e)=>{e.preventDefault();dragDepth++;document.body.classList.add('dragging')});
+addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;document.body.classList.remove('dragging')}});
+addEventListener('dragover',(e)=>e.preventDefault());
+addEventListener('drop',async(e)=>{e.preventDefault();dragDepth=0;document.body.classList.remove('dragging');const f=e.dataTransfer.files[0];if(f)try{show(await f.text(),f.name)}catch(err){alert(err.message)}});
+addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach((d)=>d.open=true));
+
+render(sampleReport(),'sample');
+</script>
+</body>
+</html>
