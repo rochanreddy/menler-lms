@@ -21,6 +21,10 @@ export default function BatchWorkspace({ batchId, mode }) {
   const [batch, setBatch] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [assignments, setAssignments] = useState([]);
+  // Rows the batch's work set retired (kept for the hand-ins on them): hidden
+  // unless asked for, so the list is the work this batch actually sets.
+  const [retiredCount, setRetiredCount] = useState(0);
+  const [showRetired, setShowRetired] = useState(false);
   const [announcements, setAnnouncements] = useState([]);
   const [gradebook, setGradebook] = useState(null);
   const [msg, setMsg] = useState('');
@@ -34,7 +38,8 @@ export default function BatchWorkspace({ batchId, mode }) {
 
   const loadBatch = () => api(`/batches/${batchId}`).then((d) => setBatch(d.batch)).catch(() => {});
   const loadSessions = () => api(`/sessions?batchId=${batchId}`).then((d) => setSessions(d.sessions || [])).catch(() => {});
-  const loadAssignments = () => api(`/assignments?batchId=${batchId}`).then((d) => setAssignments(d.assignments || [])).catch(() => {});
+  const loadAssignments = (retired = showRetired) => api(`/assignments?batchId=${batchId}${retired ? '&retired=1' : ''}`)
+    .then((d) => { setAssignments(d.assignments || []); setRetiredCount(d.retired || 0); }).catch(() => {});
   const loadPeople = () => {
     api('/users?role=mentor').then((d) => setAllMentors(d.users || [])).catch(() => {});
     api('/users?role=student').then((d) => setAllStudents(d.users || [])).catch(() => {});
@@ -357,7 +362,7 @@ export default function BatchWorkspace({ batchId, mode }) {
       <section className="panel">
         <h3>Assignments & Projects</h3>
         {canManage && (
-          <AssignmentForm onAdd={(body) => act(() => api('/assignments', { method: 'POST', body: { batchId, ...body } }).then(loadAssignments), 'Assignment created')} />
+          <AssignmentForm onAdd={(body) => act(() => api('/assignments', { method: 'POST', body: { batchId, ...body } }).then(() => loadAssignments()), 'Assignment created')} />
         )}
         {assignments.length > 0 && (
           <div className="list-filter">
@@ -369,6 +374,11 @@ export default function BatchWorkspace({ batchId, mode }) {
               </select>
             </label>
             <span className="muted">Click one to open its brief and submissions.</span>
+            {retiredCount > 0 && (
+              <button type="button" className="btn ghost sm" onClick={() => { const next = !showRetired; setShowRetired(next); setOpenAsg(''); loadAssignments(next); }}>
+                {showRetired ? `Hide the ${retiredCount} old assignment${retiredCount === 1 ? '' : 's'}` : `Show ${retiredCount} old assignment${retiredCount === 1 ? '' : 's'} (replaced by this batch's set, kept for their hand-ins)`}
+              </button>
+            )}
           </div>
         )}
         {shownAssignments.map((a) => {
@@ -378,6 +388,7 @@ export default function BatchWorkspace({ batchId, mode }) {
               <button type="button" className="assignment-head asg-toggle" onClick={() => setOpenAsg(isOpen ? '' : a._id)} aria-expanded={isOpen}>
                 <strong>{a.title}</strong>
                 <span className={`badge ${a.type === 'project' ? 'badge-mentor' : ''}`}>{a.type}</span>
+                {a.retired && <span className="badge" title="Replaced by this batch's work set. Kept for the hand-ins on it; students do not see it.">old</span>}
                 {a.startDate && <span className="assignment-due"><LineIcon name="clock" size={13} /> Opens {dueLabel(a.startDate)}</span>}
                 {a.dueDate && <span className="assignment-due"><LineIcon name="clock" size={13} /> Due {dueLabel(a.dueDate)}</span>}
                 <span className="spacer" />

@@ -46,7 +46,20 @@ router.get('/', requireAuth, async (req, res) => {
     const withMedia = await attachWorkMaterials(assignments.map((a) => a.toObject()));
     return res.json({ assignments: withMedia.map((a) => ({ ...a, mySubmission: byId.get(a._id.toString()) || null })) });
   }
-  res.json({ assignments: await attachWorkMaterials(assignments.map((a) => a.toObject())) });
+  // One batch, for its staff screens: only the work the batch sets. A work set
+  // retires the rows a batch kept only because someone handed in against them
+  // (Generalist Nov keeps the old "Weekly Assignment: …" rows); students never
+  // see those, and listing them beside A1–A6 made the Nov page read like Sept.
+  // ?retired=1 brings them back, marked, for the grades that hang off them.
+  let retiredIds = new Set();
+  if (batchId) {
+    const batch = await Batch.findById(batchId).select('workSet').lean();
+    const isRetired = (a) => !!workSetFor(batch?.workSet)?.retired?.(a);
+    retiredIds = new Set(assignments.filter(isRetired).map((a) => String(a._id)));
+    if (req.query.retired !== '1') assignments = assignments.filter((a) => !retiredIds.has(String(a._id)));
+  }
+  const rows = await attachWorkMaterials(assignments.map((a) => ({ ...a.toObject(), ...(retiredIds.has(String(a._id)) ? { retired: true } : {}) })));
+  res.json({ assignments: rows, retired: retiredIds.size });
 });
 
 // POST /api/lms/assignments — mentor of the batch (or admin) sets an assignment/project.
