@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  weekWindow, assessStudent, tokenAllowed, secretAllowed, ist, weekLabel, batchPhase, programmeKeyOf, redactPath, reportHtml,
+  weekWindow, assessStudent, tokenAllowed, secretAllowed, ist, weekLabel, batchPhase, programmeKeyOf, redactPath, reportHtml, handInState,
 } from '../mcp.js';
 
 const NOW = Date.parse('2026-12-09T12:00:00Z');
@@ -139,4 +139,13 @@ test('with a nonce, every script on the report page carries it', () => {
   assert.equal(tags.length, 2, 'the report and the renderer');
   assert.ok(tags.every((t) => t === '<script nonce="abc123">'));
   assert.ok(!/ on[a-z]+="/.test(html), 'no inline handlers: the policy would block them');
+});
+
+test('a hand-in reads as graded, waiting, sent back, being checked or failed the check', () => {
+  assert.equal(handInState({ status: 'graded', checkStatus: 'READY' }), 'graded');
+  assert.equal(handInState({ status: 'submitted', checkStatus: 'READY' }), 'waiting');
+  assert.equal(handInState({ status: 'submitted' }), 'waiting', 'from before the Drive check');
+  assert.equal(handInState({ status: 'submitted', checkStatus: 'NEEDS_FIXES' }), 'sent_back');
+  assert.equal(handInState({ status: 'submitted', checkStatus: 'PENDING_CHECK' }), 'checking');
+  assert.equal(handInState({ status: 'submitted', checkStatus: 'CHECK_FAILED' }), 'check_failed');
 });

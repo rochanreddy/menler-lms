@@ -1231,7 +1231,10 @@ name can end the script tag; no-store, noindex, no referrer. It lives under
 `server/` because Render deploys only that folder. A caller connected by URL gets
 the link back as `meta.report_page`, which is how the Monday scheduled task hands
 over the page rather than a chat summary. Opened as a file, the same page shows
-invented sample data. **All three
+invented sample data. **The page tracks attendance and hand-ins, not marks**: each
+class names who was absent and who was present, each piece of work who is
+missing and who handed in (when, late or not, graded / waiting / sent back),
+and no score is shown anywhere. `avg_score` stays in the JSON only. **All three
 programmes always appear, in the order Kickstarter, Generalist, FDE**, with
 status `no_batch` where none runs, because a report that drops a programme
 reads as one with nothing wrong. A batch is in scope by its dates (`batchPhase`):

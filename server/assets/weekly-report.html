@@ -101,6 +101,29 @@ section.block:first-child{margin-top:0}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px -30px rgba(26,22,64,.45)}
 .kpis.six{grid-template-columns:repeat(6,1fr)}
 .kpis.six .kpi .v{font-size:34px}
+.kpis.five{grid-template-columns:repeat(5,1fr)}
+.track-list{list-style:none;margin:0;padding:0}
+.track-list>li{padding:16px 0;border-top:1px solid var(--line-soft)}
+.track-list>li:first-child{border-top:0;padding-top:0}
+.tl-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:10px}
+.tl-head .t{font-weight:600;font-size:14px;line-height:1.35}
+.tl-head .w{font-size:12px;color:var(--muted);margin-top:3px}
+.tl-fig{flex:0 0 270px}
+.tl-fig .hbar span{min-width:96px}
+.nk{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:4px 0 7px}
+.names{display:flex;flex-wrap:wrap;gap:6px}
+.names span{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--rose-soft);color:#a01345}
+.names.soft span{background:var(--line-soft);color:var(--ink-2)}
+.names.none{font-size:12.5px;color:#107253}
+.track-list details.all{margin-top:6px}
+.track-list details.all .names{margin-top:8px}
+.names.ok span{background:var(--green-soft);color:#107253}
+.names.hand span{background:var(--green-soft);color:#107253;display:inline-flex;gap:6px;align-items:baseline}
+.names.hand span i{font-style:normal;font-size:11px;opacity:.75}
+.names.hand .st-waiting,.names.hand .st-checking{background:var(--violet-soft,#eeecfb);color:var(--violet)}
+.names.hand .st-sent_back,.names.hand .st-check_failed{background:#fdf1e4;color:#a8590a}
+details.all summary .sum{font-weight:400;color:var(--muted);margin-left:6px}
+.note-warn{margin-top:8px;font-size:12px;color:#a8590a}
 .kpi{background:var(--card);padding:20px 22px 18px;min-height:150px;display:flex;flex-direction:column}
 .kpi .v{font:500 40px/1 var(--serif);letter-spacing:-.02em;margin:14px 0 6px}
 .kpi .v small{font:500 15px var(--sans);color:var(--muted);margin-left:3px;letter-spacing:0}
@@ -273,7 +296,8 @@ body.dragging .drop{display:grid}
 
 @media (max-width:980px){
   .kpis,.minis,.figrow{grid-template-columns:repeat(2,1fr)}
-  .kpis.six{grid-template-columns:repeat(3,1fr)}
+  .kpis.six,.kpis.five{grid-template-columns:repeat(3,1fr)}
+  .tl-head{flex-direction:column;gap:8px}.tl-fig{flex:none;width:100%}
   .trio,.two,.extras,.desk,.wk{grid-template-columns:1fr}
   .bar .src{display:none}
 }
@@ -456,7 +480,7 @@ function sampleReport(){
     const classes=s.classes.map((c,k)=>{
       const present=students.filter((x)=>x._mask&&x._mask[k]);
       const rv=reviewsAll.filter((r)=>r.k===k);
-      return {title:c.title,when:ist(c.when),held:true,present:present.length,absent:s.n-present.length,attendance_pct:pct(present.length,s.n),
+      return {title:c.title,when:ist(c.when),held:true,present:present.length,absent:s.n-present.length,absent_students:students.filter((x)=>!(x._mask&&x._mask[k])).map((x)=>x.name).sort(),present_students:present.map((x)=>x.name).sort(),attendance_pct:pct(present.length,s.n),
         avg_live_minutes:present.length?Math.round(sum(present.map((x)=>x._minutes[k]))/present.length):0,
         rating:avg2(rv.map((r)=>r.overall)),reviews:rv.length,...(k===0&&s.unmatched?{zoom_joins_unmatched:s.unmatched}:{})};
     });
@@ -491,7 +515,7 @@ function sampleReport(){
         avg_lessons_pct:Math.round(sum(students.map((x)=>x.to_date.lessons_pct))/s.n),certificates_issued:s.certs||0},
       classes,next_class:s.next||null,
       feedback:{reviews:reviewsAll.length,overall:avg2(reviewsAll.map((r)=>r.overall)),useful:avg2(reviewsAll.map((r)=>r.useful)),understanding:avg2(reviewsAll.map((r)=>r.understanding)),instructor:avg2(reviewsAll.map((r)=>r.instructor)),low_ratings:reviewsAll.filter((r)=>r.overall<=2).length,comments:sorted},
-      work:{assignments:s.work.map(([title,type,due,rate,weekShare,sc])=>{const h=Math.round(s.n*rate);return {title,type,due:ist(Date.parse(due+'T23:59:00+05:30')),handed_in:h,of:s.n,handed_in_this_week:Math.round(s.n*weekShare),graded:Math.max(0,h-(weekShare>.3?Math.ceil((s.queue?.awaiting||0)/2):0)),avg_score:sc}}),
+      work:{assignments:s.work.map(([title,type,due,rate,weekShare,sc])=>{const h=Math.round(s.n*rate);return {title,type,due:ist(Date.parse(due+'T23:59:00+05:30')),handed_in:h,of:s.n,handed_in_this_week:Math.round(s.n*weekShare),due_passed:Date.parse(due+'T23:59:00+05:30')<NOW,not_handed_in:students.slice(h).map((x)=>x.name).sort(),handed_in_students:students.slice(0,h).map((x,j)=>{const dueMs=Date.parse(due+'T23:59:00+05:30'),late=j%7===3,ms=dueMs+(late?1:-1)*(j%4+1)*36e5*20,st=j<Math.round(h*weekShare)&&weekShare>.3?(j%5===0?'sent_back':'waiting'):'graded';return {name:x.name,at:ist(Math.min(ms,NOW)),state:st,...(late?{late:true}:{})}}).sort((x,y)=>x.name.localeCompare(y.name)),graded:Math.max(0,h-(weekShare>.3?Math.ceil((s.queue?.awaiting||0)/2):0)),avg_score:sc}}),
         not_yet_reached:s.notReached,grading_queue_now:s.queue||{awaiting:0,oldest_hours:null,needs_fixes:0,check_failed:0},showcase:shows},
       forum:{doubts_this_week:s.forum?.doubts||0,answered_by_staff:s.forum?.answered||0,unanswered_now:s.forum?.unanswered||0},
       student_status:{at_risk:students.filter((x)=>x.status==='at_risk').length,watch:students.filter((x)=>x.status==='watch').length,on_track:students.filter((x)=>x.status==='on_track').length},
@@ -569,7 +593,7 @@ function sampleReport(){
   const summary=[
     `${hn.students} students across ${plural(live.length,'running batch','running batches')} in 3 programmes; 9 new enrolments this week.`,
     `${plural(hn.classes_held,'class','classes')} held, attendance ${hn.attendance_pct}%${arrow(headline.attendance_pct.change)}; ${hn.engaged_pct}% of students did something this week${arrow(headline.engaged_pct.change)}.`,
-    `${plural(hn.hand_ins,'hand-in')}, ${hn.graded} graded${hn.avg_score!=null?`, average ${hn.avg_score}/10`:''}.`,
+    `${plural(hn.hand_ins,'hand-in')} this week, ${hn.graded} graded.`,
     `Classes rated ${hn.class_rating}/5 from ${plural(hn.reviews,'review')}${arrow(headline.class_rating.change,'')}.`,
     `${plural(atRisk,'student')} at risk; ${plural(attention.filter((a)=>a.severity==='high').length,'high-priority issue')}.`,
   ];
@@ -682,15 +706,13 @@ function renderOverview(R){
   </div></header>
   <main><div class="wrap">
     <section>
-      <div class="kpis">
+      <div class="kpis six">
         ${tile('Students',num(t('students')),'',H.students,{unit:''})}
-        ${tile('Engaged this week',num(t('engaged_pct')),'%',H.engaged_pct)}
         ${tile('Attendance',num(t('attendance_pct')),'%',H.attendance_pct)}
-        ${tile('Live hours in class',num(t('live_hours')),'h',H.live_hours,{unit:'h'})}
         ${tile('Hand-ins',num(t('hand_ins')),'',H.hand_ins,{unit:''})}
-        ${tile('Average score',num(t('avg_score')),'/10',H.avg_score,{unit:''})}
+        ${tile('Engaged',num(t('engaged_pct')),'%',H.engaged_pct)}
         ${tile('Class rating',num(t('class_rating')),'/5',H.class_rating,{unit:''})}
-        ${tile('Students at risk',num(H.students_at_risk),'',null,{color:H.students_at_risk?'#a01345':''},`<span>across ${num(P.reduce((n,p)=>n+(p.batches_running||0),0))} running batches</span>`)}
+        ${tile('Students at risk',num(H.students_at_risk),'',null,{color:H.students_at_risk?'#a01345':''},'<span>students</span>')}
       </div>
       <div class="minis">
         <div class="card mini"><span class="k">New enrolments</span><b>${num(H.new_enrolments)}</b></div>
@@ -744,15 +766,14 @@ function renderProgramme(p){
 
   return head+`<main><div class="wrap">
     <section>
-      <div class="kpis six">
+      <div class="kpis five">
         ${tile('Attendance',num(t.attendance_pct),'%',v.attendance_pct)}
-        ${tile('Engaged',num(t.engaged_pct),'%',v.engaged_pct)}
         ${tile('Hand-ins',num(t.hand_ins),'',v.hand_ins,{unit:''})}
-        ${tile('Average score',num(t.avg_score),'/10',v.avg_score,{unit:''})}
+        ${tile('Engaged',num(t.engaged_pct),'%',v.engaged_pct)}
         ${tile('Class rating',num(t.class_rating),'/5',v.class_rating,{unit:''})}
         ${tile('At risk',num(t.students_at_risk),'',null,{color:t.students_at_risk?'#a01345':''},'<span>students</span>')}
       </div>
-      <div class="todate"><span class="k">Course to date</span><span>Attendance <b>${num(d.attendance_pct,'%')}</b></span><span>Average score <b>${num(d.avg_score)}</b></span><span>Rating <b>${num(d.class_rating)}</b></span><span>Lessons done <b>${num(d.avg_lessons_pct,'%')}</b></span><span>Certificates <b>${num(d.certificates_issued)}</b>${d.certificates_this_week?` (+${d.certificates_this_week} this week)`:''}</span></div>
+      <div class="todate"><span class="k">Course to date</span><span>Attendance <b>${num(d.attendance_pct,'%')}</b></span><span>Rating <b>${num(d.class_rating)}</b></span><span>Lessons done <b>${num(d.avg_lessons_pct,'%')}</b></span><span>Certificates <b>${num(d.certificates_issued)}</b>${d.certificates_this_week?` (+${d.certificates_this_week} this week)`:''}</span></div>
     </section>
     <section class="block">
       <div class="sh"><h2>Batches</h2><p>Pick a batch to see its week.</p></div>
@@ -770,6 +791,19 @@ function renderBatch(b,i){
   const muted=(s)=>`<span class="m">${s}</span>`;
   const fig=(label,val,tr,o)=>`<div class="card fig"><span class="k">${label}</span><b>${val}</b>${tr?chip(tr,o):''}</div>`;
   const rate=(label,x)=>`<div class="rate"><span>${label}</span><div class="rail"><i style="width:${x?x/5*100:0}%"></i></div><b>${num(x)}</b></div>`;
+  const names=(list,cls='')=>`<div class="names ${cls}">${list.map((n)=>`<span>${esc(n)}</span>`).join('')}</div>`;
+  // A long list folds, so one piece of work nobody has started does not bury the rest.
+  const who=(label,list,cls,none)=>!list?'':!list.length?`<div class="names none">${none}</div>`
+    :list.length>12?`<details class="all"><summary>${label} (${list.length})</summary>${names(list,cls)}</details>`
+    :`<div class="nk">${label} (${list.length})</div>${names(list,cls)}`;
+  const STATE={graded:'graded',waiting:'waiting for a grade',sent_back:'sent back for fixes',checking:'being checked',check_failed:'failed the Drive check'};
+  // Who handed in, when, and where it stands. The summary line counts the
+  // states, so a folded list still says what matters.
+  const handedIn=(list)=>{if(!list||!list.length)return '';
+    const by=Object.keys(STATE).map((k)=>[k,list.filter((x)=>x.state===k).length]).filter(([,n])=>n);
+    const late=list.filter((x)=>x.late).length;
+    return `<details class="all"><summary>Handed in (${list.length})<span class="sum">${by.map(([k,n])=>`${n} ${STATE[k]}`).join(' · ')}${late?` · ${late} late`:''}</span></summary>
+      <div class="names hand">${list.map((x)=>`<span class="st-${esc(x.state)}">${esc(x.name)}<i>${day(x.at)}${x.late?' · late':''} · ${STATE[x.state]||esc(x.state)}</i></span>`).join('')}</div></details>`;};
   const atRisk=(b.students||[]).filter((s)=>s.status==='at_risk');
   const total=(ss.at_risk||0)+(ss.watch||0)+(ss.on_track||0);
   const head=`<div class="card bhead">
@@ -780,55 +814,67 @@ function renderBatch(b,i){
   </div>`;
   if(b.phase==='not_started')return `<div class="bpane" data-i="${i}">${head}<div class="card pad"><span class="empty">Starts ${day(b.dates?.start)}. ${num(t.opened_lms)} of ${num(b.enrolled)} enrolled students have already opened the LMS.</span></div></div>`;
 
+  const classes=(b.classes||[]).filter((c)=>c.held!==false);
+  const work=w.assignments||[];
+  const queue=[q.awaiting?`<span class="pill ${q.oldest_hours>24?'warn':''}">${num(q.awaiting)} waiting for a grade${q.oldest_hours!=null?`, oldest ${q.oldest_hours<48?`${q.oldest_hours}h`:`${Math.round(q.oldest_hours/24)} days`}`:''}</span>`:'',
+    q.needs_fixes?`<span class="pill">${num(q.needs_fixes)} sent back for fixes</span>`:'',
+    q.check_failed?`<span class="pill warn">${num(q.check_failed)} failed the Drive check</span>`:''].join('');
+
   return `<div class="bpane" data-i="${i}">${head}
     <div class="bsec">${sec(1,'This week')}
       <div class="figrow">
         ${fig('Attendance',num(t.attendance_pct,'%'),v.attendance_pct)}
-        ${fig('Engaged',`${num(t.engaged_students)}${muted(` of ${num(b.enrolled)}`)}`,v.engaged_pct)}
         ${fig('Hand-ins',num(t.hand_ins),v.hand_ins,{unit:''})}
-        ${fig('Average score',num(t.avg_score),v.avg_score,{unit:''})}
-        ${fig('Graded',`${num(t.graded)}${muted(` · ${num(t.graded_by_ai)} by AI`)}`)}
-        ${fig('Live hours',num(t.live_hours))}
+        ${fig('Engaged',`${num(t.engaged_students)}${muted(` of ${num(b.enrolled)}`)}`,v.engaged_pct)}
         ${fig('Opened the LMS',`${num(t.opened_lms)}${muted(` of ${num(b.enrolled)}`)}`)}
-        ${fig('Forum doubts',`${num(b.forum?.doubts_this_week)}${muted(` · ${num(b.forum?.unanswered_now)} open`)}`)}
       </div></div>
 
-    <div class="bsec">${sec(2,'Classes &amp; feedback')}
-      <div class="two">
-        <div class="card pad"><h4 class="k">Classes held</h4>
-          ${(b.classes||[]).length?`<ul class="cls">${b.classes.map((c)=>`<li><div class="t">${esc(c.title)}</div><div class="w">${when(c.when)}</div>
-            <div class="bits"><span class="pill">${num(c.present)} present · ${num(c.absent)} absent</span><span class="pill">${num(c.attendance_pct,'%')}</span><span class="pill">${num(c.avg_live_minutes)} min on Zoom</span>${c.rating!=null?`<span class="pill">★ ${num(c.rating)} · ${num(c.reviews)} reviews</span>`:''}${c.zoom_joins_unmatched?`<span class="pill warn">${c.zoom_joins_unmatched} unmatched Zoom joins</span>`:''}</div></li>`).join('')}</ul>`:'<span class="empty">No class this week.</span>'}
-          ${b.next_class?`<div class="next">Next: <b>${esc(b.next_class.title)}</b> · ${when(b.next_class.when)}</div>`:''}
-        </div>
-        <div class="card pad"><h4 class="k">Feedback · ${num(fb.reviews)} reviews</h4>
-          ${fb.reviews?rate('Overall',fb.overall)+rate('Useful',fb.useful)+rate('Understood',fb.understanding)+rate('Instructor',fb.instructor):'<span class="empty">No reviews this week.</span>'}
-          ${(fb.comments||[]).map((m)=>`<blockquote class="quote ${m.overall<=2?'low':''}">“${esc(m.comment)}”<cite>${esc(m.student)} · ${'★'.repeat(m.overall||0)}${'☆'.repeat(5-(m.overall||0))}</cite></blockquote>`).join('')}
-        </div>
-      </div></div>
-
-    <div class="bsec">${sec(3,'Assignments &amp; projects',`${num(td.work_reached)} of ${num(td.work_set)} reached · ${num(td.hand_in_rate_pct,'%')} handed in`)}
+    <div class="bsec">${sec(2,'Attendance',`course to date ${num(td.attendance_pct,'%')}`)}
       <div class="card pad">
-        <div class="queue"><span class="pill ${q.oldest_hours>24?'warn':''}">Grading queue now: ${num(q.awaiting)}${q.oldest_hours!=null?`, oldest ${q.oldest_hours<48?`${q.oldest_hours}h`:`${Math.round(q.oldest_hours/24)} days`}`:''}</span><span class="pill">${num(q.needs_fixes)} need fixes</span><span class="pill ${q.check_failed?'warn':''}">${num(q.check_failed)} failed the Drive check</span>${w.not_yet_reached?`<span class="pill">${w.not_yet_reached} not reached yet</span>`:''}</div>
-        ${(w.assignments||[]).length?`<div class="tbl"><table><thead><tr><th>Work</th><th>Due</th><th>Handed in</th><th class="num">This week</th><th class="num">Graded</th><th class="num">Avg</th></tr></thead><tbody>
-        ${w.assignments.map((a)=>`<tr><td><span class="type ${esc(a.type)}">${esc(a.type)}</span> ${esc(a.title)}</td><td style="white-space:nowrap">${day(a.due)}</td><td>${hbar(a.handed_in,a.of)}</td><td class="num">${num(a.handed_in_this_week)}</td><td class="num">${num(a.graded)}</td><td class="num"><b>${num(a.avg_score)}</b></td></tr>`).join('')}
-        </tbody></table></div>`:'<span class="empty">No work reached yet.</span>'}
+        ${classes.length?`<ul class="track-list">${classes.map((c)=>{const of=(c.present||0)+(c.absent||0);return `<li>
+          <div class="tl-head"><div><div class="t">${esc(c.title)}</div><div class="w">${when(c.when)}</div></div>
+            <div class="tl-fig">${hbar(c.present||0,of,`${num(c.present)} of ${num(of)} present`)}</div></div>
+          ${who('Absent',c.absent_students,'','Nobody missed this class.')}
+          ${(c.present_students||[]).length?`<details class="all"><summary>Present (${c.present_students.length})</summary>${names(c.present_students,'ok')}</details>`:''}
+          ${c.zoom_joins_unmatched?`<div class="note-warn">${c.zoom_joins_unmatched} Zoom join${c.zoom_joins_unmatched===1?'':'s'} not matched to a student, so a name above may have been there. Match them on the class's attendance sheet.</div>`:''}
+        </li>`}).join('')}</ul>`:'<span class="empty">No class this week.</span>'}
+        ${b.next_class?`<div class="next">Next class: <b>${esc(b.next_class.title)}</b> · ${when(b.next_class.when)}</div>`:''}
+      </div></div>
+
+    <div class="bsec">${sec(3,'Submissions',`${num(td.hand_in_rate_pct,'%')} of work handed in to date`)}
+      <div class="card pad">
+        ${queue?`<div class="queue">${queue}</div>`:''}
+        ${work.length?`<ul class="track-list">${work.map((a)=>`<li>
+          <div class="tl-head"><div><div class="t"><span class="type ${esc(a.type)}">${esc(a.type)}</span> ${esc(a.title)}</div>
+            <div class="w">${a.due?`Due ${day(a.due)}`:'No due date'}${a.handed_in_this_week?` · ${num(a.handed_in_this_week)} handed in this week`:''}</div></div>
+            <div class="tl-fig">${hbar(a.handed_in,a.of,`${num(a.handed_in)} of ${num(a.of)} handed in`)}</div></div>
+          ${who(a.due_passed?'Missing':'Not handed in yet',a.not_handed_in,a.due_passed?'':'soft','Everyone has handed this in.')}
+          ${handedIn(a.handed_in_students)}
+        </li>`).join('')}</ul>`:'<span class="empty">No work set yet.</span>'}
         ${(t.notices_posted||[]).length||(w.showcase||[]).length?`<div class="wk">
           ${(t.notices_posted||[]).length?`<div><div class="k">Notices posted</div><ul>${t.notices_posted.map((n)=>`<li>${esc(n)}</li>`).join('')}</ul></div>`:''}
           ${(w.showcase||[]).length?`<div><div class="k">Showcase entries</div><ul>${w.showcase.map((s)=>`<li>${esc(s.title)} <span class="why">· ${esc(s.student)}</span></li>`).join('')}</ul></div>`:''}
         </div>`:''}
       </div></div>
 
-    <div class="bsec">${sec(4,'Students',`to date: attendance ${num(td.attendance_pct,'%')} · lessons ${num(td.avg_lessons_pct,'%')} · score ${num(td.avg_score)}`)}
+    <div class="bsec">${sec(4,'Class feedback',`${num(fb.reviews)} reviews this week`)}
+      <div class="card pad">
+        ${fb.reviews?rate('Overall',fb.overall)+rate('Useful',fb.useful)+rate('Understood',fb.understanding)+rate('Instructor',fb.instructor):'<span class="empty">No reviews this week.</span>'}
+        ${(fb.comments||[]).map((m)=>`<blockquote class="quote ${m.overall<=2?'low':''}">“${esc(m.comment)}”<cite>${esc(m.student)} · ${'★'.repeat(m.overall||0)}${'☆'.repeat(5-(m.overall||0))}</cite></blockquote>`).join('')}
+      </div></div>
+
+    <div class="bsec">${sec(5,'Students')}
       <div class="card pad">
         ${total?`<div class="mix">${[['at_risk','#d81b60'],['watch','#c2680a'],['on_track','#1D9E75']].map(([k,col])=>`<i style="width:${(ss[k]||0)/total*100}%;background:${col}"></i>`).join('')}</div>
         <div class="legend"><span style="--d:#d81b60">${num(ss.at_risk)} at risk</span><span style="--d:#c2680a">${num(ss.watch)} watch</span><span style="--d:#1D9E75">${num(ss.on_track)} on track</span></div>`:''}
         ${atRisk.length?`<h4 class="k" style="margin-top:20px">Contact this week</h4><div class="contact">${atRisk.map((s)=>`<div class="who"><b>${esc(s.name)}</b><div class="e">${esc(s.email)}</div><div class="e">Last seen ${s.last_active?day(s.last_active):'never'}</div><ul>${(s.reasons||[]).map((r)=>`<li>${esc(r)}</li>`).join('')}</ul></div>`).join('')}</div>`:''}
-        <details class="all"><summary>All ${num((b.students||[]).length)} students</summary><div class="tbl"><table><thead><tr><th>Student</th><th>Why</th><th>Attendance</th><th>Lessons</th><th class="num">Work</th><th class="num">Score</th><th class="num">This week</th><th>Last seen</th></tr></thead><tbody>
+        <details class="all"><summary>All ${num((b.students||[]).length)} students</summary><div class="tbl"><table><thead><tr><th>Student</th><th>Why</th><th>Attendance</th><th class="num">Classes this week</th><th class="num">Work handed in</th><th>Last seen</th></tr></thead><tbody>
           ${(b.students||[]).map((s)=>{const d2=s.to_date||{},w2=s.this_week||{};return `<tr><td style="white-space:nowrap"><span class="dot d-${esc(s.status)}"></span>${esc(s.name)}${s.blocked?' <span class="pill warn">blocked</span>':''}</td>
             <td class="why">${(s.reasons||[]).map(esc).join('; ')||'—'}</td>
-            <td>${d2.attendance_pct==null?'—':hbar(d2.attendance_pct,100,`${d2.attendance_pct}%`)}</td><td>${hbar(d2.lessons_pct||0,100,`${num(d2.lessons_pct)}%`)}</td>
-            <td class="num">${num(d2.work_handed_in)}/${num(d2.work_reached)}${d2.overdue?` <span class="pill warn">${d2.overdue} late</span>`:''}</td><td class="num"><b>${num(d2.avg_score)}</b></td>
-            <td class="num" style="white-space:nowrap">${num(w2.classes_attended)}/${num(w2.classes_held)} class · ${num(w2.hand_ins)} in</td><td style="white-space:nowrap">${s.last_active?day(s.last_active):'never'}</td></tr>`}).join('')}
+            <td>${d2.attendance_pct==null?'—':hbar(d2.attendance_pct,100,`${d2.attendance_pct}%`)}</td>
+            <td class="num">${w2.classes_held?`${num(w2.classes_attended)} of ${num(w2.classes_held)}`:'—'}</td>
+            <td class="num" style="white-space:nowrap">${num(d2.work_handed_in)} of ${num(d2.work_reached)}${d2.overdue?` <span class="pill warn">${d2.overdue} missing</span>`:''}</td>
+            <td style="white-space:nowrap">${s.last_active?day(s.last_active):'never'}</td></tr>`}).join('')}
         </tbody></table></div></details>
       </div></div>
   </div>`;

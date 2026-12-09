@@ -152,6 +152,11 @@ function mkWin({ from, to }, now) {
 
 /** When a hand-in happened: submittedAt once it passed the Drive check, else when the row was made. */
 const handedInAt = (s) => new Date(s.submittedAt || s.createdAt).getTime();
+/** Where a hand-in stands, in the words the report uses. */
+export const handInState = (s) => (s.status === 'graded' ? 'graded'
+  : s.checkStatus === 'NEEDS_FIXES' ? 'sent_back'
+    : s.checkStatus === 'CHECK_FAILED' ? 'check_failed'
+      : s.checkStatus === 'PENDING_CHECK' ? 'checking' : 'waiting');
 
 /**
  * Where a batch stands against the week, or null when it does not belong in
@@ -503,6 +508,8 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
         held,
         present: present.length,
         absent: marks.length - present.length,
+        absent_students: marks.filter((a) => a.status !== 'present').map((a) => nameOf(a.studentId)).filter(Boolean).sort(),
+        present_students: present.map((a) => nameOf(a.studentId)).filter(Boolean).sort(),
         attendance_pct: pct(present.length, marks.length),
         avg_live_minutes: present.length ? Math.round(sum(present.map((a) => a.attendedMs || 0)) / present.length / 60000) : null,
         rating: avg(rs.map((r) => r.overall)),
@@ -525,6 +532,14 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
         handed_in: subs.length,
         of: enrolled.size,
         handed_in_this_week: subs.filter((s) => W.has(handedInAt(s))).length,
+        due_passed: !!a.dueDate && new Date(a.dueDate).getTime() < W.cutoff,
+        not_handed_in: [...enrolled].filter((sid) => !subFor(sid, a)).map(nameOf).filter(Boolean).sort(),
+        handed_in_students: subs.map((s) => ({
+          name: nameOf(s.studentId),
+          at: ist(handedInAt(s)),
+          state: handInState(s),
+          ...(a.dueDate && handedInAt(s) > new Date(a.dueDate).getTime() ? { late: true } : {}),
+        })).filter((x) => x.name).sort((x, y) => x.name.localeCompare(y.name)),
         graded: g.length,
         avg_score: avg(g.map((s) => s.score)),
       };
@@ -751,7 +766,7 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
     hNow.classes_held
       ? `${plural(hNow.classes_held, 'class', 'classes')} held, attendance ${hNow.attendance_pct}%${arrow(headline.attendance_pct.change)}; ${hNow.engaged_pct}% of students did something this week${arrow(headline.engaged_pct.change)}.`
       : `No classes were held this week; ${hNow.engaged_pct ?? 0}% of students did something on the LMS.`,
-    `${plural(hNow.hand_ins, 'hand-in')}, ${hNow.graded} graded${hNow.avg_score != null ? `, average ${hNow.avg_score}/10` : ''}.`,
+    `${plural(hNow.hand_ins, 'hand-in')} this week, ${hNow.graded} graded.`,
     hNow.reviews ? `Classes rated ${hNow.class_rating}/5 from ${plural(hNow.reviews, 'review')}${arrow(headline.class_rating.change, '')}.` : 'No class reviews this week.',
     `${plural(atRiskTotal, 'student')} at risk; ${plural(attention.filter((a) => a.severity === 'high').length, 'high-priority issue')}.`,
     ...programmes.filter((p) => p.status === 'no_batch').map((p) => `${p.name}: no batch in this period.`),
