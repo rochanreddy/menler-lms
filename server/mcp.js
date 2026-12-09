@@ -1017,12 +1017,13 @@ const PAGE = new URL('./assets/weekly-report.html', import.meta.url);
  * every "<" is escaped: a student who names themself "</script>" must not be
  * able to end the tag and run something in the reader's browser.
  */
-export function reportHtml(report, html = fs.readFileSync(PAGE, 'utf8')) {
+export function reportHtml(report, html = fs.readFileSync(PAGE, 'utf8'), nonce = '') {
   const data = JSON.stringify(report).replace(/</g, '\\u003c');
   const page = html.replace(/\r\n/g, '\n');
   const at = page.indexOf('<script>\n');
   if (at < 0) throw new Error('weekly-report.html has no <script> to put the report before');
-  return `${page.slice(0, at)}<script>window.__REPORT__=${data};</script>\n${page.slice(at)}`;
+  const open = nonce ? `<script nonce="${nonce}">` : '<script>';
+  return `${page.slice(0, at)}${open}window.__REPORT__=${data};</script>\n${open}${page.slice(at + '<script>'.length)}`;
 }
 
 const pageError = (res, status, message) => res.status(status).type('text/plain').send(message);
@@ -1033,10 +1034,16 @@ async function page(req, res) {
   if (!secretAllowed(req.params.key)) return pageError(res, 401, 'Unauthorized.');
   const weeksBack = Math.min(MAX_WEEKS_BACK, Math.max(0, Number.parseInt(req.query.weeks_back, 10) || 0));
   try {
-    const html = reportHtml(await buildWeeklyStats({ weeksBack }));
+    // The API sends default-src 'none' on everything; this page is the one
+    // response that runs code, so it gets its own policy: inline styles, and
+    // only the two scripts carrying this request's nonce.
+    const nonce = crypto.randomBytes(16).toString('base64');
+    const html = reportHtml(await buildWeeklyStats({ weeksBack }), undefined, nonce);
     // Names and emails: never cached or indexed, and the URL (which carries
     // the key) is never sent on as a referrer.
-    res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' });
+    res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    });
     res.type('html').send(html);
   } catch (err) {
     console.error('[mcp] report page failed:', err?.stack || err);

@@ -631,7 +631,7 @@ function render(R,source){
   const bar=`<div class="bar"><div class="wrap">
     <nav class="tabs">${tabs.map((t)=>`<a href="#${esc(t.id)}" data-tab="${esc(t.id)}">${t.status?`<i class="sd sd-${esc(t.status)}"></i>`:''}${t.label}${t.badge?`<span class="badge">${t.badge}</span>`:''}</a>`).join('')}</nav>
     <span class="src ${source==='sample'?'':'real'}">${source==='sample'?'Sample data, invented':`Real report · ${esc(source)}`}</span>
-    <button class="btn" id="openFile">Open a report</button><button class="btn" id="openPaste">Paste JSON</button><button class="btn primary" onclick="print()">Save as PDF</button>
+    <button class="btn" id="openFile">Open a report</button><button class="btn" id="openPaste">Paste JSON</button><button class="btn primary" id="printBtn">Save as PDF</button>
   </div></div>`;
   const footer=`<footer class="wrap">Menler LMS · weekly report for ${esc(R.meta?.week?.label)}, read live from the LMS by <code>get_weekly_stats</code>. ${source==='sample'?'Every name and figure on this page is invented.':''}</footer>`;
   document.getElementById('app').innerHTML=bar
@@ -639,6 +639,7 @@ function render(R,source){
     +P.map((p)=>`<div class="panel" data-panel="${esc(p.key)}" style="--c:${(ACCENT[p.key]||ACCENT.kickstarter)[0]};--c-soft:${(ACCENT[p.key]||ACCENT.kickstarter)[1]}">${renderProgramme(p)}</div>`).join('')
     +`<div class="panel" data-panel="desk" style="--c:#534AB7;--c-soft:#efedfb">${renderDesk(R)}</div>`
     +footer;
+  document.getElementById('printBtn').onclick=()=>print();
   document.getElementById('openFile').onclick=()=>document.getElementById('file').click();
   document.getElementById('openPaste').onclick=()=>{document.getElementById('pasteErr').textContent='';document.getElementById('paste').showModal()};
   route();

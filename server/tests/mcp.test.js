@@ -132,3 +132,11 @@ test('the report page carries the report, and no name in it can end the script t
   assert.ok(html.indexOf('window.__REPORT__') < html.indexOf("'use strict'"), 'before the renderer runs');
   assert.equal(redactPath('/mcp/secret-key-0123456789abcdef/report'), '/mcp/[key]/report', 'the key never reaches a log');
 });
+
+test('with a nonce, every script on the report page carries it', () => {
+  const html = reportHtml({ meta: {}, programmes: [] }, undefined, 'abc123');
+  const tags = html.match(/<script[^>]*>/g);
+  assert.equal(tags.length, 2, 'the report and the renderer');
+  assert.ok(tags.every((t) => t === '<script nonce="abc123">'));
+  assert.ok(!/ on[a-z]+="/.test(html), 'no inline handlers: the policy would block them');
+});
