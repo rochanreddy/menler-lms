@@ -685,7 +685,7 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
       key: p.key,
       name: p.name,
       status,
-      batches_running: running.length,
+      batches_running: running.filter((x) => x.report.phase === 'running').length,
       students: studentsN,
       this_week: { ...tw, students_at_risk: atRisk },
       vs_last_week: {
