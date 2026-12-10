@@ -4,7 +4,7 @@ import anthropicLogo from '../assets/certificate/anthropic.png';
 import msmeLogo from '../assets/certificate/msme.png';
 import sarvamLogo from '../assets/certificate/sarvam.png';
 import startupIndiaLogo from '../assets/certificate/startup-india.png';
-import { batchLabel } from '../certificateLabels.js';
+import { batchLabel, linkedInAddUrl } from '../certificateLabels.js';
 
 /**
  * The certificate itself, as a printable sheet.
@@ -180,6 +180,13 @@ function CertificateModal({ cert, onClose }) {
 
         <div className="cert-actions">
           <button className="btn" onClick={() => window.print()}>Download / Print</button>
+          {/* Not offered on a revoked certificate: it would put a withdrawn
+              credential on someone's profile with a link that says so. */}
+          {!cert.revoked && cert.certId && (
+            <a className="btn linkedin" href={linkedInAddUrl(cert)} target="_blank" rel="noopener noreferrer">
+              Add to LinkedIn
+            </a>
+          )}
           <button className="btn ghost" onClick={onClose}>Close</button>
         </div>
       </div>

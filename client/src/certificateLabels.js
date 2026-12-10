@@ -27,3 +27,30 @@ export function batchLabel(name) {
   const year = m[2].length === 2 ? `20${m[2]}` : m[2];
   return `${MONTHS[month]} ${year}`;
 }
+
+// LinkedIn's "Add licence or certification" form, filled in. The student
+// lands on the form with the name, issuer, date, credential ID and the verify
+// link already in place and only has to press Save, so the certificate shows
+// on their profile with a "Show credential" button that opens our verify page.
+//
+// Without LinkedIn's numeric company id the issuer appears as plain text
+// "Menler" with no logo. Set VITE_LINKEDIN_ORG_ID (the number in the company
+// page's admin URL) and it links to the company page with the logo instead.
+const LINKEDIN_ORG_ID = String(import.meta.env.VITE_LINKEDIN_ORG_ID || '').trim();
+
+export function linkedInAddUrl(cert) {
+  const issued = new Date(cert.issuedAt);
+  const params = new URLSearchParams({
+    startTask: 'CERTIFICATION_NAME',
+    name: programmeLabel(cert.program) || 'Menler Fellowship',
+  });
+  if (LINKEDIN_ORG_ID) params.set('organizationId', LINKEDIN_ORG_ID);
+  else params.set('organizationName', 'Menler');
+  if (!Number.isNaN(issued.getTime())) {
+    params.set('issueYear', String(issued.getFullYear()));
+    params.set('issueMonth', String(issued.getMonth() + 1));
+  }
+  if (cert.certId) params.set('certId', cert.certId);
+  if (cert.verifyUrl) params.set('certUrl', cert.verifyUrl);
+  return `https://www.linkedin.com/profile/add?${params}`;
+}

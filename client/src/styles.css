@@ -874,6 +874,9 @@ a:focus-visible,
 .cert-sign-role { font-size: 10.5px; color: var(--c-dim); margin-top: 8px; }
 
 .cert-actions { display: flex; gap: 10px; justify-content: flex-end; padding: 0 18px 18px; }
+/* LinkedIn's own blue, so a student recognises where the button goes. */
+.btn.linkedin { background: #0a66c2; }
+.btn.linkedin:hover { background: #004182; }
 
 /* No phone layout on purpose: a narrow screen scales the landscape sheet down
    (useSheetScale in CertificateModal) instead of reflowing it into a second,
