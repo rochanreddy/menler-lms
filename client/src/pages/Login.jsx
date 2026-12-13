@@ -99,7 +99,7 @@ export default function Login({ onLogin }) {
         <div className="auth-brand"><MenlerWordmark size={30} theme="dark" tagline /></div>
         <div className="auth-hero-copy">
           <h2><span>Learning that ships.</span><span>Credential that counts.</span><span>Outcomes that compound.</span></h2>
-          <p>Build your AI native portfolio in 6 weeks.</p>
+          <p>Build your AI native portfolio.</p>
         </div>
         <div />
       </div>
