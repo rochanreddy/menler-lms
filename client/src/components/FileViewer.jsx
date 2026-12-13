@@ -117,6 +117,21 @@ function PdfPage({ doc, lib, num, zoom, term, base, root, onCurrent, bind }) {
   // Hand the element up so the toolbar can scroll to this page.
   useEffect(() => { bind(num, hostRef.current); return () => bind(num, null); }, [num, bind]);
 
+  // While a selection is being dragged, the text layer's endOfContent sheet
+  // covers the page (see styles.css), so the gap between two lines selects
+  // up to the nearest text instead of jumping to the end of the page.
+  useEffect(() => {
+    const layer = textRef.current;
+    if (!layer) return;
+    const up = () => layer.classList.remove('selecting');
+    const down = () => {
+      layer.classList.add('selecting');
+      document.addEventListener('pointerup', up, { once: true });
+    };
+    layer.addEventListener('pointerdown', down);
+    return () => { layer.removeEventListener('pointerdown', down); document.removeEventListener('pointerup', up); };
+  }, []);
+
   // Paint when close to the viewport; a generous margin means pages are ready
   // before you reach them rather than flashing in under your eyes.
   useEffect(() => {
@@ -183,6 +198,9 @@ function PdfPage({ doc, lib, num, zoom, term, base, root, onCurrent, bind }) {
       const layer = new lib.TextLayer({ textContentSource: p.streamTextContent(), container: textRef.current, viewport });
       await layer.render();
       if (cancelled) return;
+      const end = document.createElement('div');
+      end.className = 'endOfContent';
+      textRef.current.append(end);
       if (term.length >= 2) highlightMatches(textRef.current, term);
 
       // Links are our own positioned overlays rather than pdf.js's
