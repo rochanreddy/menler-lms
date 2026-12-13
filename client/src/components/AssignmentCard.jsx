@@ -121,7 +121,7 @@ export default function AssignmentCard({ a, onChange, onSubmissionChange, defaul
   const showForm = (!sub || editing) && !notOpenYet;
   // Mirrors the server's rules — the API is still the authority, this just
   // avoids offering an action that would be rejected.
-  const editable = !sub?.locked && !overdue && !notOpenYet;
+  const editable = !overdue && !notOpenYet;
   const required = (a.requiredDriveTypes || []).map((t) => REQUIRED_LABELS[t] || t);
 
   // Same two chips as the lesson in Learning, same words, same reader — a
@@ -327,8 +327,6 @@ export default function AssignmentCard({ a, onChange, onSubmissionChange, defaul
                 {busy && <span className="sub-actions-note">We open the folder and check its contents. This takes a few seconds.</span>}
               </div>
             </form>
-          ) : sub?.locked ? (
-            <p className="assign-note">This submission has been reviewed and is locked. Ask your mentor to unlock it if you need to change it.</p>
           ) : overdue ? (
             <p className="assign-note">The deadline has passed, so this submission can no longer be changed.</p>
           ) : (

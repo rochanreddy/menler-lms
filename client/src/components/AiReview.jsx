@@ -3,7 +3,7 @@
 //
 // Fifteen minutes after a verified hand-in the server grades it from this
 // review (utils/autoGrade.js): the score out of 10 and the student feedback
-// are sent, and the submission is locked. This panel is the breakdown behind
+// are sent. This panel is the breakdown behind
 // that grade. A mentor who disagrees fills their own form (`onApply`, or by
 // hand) and grades over it; a mentor grade always wins.
 //

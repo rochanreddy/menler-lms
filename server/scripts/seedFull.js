@@ -438,7 +438,7 @@ async function run() {
           files: outFiles,
           checkedAt: new Date(now - intBetween(1, 20) * DAY),
           ...(gradeIt && checkStatus === 'READY'
-            ? { status: 'graded', score, feedback: pickFeedback(score), locked: true }
+            ? { status: 'graded', score, feedback: pickFeedback(score) }
             : { status: 'submitted', score: null, feedback: '' }),
         });
         counts.submissions++;
@@ -450,7 +450,7 @@ async function run() {
     await Announcement.create([
       { batchId: batch._id, authorId: lead._id, title: 'Week 9 reading is up', body: 'The handout and my teacher notes are attached to every lesson in this module. Read before Thursday.' },
       { batchId: batch._id, authorId: staff[Math.min(1, staff.length - 1)].doc._id, title: 'Portfolio project, office hours', body: 'I am holding an extra hour on Saturday for anyone stuck on scoping. Bring the problem, not the solution.' },
-      { batchId: batch._id, authorId: lead._id, title: 'Grades released for the automation task', body: 'Feedback is on your submission. If you want it unlocked to revise, ask me directly.' },
+      { batchId: batch._id, authorId: lead._id, title: 'Grades released for the automation task', body: 'Feedback is on your submission. You can still revise and resubmit before the due date.' },
     ]);
 
     // ── Doubts, with likes and mentor answers ──

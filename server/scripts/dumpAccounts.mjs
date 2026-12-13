@@ -202,7 +202,6 @@ async function run() {
   L.push('');
   L.push('- An assignment that has **not opened yet**, and one that is **overdue and never submitted**.');
   L.push('- Submissions sitting in **`NEEDS_FIXES`** and **`PENDING_CHECK`**, not just `READY`.');
-  L.push('- **Graded and locked** submissions, the student cannot edit until a mentor unlocks.');
   L.push('- One student per batch who **never sat the exam**.');
   L.push('- Past sessions with **recordings**, one class **today**, and future ones with **no link yet**.');
   L.push('');

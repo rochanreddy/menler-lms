@@ -208,9 +208,6 @@ async function run() {
     const graded = await call(`/submissions/${ungraded._id}/grade`, { token: mentorAll.token, method: 'PATCH', body: { score: 9, feedback: 'Flow-test grade, clear reasoning, good walkthrough.' } });
     ok('mentor grades a submission', graded.status === 200 || graded.status === 201, `got ${graded.status}`);
     ok('…the grade is persisted', graded.json?.submission?.score === 9, `score=${graded.json?.submission?.score}`);
-    ok('…and grading locks it', graded.json?.submission?.locked === true);
-    const unlocked = await call(`/submissions/${ungraded._id}/unlock`, { token: mentorAll.token, method: 'POST' });
-    ok('mentor can unlock it again', unlocked.status === 200, `got ${unlocked.status}`);
   } else {
     ok('mentor grades a submission', false, 'no ungraded submission found to grade');
   }
@@ -282,7 +279,6 @@ async function run() {
   const gradedOnes = mine.filter((a) => a.mySubmission?.status === 'graded');
   ok('student has graded work with a score', gradedOnes.length > 0 && gradedOnes.every((a) => typeof a.mySubmission.score === 'number'), `${gradedOnes.length} graded`);
   ok('graded work carries mentor feedback', gradedOnes.every((a) => (a.mySubmission.feedback || '').length > 0));
-  ok('graded work is locked', gradedOnes.every((a) => a.mySubmission.locked === true));
   const withFiles = mine.filter((a) => (a.mySubmission?.files || []).length > 0);
   ok('verified submissions list their Drive files', withFiles.length > 0, `${withFiles.length} with files`);
   const notOpen = mine.find((a) => a.startDate && new Date(a.startDate) > new Date());

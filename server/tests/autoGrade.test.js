@@ -57,7 +57,6 @@ test('nothing is graded until fifteen minutes after hand-in', () => {
   assert.equal(f.submittedAt.$lte.getTime(), now - AUTO_GRADE_DELAY_MS);
   assert.notEqual(f.submittedAt.$ne, undefined); // a hand-in from before auto-grading is left alone
   assert.equal(f.status, 'submitted');           // a mentor's grade is never overwritten
-  assert.equal(f.locked, false);
   assert.equal(f.checkStatus, 'READY');          // nothing is graded that failed the Drive check
   assert.deepEqual(f['aiReview.attempts'], { $not: { $gte: MAX_ATTEMPTS } });
 });

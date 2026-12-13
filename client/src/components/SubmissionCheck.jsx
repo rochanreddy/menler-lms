@@ -91,7 +91,6 @@ export function SubmissionCheckPanel({ submission, onRecheck, busy = false, audi
       <div className="sub-check-head">
         <span className="sub-check-verdict">
           <CheckBadge status={checkStatus} audience={audience} />
-          {submission.locked && <span className="sub-check-lock">Locked</span>}
         </span>
         <span className="sub-check-actions">
           {onRecheck && driveLink && (

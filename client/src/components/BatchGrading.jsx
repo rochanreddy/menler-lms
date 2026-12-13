@@ -191,7 +191,6 @@ export function Submissions({ assignmentId }) {
   const load = () => api(`/submissions/assignment/${assignmentId}`).then((d) => setSubs(d.submissions || [])).catch(() => setSubs([]));
   async function grade(id, score, feedback) { await api(`/submissions/${id}/grade`, { method: 'PATCH', body: { score, feedback } }); load(); }
   async function recheck(id) { await api(`/submissions/${id}/recheck`, { method: 'POST' }); load(); }
-  async function unlock(id) { await api(`/submissions/${id}/unlock`, { method: 'POST' }); load(); }
 
   // Fetch on first open only — reopening reuses what we already have.
   function toggle() {
@@ -234,7 +233,6 @@ export function Submissions({ assignmentId }) {
                     onToggle={() => setExpanded(expanded === x._id ? null : x._id)}
                     onGrade={grade}
                     onRecheck={recheck}
-                    onUnlock={unlock}
                     onReload={load}
                   />
                 ))}
@@ -253,7 +251,7 @@ const STAGE_CHIP = {
 
 // One line per submission until it is opened — a batch of forty was forty
 // stacked review panels. Only one is open at a time.
-function GradeRow({ sub, open, onToggle, onGrade, onRecheck, onUnlock, onReload }) {
+function GradeRow({ sub, open, onToggle, onGrade, onRecheck, onReload }) {
   const [score, setScore] = useState(sub.score ?? '');
   const [feedback, setFeedback] = useState(sub.feedback || '');
   const [busy, setBusy] = useState(false);
@@ -314,7 +312,6 @@ function GradeRow({ sub, open, onToggle, onGrade, onRecheck, onUnlock, onReload 
                 <strong>{sub.score != null ? `${sub.score}/10` : 'Graded'}</strong>
                 <span className="muted">{sub.gradedBy === 'ai' ? 'graded by AI' : 'graded by a mentor'}</span>
                 <span className="spacer" />
-                {sub.locked && <button type="button" className="btn sm ghost" onClick={() => onUnlock(sub._id)}>Unlock</button>}
                 <button type="button" className="btn sm ghost" onClick={() => setRegrading(true)}>Regrade</button>
               </div>
               {sub.feedback && <p className="grade-done-fb">{sub.feedback}</p>}

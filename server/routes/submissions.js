@@ -58,7 +58,6 @@ router.post('/', requireAuth, async (req, res) => {
   if (!(await canAccessBatch(req.user, a.batchId))) return res.status(403).json({ error: 'You are not in this batch.' });
 
   const existing = await Submission.findOne({ assignmentId: a._id, studentId: req.user._id });
-  if (existing?.locked) return res.status(403).json({ error: 'This submission has been reviewed and is locked. Ask your mentor to unlock it before resubmitting.' });
   if (isBeforeStart(a)) return res.status(403).json({ error: startsAtMsg(a) });
   if (isPastDue(a)) return res.status(403).json({ error: 'The due date for this assignment has passed.' });
 
@@ -66,7 +65,7 @@ router.post('/', requireAuth, async (req, res) => {
     { assignmentId: a._id, studentId: req.user._id },
     // submittedAt starts the automatic grader's fifteen-minute clock
     // (utils/autoGrade.js); a fresh hand-in also gets fresh attempts.
-    { $set: { driveLink, isDeleted: false, checkStatus: 'PENDING_CHECK', errorDetail: null, status: 'submitted', locked: false, submittedAt: new Date(), 'aiReview.attempts': 0 } },
+    { $set: { driveLink, isDeleted: false, checkStatus: 'PENDING_CHECK', errorDetail: null, status: 'submitted', submittedAt: new Date(), 'aiReview.attempts': 0 } },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
 
@@ -139,12 +138,11 @@ router.get('/:id', requireAuth, requireRole('mentor', 'admin'), async (req, res)
 });
 
 // PATCH /api/lms/submissions/:id  { driveLink?, assignmentId? } — student edits
-// their own submission (own, un-locked, before the due date). Resets checkStatus
+// their own submission (own, before the due date), graded or not. Resets checkStatus
 // and re-verifies — never leaves stale error text on a changed link.
 router.patch('/:id', requireAuth, async (req, res) => {
   const sub = await Submission.findOne({ _id: req.params.id, studentId: req.user._id, isDeleted: false }).populate('assignmentId');
   if (!sub) return res.status(404).json({ error: 'Submission not found.' });
-  if (sub.locked) return res.status(403).json({ error: 'This submission has been reviewed and is locked. Ask your mentor to unlock it before making changes.' });
   if (isPastDue(sub.assignmentId)) return res.status(403).json({ error: 'The due date for this assignment has passed; you can no longer edit your submission.' });
 
   const { driveLink, assignmentId } = req.body || {};
@@ -179,15 +177,15 @@ router.patch('/:id', requireAuth, async (req, res) => {
 router.delete('/:id', requireAuth, async (req, res) => {
   const sub = await Submission.findOne({ _id: req.params.id, studentId: req.user._id, isDeleted: false }).populate('assignmentId', 'dueDate');
   if (!sub) return res.status(404).json({ error: 'Submission not found.' });
-  if (sub.locked) return res.status(403).json({ error: 'This submission has been reviewed and is locked. Ask your mentor to unlock it before deleting.' });
   if (isPastDue(sub.assignmentId)) return res.status(403).json({ error: 'The due date for this assignment has passed; you can no longer delete your submission.' });
   sub.isDeleted = true;
   await sub.save();
   res.json({ ok: true });
 });
 
-// PATCH /api/lms/submissions/:id/grade  { score, feedback } — mentor/admin grades,
-// and locks the submission against further student edits.
+// PATCH /api/lms/submissions/:id/grade  { score, feedback } — mentor/admin grades.
+// Grading does not lock the work: a student may still edit or resubmit it
+// until the due date, and a resubmission is graded afresh.
 router.patch('/:id/grade', requireAuth, async (req, res) => {
   const sub = await Submission.findById(req.params.id).populate('assignmentId', 'batchId');
   if (!sub) return res.status(404).json({ error: 'Submission not found.' });
@@ -197,7 +195,6 @@ router.patch('/:id/grade', requireAuth, async (req, res) => {
   sub.feedback = feedback || '';
   sub.status = 'graded';
   sub.gradedBy = 'mentor';
-  sub.locked = true;
   await sub.save();
   notify(sub.studentId, { type: 'grade', text: `Your submission was graded${sub.score != null ? `: ${sub.score}` : ''}.`, link: '/app/learning' });
   res.json({ submission: sub });
@@ -268,17 +265,6 @@ router.post('/:id/ai-review', requireAuth, requireRole('mentor', 'admin'), async
     await sub.save();
     res.status(502).json({ error: `AI review failed: ${err.message}` });
   }
-});
-
-// POST /api/lms/submissions/:id/unlock — mentor/admin lifts the post-grade edit
-// lock so the student can resubmit (grade/status are left as-is).
-router.post('/:id/unlock', requireAuth, requireRole('mentor', 'admin'), async (req, res) => {
-  const sub = await Submission.findOne({ _id: req.params.id, isDeleted: false }).populate('assignmentId', 'batchId');
-  if (!sub) return res.status(404).json({ error: 'Submission not found.' });
-  if (!(await isMentorOfBatch(req.user, sub.assignmentId?.batchId))) return res.status(403).json({ error: 'Forbidden.' });
-  sub.locked = false;
-  await sub.save();
-  res.json({ submission: sub });
 });
 
 export default router;

@@ -140,7 +140,6 @@ export function autoGradeFilter(now = Date.now()) {
   return {
     isDeleted: false,
     status: 'submitted',
-    locked: false,
     checkStatus: 'READY',
     submittedAt: { $ne: null, $lte: new Date(now - AUTO_GRADE_DELAY_MS) },
     'aiReview.attempts': { $not: { $gte: MAX_ATTEMPTS } },
@@ -208,10 +207,10 @@ async function gradeOne(sub, claimedAt) {
   const stored = { ...review, startedAt: claimedAt, attempts: sub.aiReview?.attempts || 0 };
 
   // Applied only if nothing moved underneath the review: the student did not
-  // edit the hand-in (submittedAt), and no mentor graded or locked it.
+  // edit the hand-in (submittedAt), and no mentor graded it.
   const applied = await Submission.updateOne(
-    { _id: sub._id, status: 'submitted', locked: false, submittedAt: sub.submittedAt },
-    { $set: { score, feedback, status: 'graded', gradedBy: 'ai', locked: true, aiReview: stored } },
+    { _id: sub._id, status: 'submitted', submittedAt: sub.submittedAt },
+    { $set: { score, feedback, status: 'graded', gradedBy: 'ai', aiReview: stored } },
   );
   if (!applied.modifiedCount) {
     // A mentor got there first: keep the review beside their grade. An edited

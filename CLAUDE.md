@@ -1269,7 +1269,10 @@ locked — what a mentor pressing Grade does. The student is notified, and so is
 every admin, with the student's name, the batch and the score. Each submission
 is claimed with one atomic update before the model is called, and the grade is
 applied only if the hand-in did not change and no mentor graded it meanwhile.
-A mentor can still regrade by hand; that wins. **Run AI review** on the mentor's
+A mentor can still regrade by hand; that wins. **Nothing is locked by a grade**:
+a student can edit or resubmit graded work until the due date, and the edit
+puts it back in the queue to be graded afresh (it once locked until a mentor
+pressed Unlock, and students were stuck behind a lock nobody lifted). **Run AI review** on the mentor's
 panel refreshes the breakdown only, and the sweep reuses it rather than paying
 twice.
 

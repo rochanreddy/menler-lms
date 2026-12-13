@@ -46,7 +46,7 @@ async function main() {
     .sort({ createdAt: 1 });
   const graded = await Submission.countDocuments({ isDeleted: false, status: 'graded' });
 
-  const ready = subs.filter((s) => s.checkStatus === 'READY' && !s.locked);
+  const ready = subs.filter((s) => s.checkStatus === 'READY');
   const waiting = subs.filter((s) => !ready.includes(s));
 
   console.log(`\n${dbName}: ${subs.length} submission(s) without a grade, ${graded} already graded\n`);
@@ -63,7 +63,7 @@ async function main() {
   }
   if (waiting.length) {
     console.log(`\n  Left alone, the Drive folder has not passed its check (${waiting.length}):`);
-    for (const s of waiting) console.log(`    ${row(s)}  ${s.locked ? 'LOCKED' : s.checkStatus || 'NOT CHECKED'}`);
+    for (const s of waiting) console.log(`    ${row(s)}  ${s.checkStatus || 'NOT CHECKED'}`);
   }
 
   if (!APPLY) {
@@ -79,7 +79,7 @@ async function main() {
   const due = new Date(Date.now() - AUTO_GRADE_DELAY_MS - 60 * 1000);
   for (const s of ready) {
     await Submission.updateOne(
-      { _id: s._id, status: 'submitted', locked: false },
+      { _id: s._id, status: 'submitted' },
       { $set: { submittedAt: s.submittedAt && s.submittedAt < due ? s.submittedAt : due, 'aiReview.attempts': 0 } },
     );
   }

@@ -229,7 +229,6 @@ router.get('/:id/overview', requireAuth, requireRole('admin', 'mentor'), async (
                   score: s.score,
                   feedback: s.feedback,
                   at: s.updatedAt,
-                  locked: s.locked,
                   driveLink: s.driveLink || s.url || '',
                   checkStatus: s.checkStatus,
                   errorDetail: s.errorDetail,

@@ -88,10 +88,6 @@ const submissionSchema = new mongoose.Schema(
       attempts: { type: Number, default: 0 },
     },
 
-    // Set once a mentor grades the submission; blocks further student edits
-    // until a mentor explicitly unlocks it (POST /:id/unlock).
-    locked: { type: Boolean, default: false },
-
     isDeleted: { type: Boolean, default: false, index: true },
   },
   { timestamps: true },
