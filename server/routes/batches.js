@@ -9,6 +9,9 @@ import { accountCreatedEmail, loginUrl } from '../utils/emailTemplates.js';
 import { nameForNewAccount } from '../utils/names.js';
 import { stampBatchJoin, clearBatchJoin } from '../utils/enrollment.js';
 import { cleanClassDrive } from '../utils/classLinks.js';
+import { Program } from '../models/Program.js';
+import { defaultWorkSetFor } from '../utils/workSets.js';
+import { applyWorkSet } from '../scripts/applyWorkSet.js';
 
 const router = Router();
 
@@ -51,6 +54,16 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
   const { programId, name, startDate, endDate, status } = req.body || {};
   if (!programId || !name) return res.status(400).json({ error: 'programId and name are required.' });
   const batch = await Batch.create({ programId, name, startDate: startDate || null, endDate: endDate || null, status: status || 'upcoming', classDriveUrl: '' });
+  // A new intake starts on its programme's current work set, as createBatches.js
+  // does. Without this a batch made on this page had no assignments at all, and
+  // the next curriculum sync would have given it the retired ones. The batch
+  // stands even if the set does not go on: applyWorkSet.js can be run on it.
+  const program = await Program.findById(programId).select('title');
+  const key = defaultWorkSetFor(program?.title);
+  if (key) {
+    try { await applyWorkSet(batch, key, { apply: true, log: () => {} }); }
+    catch (err) { console.error(`Work set "${key}" did not go on ${batch.name}:`, err.message); }
+  }
   res.status(201).json({ batch });
 });
 

@@ -405,13 +405,16 @@ on it and new Generalist intakes default to it; Sept 2026 is untouched.
   over the batch's earlier `Project n · …` row in place (`formerTitles`), so a
   hand-in keeps its row. The old `Milestone Project n · …` chapters in Learning
   point at them, like the weekly ones.
-- **The old docs are gone for the batch.** In Learning each `Weekly Assignment: …`
-  chapter becomes a pointer to that week's A-row, with its brief, solution and
-  notes cleared (`scopeWork`). An old weekly row kept because someone handed in
+- **The old work is gone for the batch.** In Learning each `Weekly Assignment: …`
+  and `Milestone Project n · …` chapter takes the new work's name and brief, with
+  the old files cleared and its id kept (`scopeWork`, students only). An old weekly row kept because someone handed in
   against it no longer resolves the old PDFs either (`dropOldFiles`,
   `curriculumFilesFor()` in workMaterials.js).
-- **A1–A6 have no PDF yet** (add them in Briefs & solutions): the source is a one-page summary, so the card's
-  text is the brief and the chip reads "No brief yet" until one is added.
+- **A1–A6 ship their PDFs too**, in the same folder. `deliverables` is each
+  brief's "What to submit" box, and has to stay so: the rubric marks against it.
+- **Every new batch gets its programme's set.** `POST /batches` (the admin page)
+  applies `DEFAULT_WORK_SET` as `createBatches.js` does. Jan 2027 was made on that
+  page before this and opened with no work at all.
 
 ### Briefs & solutions, per batch
 

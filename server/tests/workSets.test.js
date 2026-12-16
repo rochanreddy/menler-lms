@@ -146,17 +146,14 @@ test('Generalist v2 is six assignments and four projects, each with a checklist'
     assert.equal(w.type, w.code.startsWith('P') ? 'project' : 'assignment');
     assert.ok(CLASS_KEYS.includes(w.rubricClass), w.title);
     assert.ok(w.deliverables.length >= 4, w.title);
-    if (w.type === 'assignment') assert.equal(w.brief, '', 'no PDF exists yet, so the card must say so rather than show an old one');
-    else {
-      assert.ok(w.brief && w.solution, `${w.title} ships its brief and solution`);
-      for (const f of [w.brief, w.solution]) assert.ok(existsSync(path.join(ASSETS, f)), f);
-    }
+    assert.ok(w.brief && w.solution, `${w.title} ships its brief and solution`);
+    for (const f of [w.brief, w.solution]) assert.ok(existsSync(path.join(ASSETS, f)), f);
   }
   assert.deepEqual(GENERALIST_V2_WORK.filter((w) => w.type === 'project').map((w) => w.title),
     ['Project 1 · Receipts', 'Project 2 · The Monday Morning Test', 'Project 3 · Opportunity Radar', 'Project 4 · Ship to One']);
 });
 
-test('a v2 batch sees the old weekly assignment as a pointer with its PDFs gone; the old milestone chapter points at the new projects', () => {
+test('a v2 batch sees the new work in the old work chapters: no old name, brief or PDF', () => {
   const out = scopeWork(gTree(), [gNov]);
   const [session, work] = out.modules[0].chapters;
   assert.equal(session.topics[0].body, 'topics');
@@ -165,17 +162,19 @@ test('a v2 batch sees the old weekly assignment as a pointer with its PDFs gone;
   assert.equal(work.readingUrl, '');
   assert.equal(work.notesUrl, '');
   assert.deepEqual(work.materials, []);
+  assert.equal(work.title, 'Weekly Assignment 1 · AI Decision Memo');
   assert.match(work.description, /Weekly Assignment 1 · AI Decision Memo/);
   assert.doesNotMatch(work.description, /Weekly Assignment 2 ·/, 'only that week\'s work');
   assert.equal(work.topics[0]._id, 's1', 'ids kept');
   assert.equal(work.topics[0].readingUrl, '');
-  assert.match(work.topics[0].body, /Week 1's work/);
+  assert.match(work.topics[0].body, /## Hand in[\s\S]*Teachable Machine classifier link/);
   const project = out.modules[1].chapters[0];
   assert.equal(project._id, 'c3');
   assert.equal(project.readingUrl, '');
+  assert.equal(project.title, 'Project 1 · Receipts');
   assert.match(project.description, /Project 1 · Receipts/);
-  assert.match(project.description, /Project 4 · Ship to One/);
   assert.equal(project.topics[0]._id, 's2', 'ids kept');
+  assert.doesNotMatch(JSON.stringify(out), /AI Landscape Report|My Claude OS|old brief/, 'nothing of the September set is left');
 });
 
 test('a September Generalist batch is untouched, and so is a student in both', () => {
