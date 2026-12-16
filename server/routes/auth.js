@@ -6,7 +6,6 @@ import { User, ROLES } from '../models/User.js';
 import { signAccessToken, signRefreshToken, verifyToken } from '../utils/token.js';
 import { isMailConfigured, sendMail } from '../utils/email.js';
 import { passwordOtpEmail } from '../utils/emailTemplates.js';
-import { nameForNewAccount } from '../utils/names.js';
 import { invalidateUser, requireAuth } from '../middleware/auth.js';
 import { hashPassword, needsRehash } from '../utils/password.js';
 import { rateLimit } from '../utils/rateLimit.js';
@@ -28,41 +27,8 @@ const router = Router();
 
 const hashToken = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
 
-// POST /api/lms/auth/register — self-signup is forced to role=student.
-router.post('/register', async (req, res) => {
-  try {
-    // Unauthenticated and it runs bcrypt at cost 12 on bcryptjs (pure JS, no
-    // native binding), so each call buys a few hundred ms of worker CPU —
-    // the cheapest way to saturate this service. Signing up is a once-ever
-    // action, so 5/min still clears a classroom behind one shared NAT.
-    if (!(await rateLimit(`register:${req.ip}`, 5, 60_000))) return res.status(429).json({ error: 'Too many attempts. Try again shortly.' });
-    const { email, password, fullName, phone } = req.body || {};
-    if (!email || !password) return res.status(400).json({ error: 'Email and password are required.' });
-    if (String(password).length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters.' });
-
-    const clean = String(email).toLowerCase().trim();
-    if (await User.findOne({ email: clean })) return res.status(409).json({ error: 'An account with this email already exists.' });
-
-    const user = await User.create({
-      email: clean,
-      passwordHash: await hashPassword(password),
-      fullName: nameForNewAccount(fullName, clean),
-      phone: phone || '',
-      role: 'student',
-    });
-    // A brand-new account has nothing to take over, so this opens a session
-    // without any of login's warn/revoke dance.
-    const session = await openSession(user, req);
-    return res.status(201).json({
-      user: user.toPublic(),
-      accessToken: signAccessToken(user, session.sid),
-      refreshToken: signRefreshToken(user, session.sid),
-    });
-  } catch (err) {
-    console.error('register error:', err);
-    return res.status(500).json({ error: 'Could not register.' });
-  }
-});
+// There is no self-signup: every account is made by an admin (routes/users.js,
+// routes/batches.js).
 
 // POST /api/lms/auth/login
 router.post('/login', async (req, res) => {
@@ -313,8 +279,8 @@ router.post('/verify-otp', async (req, res) => {
 // POST /api/lms/auth/reset
 router.post('/reset', async (req, res) => {
   try {
-    // Also unauthenticated, also hashes at cost 12 — same CPU vector as
-    // /register, and the same 5/min ceiling /forgot already uses.
+    // Unauthenticated and it runs bcrypt, so each call buys worker CPU: the
+    // same 5/min ceiling /forgot already uses.
     if (!(await rateLimit(`reset:${req.ip}`, 5, 60_000))) return res.status(429).json({ error: 'Too many attempts. Try again shortly.' });
     const { email, token, password } = req.body || {};
     if (!password || String(password).length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters.' });
