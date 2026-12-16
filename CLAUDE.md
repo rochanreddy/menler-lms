@@ -98,8 +98,10 @@ cd server && node scripts/addGeneralistTopics.js           # dry run; --apply ap
                                # admin edits and progress survive (needs CONFIRM_DB).
 cd server && node scripts/retireGeneralistTopics.js        # dry run; --apply removes or
                                # rewords the bullets the revised syllabus retired (VAPI,
-                               # Cursor, Bolt.new, Routines → Scheduled Tasks), in
-                               # curricula.js and live alike (needs CONFIRM_DB).
+                               # Cursor, Bolt.new, Routines → Scheduled Tasks) and the
+                               # same tools in the week and session pages, in
+                               # curricula.js and live alike. Titles and briefs are left
+                               # alone (needs CONFIRM_DB).
 cd server && node scripts/seedContent.js Engineering       # seed:content for one programme,
                                # leaving the other trees untouched (needs CONFIRM_DB)
 cd server && npm run calibrate  # does the rubric agree with the mentors? Compares

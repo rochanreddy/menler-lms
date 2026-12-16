@@ -386,9 +386,9 @@ export const GENERALIST_WEEKS = [
           'Data analysis with Claude: analysis, dashboards, forecasting, synthetic data',
           'Vision & document AI: OCR, invoices and forms → structured data',
         ],
-        claudeUsage: 'Build a complete personal workspace in one session: Notion Connector live, one Schedule running, one Plugin installed, one PowerPoint deck generated, one Routine designed.',
+        claudeUsage: 'Build a complete personal workspace in one session: Notion Connector live, one Scheduled Task running, one Plugin installed, one PowerPoint deck generated, one multi-step Scheduled Task designed.',
         build: 'Full Claude OS launch: Notion connected, daily Schedule live, Plugin installed, PowerPoint generated from a single brief. Your AI operating system is running.',
-        tools: 'Claude (Schedules, Plugins, Routines, Connectors) · Notion · Claude for PowerPoint · Claude for Word · Claude for Excel',
+        tools: 'Claude (Scheduled Tasks, Plugins, Connectors) · Notion · Claude for PowerPoint · Claude for Word · Claude for Excel',
       },
     ],
     assignment: {
@@ -398,7 +398,7 @@ export const GENERALIST_WEEKS = [
       time: '75–90 min',
       feedsInto: 'Week 3, your configured workspace is the live environment for all prompting frameworks.',
     },
-    outcome: 'A fully configured, personalised Claude workspace: Projects, Skills, Connectors, Schedules, Plugins, Routines, Notion integration, Office integrations, that participants actually use every day from this point forward.',
+    outcome: 'A fully configured, personalised Claude workspace: Projects, Skills, Connectors, Scheduled Tasks, Plugins, Notion integration, Office integrations, that participants actually use every day from this point forward.',
     milestone: {
       n: 1, name: 'My Claude OS', tagline: 'Build the operating system. Use it every day.',
       objective: 'Build a fully functional, personalised Claude workspace you will use daily, not a demo, a real operating environment for your studies or work.',
@@ -413,7 +413,7 @@ export const GENERALIST_WEEKS = [
     title: 'THINK + CREATE WITH AI · Prompt Engineering & AI Creative Studio',
     objective: 'You were asking Claude questions. Now you engineer precise instructions that produce expert-level output, and direct full visual, audio, and motion production.',
     identityShift: 'Claude Native → Strategic Prompter → AI Creative Director',
-    claudeFeatures: 'Projects (prompting + creative director persona) · Skills (prompt libraries + media prompt templates) · Connectors (Notion as media asset library) · Routines (chained prompt sequences) · Schedules (automated workflows) · System Prompts (advanced architecture) · Plugins (media generation integrations)',
+    claudeFeatures: 'Projects (prompting + creative director persona) · Skills (prompt libraries + media prompt templates) · Connectors (Notion as media asset library) · Scheduled Tasks (chained prompt sequences, automated workflows) · System Prompts (advanced architecture) · Plugins (media generation integrations)',
     sessions: [
       {
         code: 'S1', title: 'The Complete Prompt Engineering Masterclass, 16 Frameworks',
@@ -439,9 +439,9 @@ export const GENERALIST_WEEKS = [
           'CONTEXT ENGINEERING & FAILURE DIAGNOSIS, context design, prompt decay, A/B testing, the first eval sheet',
           'RESEARCH WORKFLOWS & RAG BASICS, a research pipeline, Grok for real-time research, fact-checking, RAG with NotebookLM',
         ],
-        claudeUsage: 'Every framework practiced live inside participant Claude Projects. Skills store prompt templates by framework type. Routines chain multiple framework outputs. Connectors pull Notion reference material into Claude context during practice.',
+        claudeUsage: 'Every framework practiced live inside participant Claude Projects. Skills store prompt templates by framework type. Scheduled Tasks chain multiple framework outputs. Connectors pull Notion reference material into Claude context during practice.',
         build: 'A personal Prompt Library: 10 production-grade prompts across 10 different frameworks, for your actual study or work tasks. Stored as a Claude Skill, mirrored to Notion via Connector, ready to use Monday morning.',
-        tools: 'Claude (Projects, Skills, Connectors, Routines) · Notion · Perplexity · NotebookLM',
+        tools: 'Claude (Projects, Skills, Connectors, Scheduled Tasks) · Notion · Perplexity · NotebookLM',
       },
       {
         code: 'S2', title: 'AI Creative Studio, Images, Video & Audio',
@@ -496,9 +496,9 @@ export const GENERALIST_WEEKS = [
   {
     week: 4,
     title: 'AUTOMATE WITH AI · Voice Agents, Routines & Workflows',
-    objective: 'You were producing outputs. Now you are building infrastructure, voice agents, Claude Routines, agentic loops, and automated pipelines that reason, decide, and act without you touching a keyboard.',
+    objective: 'You were producing outputs. Now you are building infrastructure, voice agents, Claude Scheduled Tasks, agentic loops, and automated pipelines that reason, decide, and act without you touching a keyboard.',
     identityShift: 'AI Creative Director → AI Automation Architect → AI Systems Operator',
-    claudeFeatures: 'Routines (multi-step automated sequences) · Schedules (time-triggered automation) · MCPs (external tool access inside agents) · APIs (Claude as automation brain) · Projects (agent + voice persona config) · Skills (reusable agent logic + voice script templates) · Connectors (Notion, Slack, Gmail as data destinations)',
+    claudeFeatures: 'Scheduled Tasks (multi-step, time-triggered automation) · MCPs (external tool access inside agents) · APIs (Claude as automation brain) · Projects (agent + voice persona config) · Skills (reusable agent logic + voice script templates) · Connectors (Notion, Slack, Gmail as data destinations)',
     sessions: [
       {
         code: 'S1', title: 'AI Voice Technology + Voice Agents, From STT to Live Callable Agents',
@@ -528,8 +528,8 @@ export const GENERALIST_WEEKS = [
           'Voice in production: phone deployment explained (TRAI/DLT), voice-clone scams',
         ],
         claudeUsage: 'Voice Director system prompt in a Claude Project. Claude writes full voice scripts with prosody direction embedded. A complete voice agent system prompt architected, persona, conversation constraints, escalation logic, MCP tool access, fallback instructions. Skills store script templates by context.',
-        build: 'Full voice production pipeline: Claude writes a 3-minute script → ElevenLabs clones or designs the voice → final audio asset exported. Plus a live, callable voice agent, Claude-designed persona and conversation flow, ElevenLabs voice, deployed via VAPI with a real phone number or web widget. Make a live call to your own agent in session.',
-        tools: 'Claude (Projects, Routines, Skills, MCPs, APIs) · ElevenLabs · PlayHT · Whisper (via API) · Deepgram · AssemblyAI · VAPI · Bland AI · Retell AI · Notion',
+        build: 'Full voice production pipeline: Claude writes a 3-minute script → ElevenLabs clones or designs the voice → final audio asset exported. Plus a live, callable voice agent, Claude-designed persona and conversation flow, ElevenLabs + Sarvam voice, tested in the browser. Talk to your own agent live in session.',
+        tools: 'Claude (Projects, Scheduled Tasks, Skills, MCPs, APIs) · ElevenLabs · Sarvam · PlayHT · Whisper (via API) · Deepgram · AssemblyAI · Bland AI · Retell AI · Notion',
       },
       {
         code: 'S2', title: 'Agents, Routines & Workflow Automation at Scale, N8N, Make & Claude',
@@ -569,9 +569,9 @@ export const GENERALIST_WEEKS = [
           'Always-on AI teammates: Grok Bot demo; Dots, Muse, Spark; Claude Duet explained',
           'Evals & agent security: golden datasets, prompt injection through tools',
         ],
-        claudeUsage: 'Designing agentic system prompts inside Projects. Building a live Claude Routine that chains 5 steps, research via Perplexity, summarise, format as JSON, store to Notion via Connector, send a Slack notification via MCP. The Claude API called as the intelligence node inside N8N and Make.',
-        build: 'A fully autonomous Claude Routine: triggered on Schedule, performs 5 steps, stores results in Notion, sends a notification, running completely without human input. Plus a live, working N8N automation: webhook trigger → Claude API processes and returns structured JSON → conditional routing → data stored in Notion and Airtable → Slack notification.',
-        tools: 'Claude (Projects, Routines, Schedules, MCPs, Connectors, API) · N8N · Make · Zapier · Notion · Airtable · Slack · VAPI (voice trigger integration) · Perplexity',
+        claudeUsage: 'Designing agentic system prompts inside Projects. Building a live Claude Scheduled Task that chains 5 steps, research via Perplexity, summarise, format as JSON, store to Notion via Connector, send a Slack notification via MCP. The Claude API called as the intelligence node inside N8N and Make.',
+        build: 'A fully autonomous Claude Scheduled Task: runs on its own schedule, performs 5 steps, stores results in Notion, sends a notification, running completely without human input. Plus a live, working N8N automation: webhook trigger → Claude API processes and returns structured JSON → conditional routing → data stored in Notion and Airtable → Slack notification.',
+        tools: 'Claude (Projects, Scheduled Tasks, MCPs, Connectors, API) · N8N · Make · Zapier · Notion · Airtable · Slack · ElevenLabs + Sarvam (voice trigger integration) · Perplexity',
       },
     ],
     assignment: {
@@ -600,7 +600,7 @@ export const GENERALIST_WEEKS = [
     sessions: [
       {
         code: 'S1', title: 'How to Build with AI, Vibecoding, Claude Code & Lovable',
-        carries: 'Week 3 S1: advanced prompting and structured output → now the exact technique for engineering-grade prompts inside Claude Code and Cursor.',
+        carries: 'Week 3 S1: advanced prompting and structured output → now the exact technique for engineering-grade prompts inside Claude Code and Antigravity.',
         topics: [
           'HOW AI CODE GENERATION WORKS, code models vs language models: syntax trees, execution context, and why code is different from text',
           'The vibecoding philosophy: describe intent → generate → test → iterate → own the output. You are the architect, Claude is the builder',
@@ -616,7 +616,7 @@ export const GENERALIST_WEEKS = [
         ],
         claudeUsage: 'Claude Code as primary engineering intelligence. MCPs connect to GitHub and Supabase during development. Skills store reusable patterns. Projects maintain full app context across all development sessions.',
         build: 'Build and deploy a functional web app in 90 minutes: idea → Claude Code / Lovable generates the app → Replit deploys it → you have a live URL. A real product, running, shareable.',
-        tools: 'Claude (Code, Projects, Skills, MCPs) · Cursor · Lovable · Bolt.new · Replit · GitHub · Supabase',
+        tools: 'Claude (Code, Projects, Skills, MCPs) · Antigravity · Lovable · Replit · GitHub · Supabase',
       },
       {
         code: 'S2', title: 'Agentic Apps, Claude as the Brain, Real Products, Capstone Planning',
@@ -637,7 +637,7 @@ export const GENERALIST_WEEKS = [
         ],
         claudeUsage: 'The Claude API with MCP tool calls is the agent brain inside the product app. Connectors personalise Claude per user. Projects maintain full app architecture context. Skills store component and agent prompt patterns. The capstone CLAUDE.md is written with Claude’s help.',
         build: 'An agentic app with Claude as the decision engine, deployed on Replit with a real UI, Claude reasoning using MCP tool access under the hood, results surfacing in real time. Plus your capstone CLAUDE.md and scope doc.',
-        tools: 'Claude (API, Projects, MCPs, Connectors, Skills) · Replit · Emergent · Supabase · Hugging Face Spaces · Cursor · GitHub',
+        tools: 'Claude (API, Projects, MCPs, Connectors, Skills) · Replit · Emergent · Supabase · Hugging Face Spaces · Antigravity · GitHub',
       },
     ],
     assignment: {
@@ -654,7 +654,7 @@ export const GENERALIST_WEEKS = [
     title: 'AI NATIVE · Ship It, Capstone Sprint & Demo Day',
     objective: 'Five weeks of skills. One Demo Day. You prove everything by shipping a real product and presenting it live. The title of AI Generalist is earned, not given.',
     identityShift: 'AI Product Builder → AI Generalist · Fully Native',
-    claudeFeatures: 'Full Claude stack, every feature, every mode · Projects (capstone context across the full sprint) · MCPs (live product integrations) · APIs (product intelligence layer) · Skills (reusable patterns) · Connectors (live user data) · Routines + Schedules (autonomous product behaviour) · Claude Code (primary build tool)',
+    claudeFeatures: 'Full Claude stack, every feature, every mode · Projects (capstone context across the full sprint) · MCPs (live product integrations) · APIs (product intelligence layer) · Skills (reusable patterns) · Connectors (live user data) · Scheduled Tasks (autonomous product behaviour) · Claude Code (primary build tool)',
     sessions: [
       {
         code: 'S1', title: 'Capstone Build Sprint, Final Build, Polish & Demo Preparation',
@@ -671,7 +671,7 @@ export const GENERALIST_WEEKS = [
           'Ship it: AI UX, cost and latency check, AI product strategy',
           'Going further: Supabase backend, Streamlit (optional lab)',
         ],
-        claudeUsage: 'Full Claude stack: Claude Code for final builds and debugging, Claude API + MCPs for product intelligence, Connectors for live data, Routines for automated product features, Projects for complete context. Claude also writes the Demo Day narrative and Gamma deck.',
+        claudeUsage: 'Full Claude stack: Claude Code for final builds and debugging, Claude API + MCPs for product intelligence, Connectors for live data, Scheduled Tasks for automated product features, Projects for complete context. Claude also writes the Demo Day narrative and Gamma deck.',
         build: 'Capstone final sprint: product polish, demo rehearsal, Gamma deck live. You leave this session with a working product and a polished presentation. Demo Day is tomorrow.',
         tools: 'Claude (full stack) · Gamma · Notion · your capstone stack',
       },
@@ -680,7 +680,7 @@ export const GENERALIST_WEEKS = [
         carries: 'Every prior week, this session is the proof of the entire journey.',
         topics: [
           '5-minute format per participant: 2-min Gamma deck walkthrough + 3-min live product demo',
-          'Show Claude working live: MCP tool calls, Routines running, API reasoning visible, the AI is not hidden, it is the point',
+          'Show Claude working live: MCP tool calls, Scheduled Tasks running, API reasoning visible, the AI is not hidden, it is the point',
           'Live Q&A from peers and mentors: technical questions, use case challenges, what to build next',
           'Menler Showcase: top 3 builds selected for the wider Menler community and alumni network',
           'Portfolio documentation: capstone write-up, project README, and demo video recording',
@@ -688,7 +688,7 @@ export const GENERALIST_WEEKS = [
           'What comes next: the Menler alumni network, continuing education paths, how to keep building',
           'Portfolio & career: interview prep, freelancing, Indian case study',
         ],
-        claudeUsage: 'Claude runs under the hood of every capstone presented. Participants demonstrate live MCP connections, Routines, and API reasoning during their demos: Claude’s role is visible and central, not hidden.',
+        claudeUsage: 'Claude runs under the hood of every capstone presented. Participants demonstrate live MCP connections, Scheduled Tasks, and API reasoning during their demos: Claude’s role is visible and central, not hidden.',
         build: 'The Moment: stand up, present your problem, demo your product with Claude powering it live, answer questions. You are the AI Generalist. This is the proof.',
         tools: 'Claude (full stack) · Gamma · your full production stack',
       },
