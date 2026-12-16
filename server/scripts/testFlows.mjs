@@ -11,7 +11,6 @@ import mongoose from 'mongoose';
 import { connectDb } from '../db.js';
 import { Assignment } from '../models/Assignment.js';
 import { Submission } from '../models/Submission.js';
-import { Doubt } from '../models/Doubt.js';
 import { Announcement } from '../models/Announcement.js';
 import { SupportTicket } from '../models/SupportTicket.js';
 import { MailCampaign } from '../models/MailCampaign.js';
@@ -370,37 +369,6 @@ async function run() {
   ok('student grades page loads', sGrades.status === 200);
   ok('gradebook holds only assignments and projects', (sGrades.json.rows || []).every((r) => r.kind === 'Assignment' || r.kind === 'Project'), `kinds: ${[...new Set((sGrades.json.rows || []).map((r) => r.kind))].join(', ')}`);
 
-  // Forum round trip.
-  const doubtsBefore = await call(`/forum/doubts?batchId=${bK.id}`, { token: sK.token });
-  const seededDoubts = (doubtsBefore.json.doubts || []).filter((d) => !d.text.startsWith(FLOW));
-  ok('student reads the forum', seededDoubts.length === 5, `got ${seededDoubts.length} seeded (${(doubtsBefore.json.doubts || []).length} total)`);
-  ok('seeded doubts have mentor answers', seededDoubts.some((d) => d.comments?.length > 0));
-  const posted = await call('/forum/doubts', { token: sK.token, method: 'POST', body: { batchId: bK.id, text: 'Flow-test doubt, does this post?' } });
-  ok('student posts a doubt', posted.status === 201 || posted.status === 200, `got ${posted.status}`);
-  const newDoubtId = posted.json?.doubt?.id || posted.json?.doubt?._id;
-  if (newDoubtId) {
-    const liked = await call(`/forum/doubts/${newDoubtId}/like`, { token: sK.token, method: 'POST' });
-    ok('student likes a doubt', liked.status === 200);
-    const commented = await call(`/forum/doubts/${newDoubtId}/comments`, { token: mentorAll.token, method: 'POST', body: { text: 'Flow-test mentor answer.' } });
-    ok('mentor answers the doubt', commented.status === 200 || commented.status === 201, `got ${commented.status}`);
-  }
-
-  // The forum's other board. Both live in one collection under a `kind`, so the
-  // first thing worth proving is that neither board serves the other's posts.
-  const sharesBefore = await call(`/forum/doubts?batchId=${bK.id}&kind=share`, { token: sK.token });
-  const seededShares = (sharesBefore.json.doubts || []).filter((d) => !d.text.startsWith(FLOW));
-  ok('student reads shared learnings', seededShares.length === 4, `got ${seededShares.length}`);
-  const doubtIds = new Set(seededDoubts.map((d) => d.id));
-  ok('the two boards do not mix', !seededShares.some((d) => doubtIds.has(d.id)));
-  const sharePosted = await call('/forum/doubts', { token: sK.token, method: 'POST', body: { batchId: bK.id, kind: 'share', text: `${FLOW} share, does this post?` } });
-  ok('student shares a learning', sharePosted.status === 201 || sharePosted.status === 200, `got ${sharePosted.status}`);
-  // A mentor passing on a resource is the point of the board; a mentor "asking
-  // a doubt" is not, and that asymmetry is the only rule the two boards differ by.
-  const mentorShare = await call('/forum/doubts', { token: mentorAll.token, method: 'POST', body: { batchId: bK.id, kind: 'share', text: `${FLOW} mentor share.` } });
-  ok('mentor may share a learning', mentorShare.status === 201 || mentorShare.status === 200, `got ${mentorShare.status}`);
-  const mentorDoubt = await call('/forum/doubts', { token: mentorAll.token, method: 'POST', body: { batchId: bK.id, text: `${FLOW} mentor doubt, should be refused.` } });
-  ok('…but still cannot post a doubt', mentorDoubt.status === 403, `got ${mentorDoubt.status}`);
-
   // Submission round trip on the flow-test assignment.
   const flowAssign = mine.find((a) => a.title === 'Flow-test assignment');
   if (flowAssign) {
@@ -416,8 +384,6 @@ async function run() {
   section('STUDENT RBAC');
   const sCrossBatch = await call(`/assignments?batchId=${bG.id}`, { token: sK.token });
   ok('Kickstarter student is refused Generalist assignments', sCrossBatch.status === 403, `got ${sCrossBatch.status}`);
-  const sCrossForum = await call(`/forum/doubts?batchId=${bG.id}`, { token: sK.token });
-  ok('…and the Generalist forum', sCrossForum.status === 403, `got ${sCrossForum.status}`);
   const sMakesAssign = await call('/assignments', { token: sK.token, method: 'POST', body: { batchId: bK.id, title: 'Nope' } });
   ok('student cannot create an assignment', sMakesAssign.status === 403, `got ${sMakesAssign.status}`);
   const sListsUsers = await call('/users?role=student', { token: sK.token });
@@ -693,13 +659,12 @@ async function run() {
   await Assignment.deleteOne({ _id: twin.json?.assignment?._id });
   const rmSubs = await Submission.deleteMany({ assignmentId: { $in: strayAssignments.map((a) => a._id) } });
   const rmAssign = await Assignment.deleteMany({ _id: { $in: strayAssignments.map((a) => a._id) } });
-  const rmDoubts = await Doubt.deleteMany({ text: new RegExp(`^${FLOW}`) });
   const rmAnns = await Announcement.deleteMany({ title: new RegExp(`^${FLOW}`) });
   const rmTickets = await SupportTicket.deleteMany({ subject: new RegExp(`^${FLOW}`) });
   const rmMail = await MailCampaign.deleteMany({ subject: new RegExp(`^${FLOW}`) });
   await mongoose.disconnect();
   ok('this run left nothing behind', true,
-    `${rmAssign.deletedCount} assignment · ${rmSubs.deletedCount} submission · ${rmDoubts.deletedCount} doubt · ${rmAnns.deletedCount} announcement · ${rmTickets.deletedCount} ticket · ${rmMail.deletedCount} mail removed`);
+    `${rmAssign.deletedCount} assignment · ${rmSubs.deletedCount} submission · ${rmAnns.deletedCount} announcement · ${rmTickets.deletedCount} ticket · ${rmMail.deletedCount} mail removed`);
 
   // ────────────────────────────────── Summary
   console.log(`\n═══════════════════════════════════════`);

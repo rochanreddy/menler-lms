@@ -7,8 +7,8 @@ import Empty from '../components/Empty.jsx';
 import { markSeen } from '../chatUnread.js';
 
 // Batch chat. One room per batch, carried by Ably Chat end to end: messages,
-// history, typing, who is online, emoji reactions and deleting your own
-// message never touch this server or its database. The server only says which
+// history, typing, who is online, emoji reactions, upvotes and deleting your
+// own message never touch this server or its database. The server only says which
 // rooms you may open (GET /chat) and signs a short-lived token for them
 // (POST /chat/token). See server/routes/chat.js for why.
 //
@@ -24,6 +24,12 @@ const MIN_GAP_MS = 1000; // about one message a second…
 const BURST = { n: 5, ms: 10_000 }; // …and no more than five in ten seconds
 const GROUP_MS = 5 * 60 * 1000;
 const REACTIONS = ['👍', '❤️', '😂', '🎉', '🙏', '🔥'];
+// An upvote is a reaction like any other on Ably (distinct, one per person),
+// under a name no emoji can take. It is drawn apart from the emoji chips, as
+// a count first in the row, because it says something different: "this
+// question is mine too" or "this answer helped", which is what the Forum's
+// like was for before chat replaced it. Nobody upvotes their own message.
+const UPVOTE = 'upvote';
 // The composer's picker, and "more" on a reaction. A short curated set, not a
 // 3,000-emoji library: these are what a cohort actually sends, and a picker
 // that needs a search box is a picker nobody opens on a phone.
@@ -55,10 +61,12 @@ function EmojiGrid({ onPick, label }) {
 const Svg = ({ children, size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
+const UpIcon = ({ size }) => <Svg size={size}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></Svg>;
 const SmileIcon = ({ size }) => <Svg size={size}><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" /><path d="M9 9.5h.01" /><path d="M15 9.5h.01" /></Svg>;
 const PICK_KEY = 'lms_chat_room';
 
-// A student's day: 100 messages and 100 reactions, reset at their midnight.
+// A student's day: 100 messages and 100 reactions (upvotes included), reset at
+// their midnight.
 // Generous for a real conversation (a lively day is twenty or thirty) and the
 // line that keeps one runaway day from eating the Ably free package: every
 // message is counted once per person it reaches. Mentors and admins are not
@@ -269,6 +277,14 @@ function ChatRoom({ client, info, me, rooms, onPick, conn, connError, viewerRole
 
   const nameOf = (id) => info.members[id]?.name || 'Former member';
   const roleOf = (id) => info.members[id]?.role || 'student';
+  // Who is behind a reaction: you first, then everyone else, and a count of
+  // whoever Ably left off a very long list.
+  const whoOf = (v) => {
+    const ids = v?.clientIds || [];
+    const full = [...(ids.includes(me) ? ['You'] : []), ...ids.filter((id) => id !== me).map(nameOf)];
+    const hidden = Math.max(0, (v?.total || 0) - ids.length);
+    return `${full.join(', ')}${hidden ? ` and ${hidden} more` : ''}`;
+  };
 
   const flash = useCallback((msg) => {
     setNotice(msg);
@@ -539,9 +555,11 @@ function ChatRoom({ client, info, me, rooms, onPick, conn, connError, viewerRole
     setMoreFor('');
     setSelected('');
     if (!room || isDeleted(m)) return;
+    const up = emoji === UPVOTE;
+    if (up && m.clientId === me) return;
     const mine = m.reactions?.distinct?.[emoji]?.clientIds?.includes(me);
     if (!mine && capped && readQuota(me).r >= DAILY_CAP.reactions) {
-      flash(`That's today's ${DAILY_CAP.reactions} reactions. You can react again after midnight.`);
+      flash(`That's today's ${DAILY_CAP.reactions} reactions and upvotes. You can react again after midnight.`);
       return;
     }
     try {
@@ -550,7 +568,7 @@ function ChatRoom({ client, info, me, rooms, onPick, conn, connError, viewerRole
         await room.messages.reactions.send(m.serial, { name: emoji });
         if (capped) setQuota(bumpQuota(me, 'r'));
       }
-    } catch { flash('That reaction did not go through.'); }
+    } catch { flash(up ? 'That upvote did not go through.' : 'That reaction did not go through.'); }
   }
 
   async function remove(m) {
@@ -674,7 +692,10 @@ function ChatRoom({ client, info, me, rooms, onPick, conn, connError, viewerRole
             const mine = m.clientId === me;
             const gone = isDeleted(m);
             const role = roleOf(m.clientId);
-            const reacts = Object.entries(m.reactions?.distinct || {}).filter(([, v]) => v?.total > 0);
+            const reacts = Object.entries(m.reactions?.distinct || {}).filter(([k, v]) => k !== UPVOTE && v?.total > 0);
+            const upv = m.reactions?.distinct?.[UPVOTE];
+            const ups = upv?.total || 0;
+            const upMine = !!upv?.clientIds?.includes(me);
             const quoted = m.metadata?.replyTo && typeof m.metadata.replyTo === 'object' ? m.metadata.replyTo : null;
             const big = !gone && !quoted && EMOJI_ONLY.test(m.text.trim());
             const edited = !gone && m.action === 'message.update';
@@ -715,6 +736,11 @@ function ChatRoom({ client, info, me, rooms, onPick, conn, connError, viewerRole
                     </div>
                     {!gone && info.canPost && (
                       <div className="chat-tools" role="toolbar" aria-label="Message actions">
+                        {!mine && (
+                          <button type="button" className={`chat-tool ${upMine ? 'is-on' : ''}`} aria-label={upMine ? 'Remove your upvote' : 'Upvote'} aria-pressed={upMine} title={upMine ? 'Remove upvote' : 'Upvote'} onClick={() => toggleReaction(m, UPVOTE)}>
+                            <UpIcon />
+                          </button>
+                        )}
                         <button type="button" className="chat-tool" aria-label="React" title="React" onClick={() => { setMoreFor(''); setConfirmDel(''); setPickerFor(pickerFor === m.serial ? '' : m.serial); }}>
                           <SmileIcon />
                         </button>
@@ -754,8 +780,26 @@ function ChatRoom({ client, info, me, rooms, onPick, conn, connError, viewerRole
                       </div>
                     )}
                   </div>
-                  {reacts.length > 0 && !gone && (
+                  {(reacts.length > 0 || ups > 0) && !gone && (
                     <div className="chat-reacts">
+                      {ups > 0 && (() => {
+                        const who = `${whoOf(upv)} upvoted this`;
+                        // Your own message shows its count but cannot be voted on.
+                        const own = mine;
+                        return (
+                          <button
+                            type="button"
+                            className={`chat-react is-upvote ${upMine ? 'is-mine' : ''}`}
+                            data-who={who}
+                            aria-label={`${ups} ${ups === 1 ? 'upvote' : 'upvotes'}. ${who}.${own ? '' : upMine ? ' Remove your upvote' : ' Add yours'}`}
+                            aria-pressed={own ? undefined : upMine}
+                            disabled={!info.canPost || own}
+                            onClick={() => toggleReaction(m, UPVOTE)}
+                          >
+                            <UpIcon size={14} /><b>{ups}</b>
+                          </button>
+                        );
+                      })()}
                       {reacts.map(([e, v]) => {
                         const ids = v.clientIds || [];
                         const minePick = ids.includes(me);
@@ -782,8 +826,9 @@ function ChatRoom({ client, info, me, rooms, onPick, conn, connError, viewerRole
                     </div>
                   )}
                   {/* Only when a chip shows a count: one or two names are already on the chip. */}
-                  {reacts.some(([, v]) => v.total > 2) && !gone && selected === m.serial && (
+                  {(ups > 0 || reacts.some(([, v]) => v.total > 2)) && !gone && selected === m.serial && (
                     <div className="chat-reacted-by">
+                      {ups > 0 && <div><span className="chat-reacted-up"><UpIcon size={13} /></span>{whoOf(upv)}</div>}
                       {reacts.map(([e, v]) => (
                         <div key={e}>
                           <span>{e}</span>

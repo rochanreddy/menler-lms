@@ -453,7 +453,7 @@ produce the same data.
   Each batch therefore has 10.
 - **Per batch** 13 sessions (9 past with attendance + recordings, 1 today,
   3 upcoming), 4 assignments + 2 projects spanning closed/overdue/open/not-yet-open,
-  3 announcements, 5 doubt threads with mentor answers.
+  3 announcements.
 - **Support** 3 tickets across the desk — one waiting on the team, one answered,
   one resolved — so each state is on screen without a wall of invented
   complaints burying what the screen is meant to show.
@@ -463,6 +463,16 @@ produce the same data.
   some submissions sit in `NEEDS_FIXES` / `PENDING_CHECK`.
 
 **There are no quizzes.** The LMS had them (a builder, a Quizzes tab, a quiz signal in the at-risk score and the gradebook) and they were removed outright: the courses are graded on assignments and projects alone. The old `lms_quizzes` / `lms_quiz_attempts` collections are left in the database untouched, `resetForLaunch.js` and account deletion still clear them by name, and the bell hides any old "New quiz" notification.
+
+**There is no forum.** Batch chat replaced it: a question several people share
+is upvoted in the room rather than filed on a second board. The Forum tab, its
+page, its routes, its `Doubt` model and the `Message` model of the group chat
+that came before Ably are all deleted, and nothing reads their data: not the
+admin Home, the weekly report or the cohort-health mail. The `lms_doubts` and
+`lms_messages` collections are left in the database untouched; account
+deletion, `resetForLaunch.js` and the demo scripts still clear them by name, the
+way they clear the quiz collections. The bell hides old forum notifications by
+their `/app/forum` link, since they share the `doubt` type with doubt sessions.
 
 `npm run test:flows` then drives the real HTTP API as admin, mentor and student —
 about 150 assertions covering both the happy paths and the RBAC refusals. It needs the
@@ -556,8 +566,8 @@ server, so the headline figures (students, attendance, hand-ins, class rating)
 and the grid under them are the same rows counted twice and cannot disagree. A
 student in two batches is one person in the "All batches" count.
 
-Under the figures: **Today** (next class, hand-ins awaiting review, unanswered
-forum doubts, open tickets, scheduled mail, each a link to where it is dealt
+Under the figures: **Today** (next class, hand-ins awaiting review, open
+tickets, scheduled mail, each a link to where it is dealt
 with), **attendance by class**, the **engagement grid** (students down the
 side, classes and handed-in work across the top) and **hand-ins by
 assignment**. A class appears once it is over, and a piece of work becomes a
@@ -660,7 +670,7 @@ submissions hang off September's rows and would look unsubmitted.
 in two or more batches, and is how a student in two programmes moves between
 them too. The same dropdown sits at the top of Home, labelled **Your batch**,
 above the class card it changes; both write the one choice, and every other
-page reads it. The forum keeps its own Batch select, for that page alone. The choice lives in the browser
+page reads it. The choice lives in the browser
 and travels as `X-Active-Batch`, a preference and not a permission: it is only
 matched against the student's own batches, so a stale id falls back to the
 newest intake rather than refusing or widening anything. Nothing is passed
@@ -669,8 +679,8 @@ page to page; switching remounts the page and the next requests carry it.
 apply it, and `GET /batches` returns the server's answer so a page never has
 to work out the default for itself.
 
-Follows the dropdown: classes, the Home class card, notices, attendance, the
-forum, teacher notes and the class Drive. **Does not**, on purpose: assignments
+Follows the dropdown: classes, the Home class card, notices, attendance,
+teacher notes and the class Drive. **Does not**, on purpose: assignments
 and projects, grades, class reviews owed, doubt sessions, notifications, chat
 (already one room per batch) and search. A new thing that a batch owns uses
 `viewBatchIds(req)`; anything a student owes or has handed in stays on
@@ -906,7 +916,10 @@ version 2, planned on Cloudflare R2, never on M0). Reply (the quote travels in
 the message's `metadata.replyTo`; the name shown is looked up by id, never
 taken from it), edit your own message for 15 minutes, delete your own, copy,
 emoji in the composer and as reactions. A reaction chip names one or two
-people and counts past that.
+people and counts past that. **Upvote** is a reaction too (Ably `distinct`, name
+`upvote`), drawn apart as an arrow and a count, first in the row; it is what
+the Forum's like was for. Nobody upvotes their own message, and upvotes count
+against a student's 100 reactions a day.
 
 **Ably Chat carries all of it** (`@ably/chat` on the client): messages, history,
 typing, who is online, reactions, edits and deletes travel between the browser
@@ -1215,7 +1228,7 @@ task reaches MCP through a claude.ai connector, which takes a URL and no
 header. `redactPath()` blanks that segment in the access and error logs.
 Comma-separate several tokens so each person can be revoked alone.
 
-**One report, no views** (`meta.schema_version` 3). The CEO and the
+**One report, no views** (`meta.schema_version` 4; 4 dropped the forum block). The CEO and the
 programme managers read the same thing in full; it was once split into a
 `ceo_view` and a `programme_manager_view`, and the split only decided who was
 not told what. Top to bottom: `meta` (the week, `how_to_read`), `summary`
@@ -1246,7 +1259,7 @@ running in the week, ended up to 14 days before, or starting within 60 days.
 
 Every figure is only as precise as the data under it, and `definitions` says
 so rather than guessing. **Engaged** means did something (attended, handed in,
-reviewed, asked a doubt, showcased); a visit is not counted, because
+reviewed, showcased); a visit is not counted, because
 `lastActiveAt` holds only the latest one, so last week's visits are unknowable
 and the week-on-week trend would lie. "Time spent" is Zoom minutes in class,
 since the LMS records no reading time. "Graded this week" is a graded row last

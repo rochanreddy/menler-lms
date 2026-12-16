@@ -323,7 +323,7 @@ body.dragging .drop{display:grid}
 <dialog id="paste">
   <h3 style="font:500 24px var(--serif)">Open a real report</h3>
   <p style="margin:6px 0 0;color:var(--muted);font-size:14px">Paste what <code>get_weekly_stats</code> returned: the report itself, or the whole MCP reply. It is read in this browser only; nothing leaves the page.</p>
-  <textarea id="pasteText" spellcheck="false" placeholder='{"meta":{"schema_version":3,…},"summary":[…],…}'></textarea>
+  <textarea id="pasteText" spellcheck="false" placeholder='{"meta":{"schema_version":4,…},"summary":[…],…}'></textarea>
   <div class="err" id="pasteErr"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
     <button class="btn" id="pasteCancel">Cancel</button>
@@ -380,14 +380,14 @@ function sampleReport(){
      classes:[{title:'S04 · Demo Day: show what you built',when:at('2026-12-05','11:00'),minutes:150}],
      lw:{classes_held:1,attendance_pct:79,engaged_pct:82,hand_ins:14,graded:15,avg_score:7.4,class_rating:4.3,live_hours:24.5,reviews:13},
      work:[['Assignment: AI Audit','assignment','2026-09-14',.95,0,7.2],['Assignment: Prompt rewrite battle','assignment','2026-09-28',.91,0,7.6],['P01 · Personal AI Operating System','project','2026-10-19',.86,0,7.8],['P02 · Research agent','project','2026-11-09',.82,0,7.5],['P03 · Workflow automation','project','2026-11-23',.77,.05,7.3],['P04 · Capstone build','project','2026-12-06',.73,.6,8.1]],
-     notReached:0,queue:{awaiting:3,oldest_hours:20,needs_fixes:1,check_failed:0},forum:{doubts:2,answered:2,unanswered:0},
+     notReached:0,queue:{awaiting:3,oldest_hours:20,needs_fixes:1,check_failed:0},
      notices:['Demo Day running order','Certificates: what happens next'],showcase:2,certs:17,certsWeek:9,next:null},
     {prog:'kickstarter',name:'AI Kickstarter · Nov 2026',phase:'running',start:'2026-11-01',end:'2027-02-07',n:28,health:.83,held:5,sched:14,lessons:38,
      mentors:['Priya Nambiar','Imran Qureshi'],rating:4.4,
      classes:[{title:'S03 · Work with data: analysis you can trust',when:at('2026-12-05','11:00'),minutes:120}],
      lw:{classes_held:1,attendance_pct:80,engaged_pct:84,hand_ins:31,graded:29,avg_score:7.1,class_rating:4.2,live_hours:41.6,reviews:19},
      work:[['A1.1 · Trust Audit','assignment','2026-11-09',.96,0,7.4],['A1.2 · Prompt Spec Sheet','assignment','2026-11-16',.9,0,7.2],['A2.1 · Skill with a Test Suite','assignment','2026-11-23',.84,.1,6.9],['A2.2 · The Operator Desk','assignment','2026-11-30',.78,.35,7.1],['Project 01 · Research Desk','project','2026-12-07',.64,.62,7.6]],
-     notReached:7,queue:{awaiting:4,oldest_hours:6,needs_fixes:2,check_failed:0},forum:{doubts:6,answered:6,unanswered:0},
+     notReached:7,queue:{awaiting:4,oldest_hours:6,needs_fixes:2,check_failed:0},
      notices:['Session 3 dataset is up','Office hours moved to Thursday'],showcase:4,certs:0,certsWeek:0,
      next:{title:'S03 · Work with data, part 2',when:ist(at('2026-12-12','11:00'))}},
     {prog:'kickstarter',name:'AI Kickstarter · Jan 2027',phase:'not_started',start:'2027-01-03',end:'2027-04-11',n:9,lessons:38,
@@ -398,7 +398,7 @@ function sampleReport(){
      classes:[{title:'Week 14 · Ship it: capstone reviews',when:at('2026-12-06','10:00'),minutes:240}],
      lw:{classes_held:1,attendance_pct:71,engaged_pct:75,hand_ins:19,graded:22,avg_score:7.2,class_rating:4.1,live_hours:62.1,reviews:14},
      work:[['Weekly Assignment: AI Audit','assignment','2026-09-20',.92,0,7.1],['Weekly Assignment: Prompt systems','assignment','2026-10-04',.88,0,7.3],['Milestone Project 1 · Personal brand kit','project','2026-10-25',.83,0,7.6],['Milestone Project 2 · Media kit','project','2026-11-15',.75,0,7.2],['Milestone Project 3 · Automation','project','2026-11-29',.67,.2,6.8],['Milestone Project 4 · Capstone','project','2026-12-13',.42,.42,7.9]],
-     notReached:0,queue:{awaiting:9,oldest_hours:97,needs_fixes:2,check_failed:1},forum:{doubts:4,answered:3,unanswered:1},
+     notReached:0,queue:{awaiting:9,oldest_hours:97,needs_fixes:2,check_failed:1},
      notices:['Capstone review slots','Final week: what to submit'],showcase:0,certs:0,certsWeek:0,
      next:{title:'Week 14 · Ship it: final presentations',when:ist(at('2026-12-13','10:00'))}},
     {prog:'generalist',name:'AI Generalist · Nov 2026',phase:'running',start:'2026-11-01',end:'2027-02-07',n:31,health:.74,held:5,sched:14,lessons:22,
@@ -406,7 +406,7 @@ function sampleReport(){
      classes:[{title:'Week 6 · Automate with AI: routines and workflows',when:at('2026-12-06','10:00'),minutes:240}],
      lw:{classes_held:1,attendance_pct:81,engaged_pct:83,hand_ins:34,graded:33,avg_score:7.0,class_rating:4.3,live_hours:96.4,reviews:22},
      work:[['Weekly Assignment 1 · AI Decision Memo','assignment','2026-11-08',.94,0,7.0],['Weekly Assignment 2 · New Property Launch: Prompt System + Creative Pack','assignment','2026-11-15',.87,0,7.2],['Weekly Assignment 3 · My Claude OS','assignment','2026-11-22',.81,.05,6.8],['Project 1 · Receipts','project','2026-11-29',.71,.3,7.1],['Weekly Assignment 4 · Booking Enquiry Follow-up Automation','assignment','2026-12-06',.55,.55,6.6]],
-     notReached:5,queue:{awaiting:3,oldest_hours:11,needs_fixes:3,check_failed:0},forum:{doubts:9,answered:6,unanswered:3},
+     notReached:5,queue:{awaiting:3,oldest_hours:11,needs_fixes:3,check_failed:0},
      notices:['Week 6 recording is up','Doubt evening this Thursday'],showcase:0,certs:0,certsWeek:0,
      next:{title:'Week 7 · Build an AI front desk',when:ist(at('2026-12-13','10:00'))}},
 
@@ -415,7 +415,7 @@ function sampleReport(){
      classes:[{title:'S1 · Week 5: Evaluation harnesses that catch regressions',when:at('2026-12-05','18:00'),minutes:120},{title:'S2 · Week 5: Shipping evals into CI',when:at('2026-12-06','18:00'),minutes:120}],
      lw:{classes_held:2,attendance_pct:90,engaged_pct:100,hand_ins:11,graded:11,avg_score:7.9,class_rating:4.6,live_hours:39.8,reviews:19},
      work:[['Weekly Assignment 1 · Discovery brief for Case 1','assignment','2026-11-15',1,0,7.8],['Weekly Assignment 2 · Workflow map and baseline','assignment','2026-11-22',.95,0,8.0],['Milestone Project 1 · Case 1 pilot','project','2026-11-22',.95,0,8.2],['Weekly Assignment 3 · Retrieval prototype','assignment','2026-11-29',.9,.08,7.7],['Weekly Assignment 4 · Evaluation harness','assignment','2026-12-06',.82,.82,8.1]],
-     notReached:13,queue:{awaiting:1,oldest_hours:3,needs_fixes:0,check_failed:0},forum:{doubts:5,answered:5,unanswered:0},
+     notReached:13,queue:{awaiting:1,oldest_hours:3,needs_fixes:0,check_failed:0},
      notices:['Case 3 pack released'],showcase:0,certs:0,certsWeek:0,
      next:{title:'S1 · Week 6: Agents with tools',when:ist(at('2026-12-12','18:00'))}},
   ];
@@ -445,7 +445,7 @@ function sampleReport(){
       if(!live){
         const opened=rnd()<.7;
         return {name,email:emailOf(name),status:'on_track',reasons:[],last_active:opened?ist(NOW-Math.floor(rnd()*9)*DAY-rnd()*10*HOUR):null,opened_lms_this_week:opened,
-          this_week:{classes_attended:0,classes_held:0,live_minutes:0,hand_ins:0,reviews:0,doubts:0},
+          this_week:{classes_attended:0,classes_held:0,live_minutes:0,hand_ins:0,reviews:0},
           to_date:{attendance_pct:null,classes_attended:0,classes_held:0,work_handed_in:0,work_reached:0,work_graded:0,avg_score:null,overdue:0,lessons_pct:opened?Math.round(rnd()*6):0,lessons_done:0}};
       }
       const h=clamp(s.health+gauss()*.16,.04,1);
@@ -466,11 +466,10 @@ function sampleReport(){
         reviewsAll.push({k,name,overall:o,useful:Math.round(clamp(o+gauss()*.5,1,5)),understanding:Math.round(clamp(o-.2+gauss()*.6,1,5)),instructor:Math.round(clamp(o+.2+gauss()*.4,1,5))});
       }
       const handInsWeek=rnd()<h*.85?1+(rnd()<.25?1:0):0;
-      const doubts=rnd()<.14?1:0;
       const {status,reasons}=assess({lastActive:!never,quiet,attended,held:s.classes.length,overdue,expected:elapsed,lessons});
       return {name,email:emailOf(name),status,reasons,
         last_active:never?null:ist(NOW-quiet*DAY-rnd()*9*HOUR),opened_lms_this_week:never?false:quiet<7,
-        this_week:{classes_attended:attended,classes_held:s.classes.length,live_minutes:sum(minutes),hand_ins:handInsWeek,reviews:reviews.length,doubts},
+        this_week:{classes_attended:attended,classes_held:s.classes.length,live_minutes:sum(minutes),hand_ins:handInsWeek,reviews:reviews.length},
         to_date:{attendance_pct:attPct,classes_attended:Math.round(attPct*s.held/100),classes_held:s.held,work_handed_in:handed,work_reached:reachedRows.length,work_graded:Math.max(0,handed-(rnd()<.12?1:0)),avg_score:score,overdue,lessons_pct:lessons,lessons_done:Math.round(lessons*s.lessons/100)},
         _mask:attendedMask,_minutes:minutes};
     });
@@ -488,13 +487,13 @@ function sampleReport(){
     const handIns=sum(students.map((x)=>x.this_week.hand_ins));
     const graded=Math.max(0,handIns-s.queue?.awaiting||0);
     const mentorGraded=Math.min(graded,Math.round(graded*.08));
-    const engaged=students.filter((x)=>x.this_week.classes_attended||x.this_week.hand_ins||x.this_week.reviews||x.this_week.doubts).length;
+    const engaged=students.filter((x)=>x.this_week.classes_attended||x.this_week.hand_ins||x.this_week.reviews).length;
     const weekScores=students.filter((x)=>x.this_week.hand_ins&&x.to_date.avg_score!=null).map((x)=>x.to_date.avg_score);
     const thisWeek=live?{classes_held:s.classes.length,attendance_pct:pct(present,marks),live_hours:r1(sum(students.map((x)=>x.this_week.live_minutes))/60),
       engaged_students:engaged,engaged_pct:pct(engaged,s.n),hand_ins:handIns,graded,graded_by_ai:graded-mentorGraded,graded_by_mentor:mentorGraded,
-      avg_score:avg(weekScores),class_rating:avg2(reviewsAll.map((r)=>r.overall)),reviews:reviewsAll.length,doubts_asked:s.forum.doubts,
+      avg_score:avg(weekScores),class_rating:avg2(reviewsAll.map((r)=>r.overall)),reviews:reviewsAll.length,
       opened_lms:students.filter((x)=>x.opened_lms_this_week).length,showcase_entries:s.showcase,notices_posted:s.notices}
-      :{classes_held:0,attendance_pct:null,live_hours:0,engaged_students:0,engaged_pct:0,hand_ins:0,graded:0,graded_by_ai:0,graded_by_mentor:0,avg_score:null,class_rating:null,reviews:0,doubts_asked:0,opened_lms:students.filter((x)=>x.opened_lms_this_week).length,showcase_entries:0,notices_posted:['Welcome to the January intake']};
+      :{classes_held:0,attendance_pct:null,live_hours:0,engaged_students:0,engaged_pct:0,hand_ins:0,graded:0,graded_by_ai:0,graded_by_mentor:0,avg_score:null,class_rating:null,reviews:0,opened_lms:students.filter((x)=>x.opened_lms_this_week).length,showcase_entries:0,notices_posted:['Welcome to the January intake']};
     const lw=s.lw||{};
     const comments=[];
     for(const r of [...reviewsAll].sort((a,b)=>a.overall-b.overall)){
@@ -517,7 +516,6 @@ function sampleReport(){
       feedback:{reviews:reviewsAll.length,overall:avg2(reviewsAll.map((r)=>r.overall)),useful:avg2(reviewsAll.map((r)=>r.useful)),understanding:avg2(reviewsAll.map((r)=>r.understanding)),instructor:avg2(reviewsAll.map((r)=>r.instructor)),low_ratings:reviewsAll.filter((r)=>r.overall<=2).length,comments:sorted},
       work:{assignments:s.work.map(([title,type,due,rate,weekShare,sc])=>{const h=Math.round(s.n*rate);return {title,type,due:ist(Date.parse(due+'T23:59:00+05:30')),handed_in:h,of:s.n,handed_in_this_week:Math.round(s.n*weekShare),due_passed:Date.parse(due+'T23:59:00+05:30')<NOW,not_handed_in:students.slice(h).map((x)=>x.name).sort(),handed_in_students:students.slice(0,h).map((x,j)=>{const dueMs=Date.parse(due+'T23:59:00+05:30'),late=j%7===3,ms=dueMs+(late?1:-1)*(j%4+1)*36e5*20,st=j<Math.round(h*weekShare)&&weekShare>.3?(j%5===0?'sent_back':'waiting'):'graded';return {name:x.name,at:ist(Math.min(ms,NOW)),state:st,...(late?{late:true}:{})}}).sort((x,y)=>x.name.localeCompare(y.name)),graded:Math.max(0,h-(weekShare>.3?Math.ceil((s.queue?.awaiting||0)/2):0)),avg_score:sc}}),
         not_yet_reached:s.notReached,grading_queue_now:s.queue||{awaiting:0,oldest_hours:null,needs_fixes:0,check_failed:0},showcase:shows},
-      forum:{doubts_this_week:s.forum?.doubts||0,answered_by_staff:s.forum?.answered||0,unanswered_now:s.forum?.unanswered||0},
       student_status:{at_risk:students.filter((x)=>x.status==='at_risk').length,watch:students.filter((x)=>x.status==='watch').length,on_track:students.filter((x)=>x.status==='on_track').length},
       students:students.map(({_mask,_minutes,...x})=>x),
     };
@@ -540,7 +538,6 @@ function sampleReport(){
     const q=r.work.grading_queue_now;
     if(q.oldest_hours>24)add(q.oldest_hours>72?'high':'medium',prog,r.name,`${plural(q.awaiting,'hand-in')} waiting for a grade, oldest ${Math.max(1,Math.round(q.oldest_hours/24))} day(s).`,'The AI grader normally clears these in minutes: grade by hand or check the grader.');
     if(q.check_failed)add('medium',prog,r.name,`${plural(q.check_failed,'hand-in')} failed the Drive check.`,'Open them; the student may not know.');
-    if(r.forum.unanswered_now)add('medium',prog,r.name,`${plural(r.forum.unanswered_now,'forum doubt')} without a mentor answer.`,'Ask the mentor to answer them.');
     const um=sum(r.classes.map((c)=>c.zoom_joins_unmatched||0));
     if(um)add('low',prog,r.name,`${plural(um,'Zoom join')} matched to no student, so attendance is understated.`,"Match them on the class's Mark attendance sheet.");
     if(r.phase==='ended'&&r.to_date.certificates_issued<r.enrolled)add('low',prog,r.name,`Batch has ended; ${r.to_date.certificates_issued} of ${r.enrolled} certificates issued.`,'Issue the remaining certificates or note who is not eligible.');
@@ -600,7 +597,7 @@ function sampleReport(){
   function arrow(c,unit=' pts'){return c==null||c===0?'':` (${c>0?'▲':'▼'} ${Math.abs(c)}${unit} on last week)`}
 
   return {
-    meta:{report:'Menler LMS weekly report',schema_version:3,week:{label:'2–9 Dec 2026',weeks_back:0,from:ist(FROM),to:ist(NOW),from_utc:new Date(FROM).toISOString(),to_utc:new Date(NOW).toISOString()},generated_at:ist(NOW),programmes:Object.values(NAMES),
+    meta:{report:'Menler LMS weekly report',schema_version:4,week:{label:'2–9 Dec 2026',weeks_back:0,from:ist(FROM),to:ist(NOW),from_utc:new Date(FROM).toISOString(),to_utc:new Date(NOW).toISOString()},generated_at:ist(NOW),programmes:Object.values(NAMES),
       how_to_read:'One report for everyone, read top to bottom.'},
     summary,
     headline:{...headline,students_at_risk:atRisk,new_enrolments:9,certificates_issued:9,mails_sent:mail.totals.campaign_mails_delivered+mail.totals.automatic_mails_estimated+mail.totals.certificate_mails,support_tickets_opened:5},

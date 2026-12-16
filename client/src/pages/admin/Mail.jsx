@@ -62,7 +62,7 @@ const EXAMPLES = [
     key: 'assignment',
     label: 'Assignment due',
     subject: 'Your assignment is due this week',
-    body: 'Hi {{first_name}},\n\nThis week’s assignment is open in the Learning tab under Assignments & Projects.\n\nSubmit it before the deadline so your mentor can grade it and leave feedback before the next class. If you are stuck, post your doubt on the Forum — someone in {{batch}} has probably hit the same wall.',
+    body: 'Hi {{first_name}},\n\nThis week’s assignment is open in the Learning tab under Assignments & Projects.\n\nSubmit it before the deadline so your mentor can grade it and leave feedback before the next class. If you are stuck, ask in your batch chat — someone in {{batch}} has probably hit the same wall.',
   },
   {
     key: 'recording',

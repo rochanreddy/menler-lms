@@ -47,8 +47,6 @@ import { Assignment } from '../models/Assignment.js';
 import { Submission } from '../models/Submission.js';
 import { Progress } from '../models/Progress.js';
 import { Announcement } from '../models/Announcement.js';
-import { Doubt } from '../models/Doubt.js';
-import { Message } from '../models/Message.js';
 import { Notification } from '../models/Notification.js';
 import { LibraryItem } from '../models/LibraryItem.js';
 import { Webinar } from '../models/Webinar.js';
@@ -179,8 +177,10 @@ async function run() {
     // their syllabi stay, like the lesson trees.
     ['specialisation allotments', db.collection('lms_specialisation_allotments').deleteMany({})],
     ['announcements', Announcement.deleteMany({})],
-    ['doubts', Doubt.deleteMany({})],
-    ['chat messages', Message.deleteMany({})],
+    // The forum and the pre-Ably group chat are retired; an older database
+    // still holds their rows.
+    ['retired forum posts', db.collection('lms_doubts').deleteMany({})],
+    ['retired chat messages', db.collection('lms_messages').deleteMany({})],
     ['notifications', Notification.deleteMany({})],
     ['lesson videos', BatchLessonVideo.deleteMany({})],
     ['webinars', Webinar.deleteMany({})],

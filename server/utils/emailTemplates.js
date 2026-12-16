@@ -768,7 +768,6 @@ function cohortRows(b) {
   const quiet = b.quiet
     ? `${b.quiet} student${b.quiet === 1 ? '' : 's'} — ${b.quietNames.join(', ')}${b.quiet > b.quietNames.length ? '…' : ''}`
     : 'None';
-  const doubts = b.doubtsAsked ? `${b.doubtsAnswered} of ${b.doubtsAsked} answered by a mentor` : 'No doubts posted';
   return [
     ['Students', String(b.students)],
     ['Classes held', String(b.classes)],
@@ -777,7 +776,6 @@ function cohortRows(b) {
     ['Lessons completed', b.completion === null ? '—' : `${b.completion}% on average`],
     ['Gone quiet', quiet],
     b.neverOpened && ['Never opened', `${b.neverOpened} student${b.neverOpened === 1 ? '' : 's'}`],
-    ['Doubts', doubts],
   ].filter(Boolean);
 }
 
@@ -873,7 +871,7 @@ export function studentWeeklyEmail({
   const behind = overdue.length || lastWeek.missed.length;
   const intro = `Here is your week${batches ? ` in ${batches}` : ''} (${range}).`;
   const nudge = behind
-    ? 'A little behind? That is fine. Catch up from the Learning tab, and if you are stuck, post a doubt and a mentor will help.'
+    ? 'A little behind? That is fine. Catch up from the Learning tab, and if you are stuck, ask in your batch chat.'
     : 'You are on track. Keep it going!';
 
   const html = shell({

@@ -345,7 +345,6 @@ export default function AdminHome() {
       reviews,
       rating: reviews ? Math.round((classes.reduce((n, c) => n + (c.rating || 0) * c.reviews, 0) / reviews) * 10) / 10 : null,
       lessons: pctOf(scope.reduce((n, b) => n + b.lessons.done, 0), scope.reduce((n, b) => n + b.lessons.total, 0)),
-      doubts: scope.reduce((n, b) => n + b.unansweredDoubts, 0),
       next,
     };
   }, [scope]);
@@ -372,7 +371,7 @@ export default function AdminHome() {
           <p className="greet">Everything, at a glance.</p>
           <p>How each cohort is doing, and what is waiting on you.</p>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           <button className="btn sm ghost" onClick={sendHealth} disabled={health === 'sending'} title="The weekly cohort health mail goes out every Monday at 9am. This sends it now.">
             {health === 'sending' ? 'Sending…' : health || 'Email cohort report'}
           </button>
@@ -438,7 +437,6 @@ export default function AdminHome() {
                 quiet={!sum.next}
               />
               <TodayItem to="/app/batches" figure={sum.awaiting} label="Awaiting review" detail="Hand-ins not graded yet" quiet={!sum.awaiting} />
-              <TodayItem to="/app/batches" figure={sum.doubts} label="Unanswered doubts" detail="Forum threads with no reply" quiet={!sum.doubts} />
               <TodayItem to="/app/support" figure={desk.openTickets ?? 0} label="Open tickets" detail="Waiting on the team" quiet={!desk.openTickets} />
               <TodayItem to="/app/mail" figure={desk.scheduledMails ?? 0} label="Mail scheduled" detail="Queued to go out" quiet={!desk.scheduledMails} />
             </div>

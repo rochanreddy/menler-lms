@@ -50,7 +50,7 @@ const PATHS = {
 };
 
 const ALIAS = {
-  'Home': 'home', 'Learning': 'learning', 'Library': 'library', 'Forum': 'forum',
+  'Home': 'home', 'Learning': 'learning', 'Library': 'library',
   'Profile': 'profile', 'Programs': 'programs', 'Batches': 'batches',
   'Mentors': 'mentors', 'Students': 'students', 'Webinar': 'webinar', 'Account': 'account', 'Grades': 'grades',
   'Feedback': 'feedback', 'Doubts': 'doubts', 'Support': 'support', 'Mail': 'mail',

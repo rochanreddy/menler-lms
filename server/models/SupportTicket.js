@@ -7,7 +7,7 @@ import mongoose from 'mongoose';
 // ticket that cannot hold the second message pushes that conversation onto
 // WhatsApp, where nobody else can see it and nothing is recorded.
 //
-// Deliberately NOT the forum. A doubt is about the course and is worth other
+// Deliberately NOT the batch chat. A doubt is about the course and is worth other
 // students reading; a support ticket is about the student's own account, their
 // payment, a link that won't open — private, and addressed to the admin rather
 // than to the cohort.

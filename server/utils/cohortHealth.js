@@ -4,7 +4,6 @@ import { Attendance } from '../models/Attendance.js';
 import { ClassReview } from '../models/ClassReview.js';
 import { Program } from '../models/Program.js';
 import { Progress } from '../models/Progress.js';
-import { Doubt } from '../models/Doubt.js';
 import { User } from '../models/User.js';
 import { Counter } from '../models/Counter.js';
 import { isMailConfigured, sendMail } from './email.js';
@@ -13,8 +12,7 @@ import { cohortHealthEmail } from './emailTemplates.js';
 /**
  * The weekly cohort health report: one mail to the team lead every Monday
  * morning, one block per ongoing batch — attendance this week against last,
- * class ratings, lesson completion, who has gone quiet, and how many of the
- * week's doubts a mentor answered.
+ * class ratings, lesson completion and who has gone quiet.
  *
  * Every number is one the admin Home already shows ("gone quiet" is its rule:
  * no visit to the LMS in QUIET_DAYS), gathered into a mail so nobody has to
@@ -68,21 +66,13 @@ export async function buildCohortHealth(now = Date.now()) {
     .select('batchId startsAt').lean();
   const sessionIds = sessions.map((s) => s._id);
 
-  const [attendance, reviews, programs, progress, doubts, students] = await Promise.all([
+  const [attendance, reviews, programs, progress, students] = await Promise.all([
     Attendance.find({ sessionId: { $in: sessionIds } }).select('sessionId status').lean(),
     ClassReview.find({ sessionId: { $in: sessionIds } }).select('sessionId overall').lean(),
     Program.find({ _id: { $in: programIds } }).select('modules').lean(),
     Progress.find({ programId: { $in: programIds } }).select('studentId programId completedTopics').lean(),
-    Doubt.find({ batchId: { $in: batchIds }, kind: 'doubt', createdAt: { $gte: from, $lt: to } })
-      .select('batchId authorId comments.authorId').lean(),
     User.find({ _id: { $in: batches.flatMap((b) => b.studentIds) }, role: 'student' }).select('fullName email lastActiveAt').lean(),
   ]);
-
-  // A doubt counts as answered once a mentor or admin has replied to it — a
-  // classmate's "same here" is not an answer.
-  const replierIds = [...new Set(doubts.flatMap((d) => (d.comments || []).map((c) => String(c.authorId))))];
-  const staff = new Set((await User.find({ _id: { $in: replierIds }, role: { $in: ['mentor', 'admin'] } }).select('_id').lean())
-    .map((u) => String(u._id)));
 
   const sessionById = new Map(sessions.map((s) => [String(s._id), s]));
   const thisWeek = (s) => s.startsAt >= from;
@@ -114,8 +104,6 @@ export async function buildCohortHealth(now = Date.now()) {
 
     const enrolled = b.studentIds.map((sid) => studentById.get(String(sid))).filter(Boolean);
     const quiet = enrolled.filter((u) => u.lastActiveAt && daysAway(u) >= QUIET_DAYS).sort((x, y) => daysAway(y) - daysAway(x));
-    const asked = doubts.filter((d) => String(d.batchId) === bid);
-    const answered = asked.filter((d) => (d.comments || []).some((c) => staff.has(String(c.authorId)))).length;
     const ratingsNow = rating(true);
 
     return {
@@ -132,8 +120,6 @@ export async function buildCohortHealth(now = Date.now()) {
       quiet: quiet.length,
       quietNames: quiet.slice(0, 5).map((u) => u.fullName || u.email),
       neverOpened: enrolled.filter((u) => !u.lastActiveAt).length,
-      doubtsAsked: asked.length,
-      doubtsAnswered: answered,
     };
   });
 

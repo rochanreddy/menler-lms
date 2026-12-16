@@ -964,7 +964,6 @@ a:focus-visible,
 .home-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .home-row-2 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 .mini-row { padding: 7px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
-.phase-note { margin-top: 22px; color: var(--violet); font-size: 13px; }
 .phase-inline { color: var(--violet); }
 
 /* ── Learning ── Tabs are ruled, never filled. */
@@ -975,20 +974,6 @@ a:focus-visible,
 .tab.active { color: var(--ink); font-weight: 600; }
 .tab.active::after { transform: scaleX(1); }
 .empty-state { display: grid; place-items: center; min-height: 220px; text-align: center; }
-
-/* Batch/scope picker used by Forum and Applicants — was never styled, so it
-   rendered as a raw select. Matches the program picker above. */
-.learn-select { display: flex; flex-direction: column; gap: 5px; margin-bottom: 20px; }
-.learn-select select { padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 15px; font-family: var(--display); font-weight: 600; color: var(--ink); background: var(--card); min-width: 240px; }
-.learn-select select:focus { outline: none; border-color: var(--violet); box-shadow: var(--ring); }
-.learn-select label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
-/* When the picker rides in the page header it is a control beside the title,
-   not a stacked block pushing the content down. */
-.page-head .learn-select { margin-bottom: 0; flex: none; }
-/* Forum's head carries two controls on its right — the batch picker and the
-   board switcher — so they get a row of their own that wraps as one unit. */
-.forum-head-controls { display: flex; align-items: flex-end; gap: 12px 16px; flex-wrap: wrap; }
-.forum-head-controls .learn-tabs { margin-bottom: 3px; }
 
 /* ── THE CLASSROOM ──────────────────────────────────────────────────────────
    Its own page, sized to the viewport so the page never scrolls. The READER
@@ -1533,8 +1518,7 @@ h1.md-h { font-size: 22px; } h2.md-h { font-size: 19px; } h3.md-h { font-size: 1
 .ce-body { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 13.5px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: 1.6; box-sizing: border-box; resize: vertical; }
 @media (max-width: 820px) { .ce-grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* ── Placeholder / forms / batch workspace ── */
-.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 6px; }
+/* ── Forms / batch workspace ── */
 .inline-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 .inline-form input, .inline-form select { padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; font-size: 13.5px; font-family: var(--font); }
 .inline-form input { min-width: 200px; }
@@ -2003,17 +1987,6 @@ h1.md-h { font-size: 22px; } h2.md-h { font-size: 19px; } h3.md-h { font-size: 1
 .risk-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--muted); }
 .risk-chip b { color: var(--ink-2); font-weight: 600; }
 
-/* ── Forum: chat + doubts ── */
-.chat-window { display: flex; flex-direction: column; gap: 10px; height: 52vh; overflow-y: auto; padding: 4px 4px 10px; }
-.chat-msg { max-width: 70%; align-self: flex-start; }
-.chat-msg.mine { align-self: flex-end; }
-.chat-author { font-size: 12px; color: var(--muted); margin: 0 0 3px 4px; }
-.chat-bubble { background: var(--line-soft); padding: 9px 13px; border-radius: 14px 14px 14px 4px; font-size: 14px; line-height: 1.4; }
-.chat-msg.mine .chat-bubble { background: var(--brand); color: #fff; border-radius: 14px 14px 4px 14px; }
-.chat-input { display: flex; gap: 8px; margin-top: 12px; }
-.chat-input input { flex: 1; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-family: var(--font); }
-.chat-input input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
-
 /* ── Library ── */
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 18px; }
 .lib-card { display: flex; flex-direction: column; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); text-decoration: none; color: var(--ink); transition: border-color .15s, transform .05s; }
@@ -2024,56 +1997,6 @@ h1.md-h { font-size: 22px; } h2.md-h { font-size: 19px; } h3.md-h { font-size: 1
 .lib-open { color: var(--brand); font-weight: 600; font-size: 13px; margin-top: auto; }
 /* A stored PDF is a button (it opens the reader), and must look like the link cards. */
 button.lib-card { font: inherit; text-align: left; cursor: pointer; width: 100%; }
-
-/* ── Forum ── */
-.ask-box { margin-bottom: 18px; }
-.ask-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.ask-input {
-  flex: 1; min-width: 220px; padding: 11px 14px;
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  font-size: 14.5px; font-family: var(--font); color: var(--ink);
-  background: var(--card);
-}
-.ask-input::placeholder { color: var(--faint); }
-
-.doubt-list { display: flex; flex-direction: column; gap: 14px; }
-.doubt { padding-bottom: 0; }
-.doubt-head { display: flex; align-items: center; gap: 11px; }
-/* One initial on a soft violet disc — a person, without needing an avatar
-   service. The mentor badge sits on the name, where it identifies who is
-   speaking, rather than trailing the line as an afterthought. */
-.doubt-avatar {
-  width: 36px; height: 36px; flex: none; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--violet-soft); color: var(--violet-dark);
-  border: 1px solid var(--violet-line);
-  font-family: var(--display); font-weight: 700; font-size: 14px;
-}
-.doubt-avatar.sm { width: 27px; height: 27px; font-size: 11.5px; }
-.doubt-byline { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.doubt-who { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.doubt-who strong { font-size: 14.5px; }
-.doubt-when { font-size: 12px; color: var(--faint); }
-.doubt-text { margin: 13px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
-
-.doubt-foot { display: flex; align-items: center; gap: 4px; margin-top: 15px; border-top: 1px solid var(--line-soft); padding-top: 4px; }
-/* Both actions are the same object in two states — the rule, not a filled pill. */
-.doubt-act {
-  display: inline-flex; align-items: center; gap: 7px;
-  background: none; border: 0; cursor: pointer;
-  padding: 11px 12px; border-radius: 9px;
-  font-family: var(--font); font-size: 13px; font-weight: 600;
-  color: var(--muted); transition: color .15s ease, background .15s ease;
-}
-.doubt-act:hover { color: var(--violet); background: var(--violet-soft); }
-.doubt-act.liked, .doubt-act.on { color: var(--violet); }
-.doubt-act svg { flex: none; }
-
-.comments { margin-top: 4px; border-top: 1px solid var(--line-soft); padding: 14px 0 18px; display: flex; flex-direction: column; gap: 13px; }
-.comment { display: flex; align-items: flex-start; gap: 10px; }
-.comment-body { min-width: 0; }
-.comment-text { margin: 3px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.comment-form { margin-top: 3px; }
 
 /* =====================  Responsive  ===================== */
 
@@ -2184,11 +2107,6 @@ button.lib-card { font: inherit; text-align: left; cursor: pointer; width: 100%;
   .work-filter { flex: 1 0 auto; justify-content: center; padding: 7px 8px; font-size: 12.5px; gap: 5px; white-space: nowrap; }
   .learn-tabs { width: 100%; }
   .learn-tabs .tab { flex: 1; padding: 7px 6px; font-size: 13px; white-space: nowrap; }
-  /* The head stacks here, so the forum's controls take the full width with it —
-     otherwise the switcher shrinks to its text and stops looking like a switch. */
-  .forum-head-controls { width: 100%; align-items: stretch; flex-direction: column; }
-  .forum-head-controls .learn-tabs { margin-bottom: 0; }
-  .forum-head-controls .learn-select select { min-width: 0; width: 100%; }
   .cls-ws { grid-template-columns: minmax(0, 1fr); gap: 0; --cls-bottom: 92px; min-height: 480px; }
   .cls.rail-min .cls-ws { grid-template-columns: minmax(0, 1fr); }
   .reader { grid-column: 1; }
@@ -3545,6 +3463,12 @@ button.ds-slot-email:hover { color: var(--ink); }
 .chat-react.is-mine { background: var(--violet-soft); border-color: var(--violet-line); }
 .chat-react.is-mine b { color: var(--violet); }
 .chat-react:disabled { cursor: default; }
+.chat-react.is-upvote { color: var(--muted); font-weight: 700; }
+.chat-react.is-upvote b { color: var(--ink-2); }
+.chat-react.is-upvote.is-mine { color: var(--violet); }
+.chat-react.is-upvote.is-mine b { color: var(--violet); }
+.chat-tool.is-on { color: var(--violet); }
+.chat-reacted-up { display: inline-flex; vertical-align: -2px; color: var(--violet); }
 
 /* Loading and empty. */
 .chat-loading { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }

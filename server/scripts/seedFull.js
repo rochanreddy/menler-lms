@@ -27,7 +27,6 @@ import { Assignment } from '../models/Assignment.js';
 import { Submission } from '../models/Submission.js';
 import { Progress } from '../models/Progress.js';
 import { Announcement } from '../models/Announcement.js';
-import { Doubt } from '../models/Doubt.js';
 import { LibraryItem } from '../models/LibraryItem.js';
 import { Notification } from '../models/Notification.js';
 import { SupportTicket } from '../models/SupportTicket.js';
@@ -282,7 +281,7 @@ async function run() {
     await Assignment.deleteMany({ _id: { $in: oldAssignments.map((x) => x._id) } });
     await Session.deleteMany({ batchId: { $in: oldIds } });
     await Announcement.deleteMany({ batchId: { $in: oldIds } });
-    await Doubt.deleteMany({ batchId: { $in: oldIds } });
+    await Batch.db.collection('lms_doubts').deleteMany({ batchId: { $in: oldIds } }); // the retired forum
     await Batch.deleteMany({ _id: { $in: oldIds } });
     console.log(`• cleared         ${oldIds.length} previous batch(es) and their content`);
   }
@@ -319,7 +318,7 @@ async function run() {
     await m.doc.save();
   }
 
-  const counts = { sessions: 0, attendance: 0, assignments: 0, submissions: 0, graded: 0, doubts: 0, shares: 0, notifs: 0 };
+  const counts = { sessions: 0, attendance: 0, assignments: 0, submissions: 0, graded: 0, notifs: 0 };
 
   for (const B of Object.values(batches)) {
     const { doc: batch, students: cohort, mentors: staff, program } = B;
@@ -454,66 +453,6 @@ async function run() {
       { batchId: batch._id, authorId: lead._id, title: 'Grades released for the automation task', body: 'Feedback is on your submission. You can still revise and resubmit before the due date.' },
     ]);
 
-    // ── Doubts, with likes and mentor answers ──
-    const questions = [
-      'My Drive check keeps saying the folder is missing a doc, but the PDF is right there. What am I doing wrong?',
-      'For the capstone, does a real user have to be someone outside the cohort?',
-      'How long should the walkthrough video be? The brief says two minutes but mine is four.',
-      'Is it fine to use a different model for the write-up as long as I say so?',
-      'I missed week 6, is the recording enough or should I catch up differently?',
-    ];
-    const answers = [
-      'Nine times out of ten this is the sharing setting, not the file. Open the link in a private window, if you cannot see it, neither can we.',
-      'Yes, outside the cohort. The point is that someone with no context can use it.',
-      'Two minutes is the target, not a rule. Four is fine if none of it is filler.',
-      'Completely fine, as long as you say which model did what.',
-      'Watch the recording, then bring one question to office hours. That is the catch-up.',
-    ];
-    for (let i = 0; i < questions.length; i++) {
-      const asker = cohort[i % cohort.length];
-      const likers = cohort.filter(() => chance(0.35)).map((s) => s.doc._id);
-      const answerer = staff[i % staff.length].doc;
-      await Doubt.create({
-        batchId: batch._id,
-        authorId: asker.doc._id,
-        text: questions[i],
-        likes: likers,
-        comments: [
-          { authorId: answerer._id, text: answers[i] },
-          ...(chance(0.5)
-            ? [{ authorId: cohort[(i + 1) % cohort.length].doc._id, text: pick(['Had the same problem, it was the sharing setting for me too.', 'Thanks, that clears it up.', 'Following, I was about to ask this.']) }]
-            : []),
-        ],
-      });
-      counts.doubts++;
-    }
-
-    // ── Shared learnings ──
-    // The other board of the forum. One of these is posted by a mentor, because
-    // the share board — unlike doubts — accepts them, and a fixture that only
-    // ever shows student posts would never exercise that.
-    const shares = [
-      'Putting the rubric in the prompt before the draft, not after, cut my rewrites in half. It stops guessing what "good" means.',
-      'If a model keeps padding, ask it for the answer and the word count in the same breath. It self-trims.',
-      'Kept a running file of prompts that worked and why. Four weeks in it is the most useful thing I own.',
-      'Read your own transcript out loud before you submit the walkthrough. Every filler sentence announces itself.',
-    ];
-    for (let i = 0; i < shares.length; i++) {
-      // Last one is the mentor's.
-      const poster = i === shares.length - 1 ? staff[0].doc : cohort[(i + 2) % cohort.length].doc;
-      await Doubt.create({
-        batchId: batch._id,
-        kind: 'share',
-        authorId: poster._id,
-        text: shares[i],
-        likes: cohort.filter(() => chance(0.5)).map((s) => s.doc._id),
-        comments: chance(0.6)
-          ? [{ authorId: cohort[(i + 3) % cohort.length].doc._id, text: pick(['Trying this today.', 'This is the tip I needed three weeks ago.', 'Same, works with the longer briefs too.']) }]
-          : [],
-      });
-      counts.shares++;
-    }
-
     // ── Progress: mid-cohort, so roughly the first half is done ──
     const topicIds = topicIdsOf(program);
     for (let si = 0; si < cohort.length; si++) {
@@ -621,8 +560,6 @@ async function run() {
   console.log(`✓ attendance      ${counts.attendance} rows`);
   console.log(`✓ assignments     ${counts.assignments}  (4 assignments + 2 projects per batch)`);
   console.log(`✓ submissions     ${counts.submissions}  of which ${counts.graded} graded & locked`);
-  console.log(`✓ doubts          ${counts.doubts} threads with likes and mentor answers`);
-  console.log(`✓ shares          ${counts.shares} shared learnings on the forum's other board`);
   console.log(`✓ notifications   ${counts.notifs}`);
   console.log(`✓ support         ${supportTickets.length} tickets (one waiting · one answered · one resolved)`);
   console.log('✓ library         5 items');

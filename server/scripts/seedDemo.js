@@ -1,5 +1,5 @@
 // Rich demo data so the dashboards look alive: a mentor, a batch of students
-// (Jul + Jun cohorts), sessions with Zoom links, attendance and a forum.
+// (Jul + Jun cohorts), sessions with Zoom links and attendance.
 // Idempotent — it clears its own demo data first, then recreates.
 //   npm run seed:demo
 import 'dotenv/config';
@@ -9,8 +9,6 @@ import { Program } from '../models/Program.js';
 import { Batch } from '../models/Batch.js';
 import { Session } from '../models/Session.js';
 import { Attendance } from '../models/Attendance.js';
-import { Message } from '../models/Message.js';
-import { Doubt } from '../models/Doubt.js';
 import { hashPassword } from '../utils/password.js';
 import { assertSeedTarget } from './seedGuard.js';
 import { PROGRAMME_TITLES, titleQuery } from '../utils/programmes.js';
@@ -33,8 +31,9 @@ async function run() {
   const oldBatchIds = oldBatches.map((b) => b._id);
   const oldSessions = await Session.find({ batchId: { $in: oldBatchIds } }).select('_id');
   await Attendance.deleteMany({ sessionId: { $in: oldSessions.map((s) => s._id) } });
-  await Message.deleteMany({ batchId: { $in: oldBatchIds } });
-  await Doubt.deleteMany({ batchId: { $in: oldBatchIds } });
+  // Rows from when the demo seeded the (since retired) forum and group chat.
+  await User.db.collection('lms_messages').deleteMany({ batchId: { $in: oldBatchIds } });
+  await User.db.collection('lms_doubts').deleteMany({ batchId: { $in: oldBatchIds } });
   await Session.deleteMany({ batchId: { $in: oldBatchIds } });
   await Batch.deleteMany({ _id: { $in: oldBatchIds } });
   await User.deleteMany({ _id: { $in: oldStudentIds } });
@@ -92,21 +91,6 @@ async function run() {
     }
   }
   console.log('✓ attendance marked for 2 sessions');
-
-  // ── Forum: group chat + a doubt with a comment + likes ──
-  const [a, b, c] = julStudents;
-  await Message.create([
-    { batchId: julBatch._id, authorId: mentor._id, text: 'Welcome to the Jul cohort! Drop a hi 👋' },
-    { batchId: julBatch._id, authorId: a._id, text: 'Hi everyone, excited to start!' },
-    { batchId: julBatch._id, authorId: b._id, text: 'Same here 🙌' },
-  ]);
-  await Doubt.create({
-    batchId: julBatch._id, authorId: a._id,
-    text: 'How is a prompt different from fine-tuning?',
-    likes: [b._id, c._id],
-    comments: [{ authorId: mentor._id, text: 'Great question, a prompt is input at run-time; fine-tuning changes the model weights.' }],
-  });
-  console.log('✓ forum: chat messages + a doubt with a comment');
 
   console.log('\n✅ Demo data ready.');
   console.log('   Mentor  → mentor@menler.in / mentor123');

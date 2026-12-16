@@ -10,7 +10,6 @@ import { Attendance } from '../models/Attendance.js';
 import { Progress } from '../models/Progress.js';
 import { Session } from '../models/Session.js';
 import { ClassReview } from '../models/ClassReview.js';
-import { Doubt } from '../models/Doubt.js';
 import { SupportTicket } from '../models/SupportTicket.js';
 import { MailCampaign } from '../models/MailCampaign.js';
 import { isMentorOfBatch, myBatchIds } from '../utils/access.js';
@@ -58,11 +57,10 @@ router.get('/admin-dashboard', requireAuth, requireRole('admin'), async (_req, r
   const studentIds = [...new Set(batchDocs.flatMap((b) => b.studentIds.map(String)))];
   const programIds = batchDocs.map((b) => b.programId?._id).filter(Boolean);
 
-  const [users, sessions, assignments, doubts, progress] = await Promise.all([
+  const [users, sessions, assignments, progress] = await Promise.all([
     User.find({ _id: { $in: studentIds } }).select('fullName email lastActiveAt'),
     Session.find({ batchId: { $in: batchIds } }).select('batchId title startsAt endsAt joinUrl').sort({ startsAt: 1 }),
     Assignment.find({ batchId: { $in: batchIds } }).select('batchId title type createdAt').sort({ createdAt: 1, _id: 1 }),
-    Doubt.find({ batchId: { $in: batchIds }, kind: 'doubt', comments: { $size: 0 } }).select('batchId'),
     Progress.find({ studentId: { $in: studentIds }, programId: { $in: programIds } }).select('studentId programId completedTopics'),
   ]);
   const [attendance, reviews, submissions] = await Promise.all([
@@ -135,7 +133,6 @@ router.get('/admin-dashboard', requireAuth, requireRole('admin'), async (_req, r
       nextClass: next ? { title: next.title, startsAt: next.startsAt, hasLink: !!next.joinUrl } : null,
       work,
       lessons: { done: lessonsDone, total: lessonTotal * enrolled.size },
-      unansweredDoubts: doubts.filter((d) => String(d.batchId) === bid).length,
     };
   });
 

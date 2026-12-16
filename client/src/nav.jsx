@@ -1,5 +1,4 @@
 import { lazy } from 'react';
-import Placeholder from './components/Placeholder.jsx';
 
 // Every destination is code-split: a role only downloads the screens it can
 // reach, and the heavy ones (lesson player, curriculum editor, PDF reader) load
@@ -23,7 +22,6 @@ const AdminMentors = lazy(() => import('./pages/admin/Mentors.jsx'));
 const MentorBatches = lazy(() => import('./pages/mentor/Batches.jsx'));
 const MentorHome = lazy(() => import('./pages/mentor/Home.jsx'));
 const MentorStudents = lazy(() => import('./pages/mentor/Students.jsx'));
-const Forum = lazy(() => import('./pages/Forum.jsx'));
 const Library = lazy(() => import('./pages/Library.jsx'));
 const Webinar = lazy(() => import('./pages/mentor/Webinar.jsx'));
 const AdminHome = lazy(() => import('./pages/admin/Home.jsx'));
@@ -50,12 +48,6 @@ const Chat = lazy(() => import('./pages/Chat.jsx'));
 // student reads their own on a tab that exists only once they are placed.
 const AdminSpecialisations = lazy(() => import('./pages/admin/Specialisations.jsx'));
 const Specialisation = lazy(() => import('./pages/Specialisation.jsx'));
-
-// A placeholder page factory — renders the spec's sections for screens whose
-// backend is Phase 2.
-const ph = (title, sections, blurb) => () => <Placeholder title={title} sections={sections} blurb={blurb} />;
-
-const S = (title, detail) => ({ title, detail });
 
 // Routes that exist for a role but don't get a sidebar tab (detail/drill-down
 // pages reached by clicking into a list). Same {path, Component} shape as tabs.
@@ -109,9 +101,9 @@ export function navFor(role, extra = {}) {
         { label: 'Grades', path: 'grades', Component: StudentGrades },
         { label: 'Library', path: 'library', Component: Library },
         { label: 'Webinar', path: 'webinar', Component: Webinar },
-        { label: 'Forum', path: 'forum', Component: Forum },
         // Chat is the one tab a student opens daily rather than weekly, so it
-        // earns a place in the dock; Forum stays for questions worth keeping.
+        // earns a place in the dock. It replaced the Forum: a question worth
+        // keeping is upvoted in the room rather than filed on a second board.
         { label: 'Chat', path: 'chat', Component: Chat },
         // A seventh tab, against the rule that keeps the dock to what students
         // use every week. Jobs earns it the way Doubts and Support do not:
@@ -126,7 +118,6 @@ export function navFor(role, extra = {}) {
         { label: 'Programs', path: 'programs', Component: MentorBatches },
         { label: 'Students', path: 'students', Component: MentorStudents },
         { label: 'Feedback', path: 'feedback', Component: Feedback },
-        { label: 'Forum', path: 'forum', Component: Forum },
         { label: 'Chat', path: 'chat', Component: Chat },
         { label: 'Webinar', path: 'webinar', Component: Webinar },
       ];
@@ -147,9 +138,6 @@ export function navFor(role, extra = {}) {
         { label: 'Chat', path: 'chat', Component: Chat },
         { label: 'Library', path: 'library', Component: Library },
         { label: 'Webinar', path: 'webinar', Component: Webinar },
-        { label: 'Forum', path: 'forum', Component: ph('Forum', [
-          S('Announcements', 'Global'), S('Moderation', 'Remove content across batches'),
-        ]) },
       ];
     // Unknown/retired roles (e.g. legacy partner accounts) get no tabs — App
     // treats an empty nav as "no access" rather than rendering a blank shell.

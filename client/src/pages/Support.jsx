@@ -10,7 +10,7 @@ import { Alert, Button, Card, Input, Select, Skeleton, Stack, Text, Textarea } f
 // everyone already looks for "help" — and on the notification that announces
 // a reply.
 //
-// Deliberately not the Forum. A doubt about the course belongs to the cohort;
+// Deliberately not the batch chat. A doubt about the course belongs to the cohort;
 // "my payment didn't go through" and "I can't log in on my new phone" belong
 // to the student and the admin, and putting them on a public board is how
 // people stop reporting them.

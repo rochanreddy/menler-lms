@@ -46,7 +46,6 @@ import { ClassReview } from './models/ClassReview.js';
 import { Assignment } from './models/Assignment.js';
 import { Submission } from './models/Submission.js';
 import { Progress } from './models/Progress.js';
-import { Doubt } from './models/Doubt.js';
 import { MailCampaign } from './models/MailCampaign.js';
 import { Certificate } from './models/Certificate.js';
 import { SupportTicket } from './models/SupportTicket.js';
@@ -67,7 +66,7 @@ const WEEK = 7 * DAY;
 const HOUR = 60 * 60 * 1000;
 const IST_OFFSET = 5.5 * HOUR; // IST has no DST
 export const MAX_WEEKS_BACK = 52;
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4; // 4: the forum block and doubt counts are gone with the forum
 
 // A batch that ended this long before the week still shows: grading and
 // certificates carry on after the last class.
@@ -231,7 +230,7 @@ async function load(W, P, now, weeksBack) {
   const weekRange = { $gte: W.from, $lt: W.to };
   const twoWeeks = { $gte: P.from, $lt: W.to };
 
-  const [users, staff, sessions, reviews, assignments, progress, doubts, showcases, announcements, certificates] = await Promise.all([
+  const [users, staff, sessions, reviews, assignments, progress, showcases, announcements, certificates] = await Promise.all([
     User.find({ _id: { $in: studentIds }, role: 'student' }).select('fullName email lastActiveAt createdAt batchJoins blocked.lms').lean(),
     User.find({ role: { $in: ['mentor', 'admin'] } }).select('fullName email role').lean(),
     Session.find({ batchId: { $in: batchIds } }).select('batchId title startsAt endsAt').sort({ startsAt: 1 }).lean(),
@@ -241,7 +240,6 @@ async function load(W, P, now, weeksBack) {
     // batches may have handed a piece of work in on the other batch's row.
     Assignment.find({ batchId: { $in: allBatches.map((b) => b._id) } }).select('batchId type title dueDate').sort({ createdAt: 1, _id: 1 }).lean(),
     Progress.find({ studentId: { $in: studentIds }, programId: { $in: programIds } }).select('studentId programId completedTopics updatedAt').lean(),
-    Doubt.find({ batchId: { $in: batchIds }, kind: 'doubt', createdAt: { $lt: W.to } }).select('batchId authorId createdAt comments.authorId').lean(),
     Showcase.find({ batchId: { $in: batchIds }, createdAt: twoWeeks }).select('batchId studentId title createdAt').lean(),
     Announcement.find({ batchId: { $in: batchIds }, createdAt: weekRange }).select('batchId title createdAt').sort({ createdAt: 1 }).lean(),
     Certificate.find({ programId: { $in: programIds } }).select('programId batchId studentName programTitle batchName issuedAt sentAt revokedAt').lean(),
@@ -258,7 +256,7 @@ async function load(W, P, now, weeksBack) {
   ]);
 
   const desk = await loadDesk(W, now, weeksBack, programIds);
-  return { programs, allBatches, batches, users, staff, sessions, reviews, assignments, progress, doubts, showcases, announcements, certificates, attendance, submissions, zoomUnmatched, desk };
+  return { programs, allBatches, batches, users, staff, sessions, reviews, assignments, progress, showcases, announcements, certificates, attendance, submissions, zoomUnmatched, desk };
 }
 
 /** Mail, support, masterclasses, doubt sessions, specialisations: not per batch. */
@@ -309,7 +307,6 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
   const sessionById = new Map(d.sessions.map((s) => [String(s._id), s]));
   const markOf = new Map(d.attendance.map((a) => [`${a.sessionId}:${a.studentId}`, a]));
   const reviewsByBatch = group(d.reviews, (r) => r.batchId);
-  const doubtsByBatch = group(d.doubts, (x) => x.batchId);
   const showByBatch = group(d.showcases, (x) => x.batchId);
   const annByBatch = group(d.announcements, (x) => x.batchId);
   const rowsByBatch = group(d.assignments, (a) => a.batchId);
@@ -350,8 +347,6 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
     const row = (u.batchJoins || []).find((j) => String(j.batchId) === String(batchId));
     return new Date(row?.at || u.createdAt).getTime();
   };
-  const isStaff = (id) => staffById.has(String(id));
-  const answered = (x) => (x.comments || []).some((c) => isStaff(c.authorId));
   const nameOf = (id) => { const u = userById.get(String(id)); return u ? u.fullName || u.email : ''; };
 
   const courseOf = (b) => {
@@ -389,7 +384,6 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
     // Submission keeps no grading date: a graded row last touched in the week.
     const graded = subs.filter((s) => s.status === 'graded' && X.has(s.updatedAt));
     const reviews = (reviewsByBatch.get(bid) || []).filter((r) => X.has(r.createdAt));
-    const doubts = (doubtsByBatch.get(bid) || []).filter((x) => X.has(x.createdAt));
     const shows = (showByBatch.get(bid) || []).filter((x) => X.has(x.createdAt));
     // Engaged = did something. A visit is not counted: the LMS keeps only the
     // latest one, so last week's visits are unknowable and the trend would lie.
@@ -397,12 +391,11 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
       ...present.map((a) => String(a.studentId)),
       ...handIns.map((s) => String(s.studentId)),
       ...reviews.map((r) => String(r.studentId)),
-      ...doubts.map((x) => String(x.authorId)),
       ...shows.map((x) => String(x.studentId)),
     ].filter((sid) => enrolled.has(sid)));
     const scored = graded.filter((s) => s.score != null);
     return {
-      enrolled, classes, heldC, marksOf, handIns, graded, reviews, doubts, shows, engaged,
+      enrolled, classes, heldC, marksOf, handIns, graded, reviews, shows, engaged,
       figures: {
         classes_held: heldC.length,
         attendance_pct: pct(present.length, marks.length),
@@ -416,7 +409,6 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
         avg_score: avg(scored.map((s) => s.score)),
         class_rating: avg(reviews.map((r) => r.overall)),
         reviews: reviews.length,
-        doubts_asked: doubts.length,
       },
     };
   };
@@ -480,7 +472,6 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
           live_minutes: Math.round(sum(weekMarks.map((a) => a.attendedMs || 0)) / 60000),
           hand_ins: subs.filter((s) => W.has(handedInAt(s))).length,
           reviews: now7.reviews.filter((r) => String(r.studentId) === sid).length,
-          doubts: now7.doubts.filter((x) => String(x.authorId) === sid).length,
         },
         to_date: {
           attendance_pct: pct(theirMarks.filter((a) => a.status === 'present').length, theirMarks.length),
@@ -622,11 +613,6 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
         },
         showcase: now7.shows.map((x) => ({ student: nameOf(x.studentId), title: x.title })),
       },
-      forum: {
-        doubts_this_week: now7.doubts.length,
-        answered_by_staff: now7.doubts.filter(answered).length,
-        unanswered_now: (doubtsByBatch.get(bid) || []).filter((x) => !answered(x)).length,
-      },
       student_status: {
         at_risk: students.filter((s) => s.status === 'at_risk').length,
         watch: students.filter((s) => s.status === 'watch').length,
@@ -656,7 +642,6 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
       const q = r.work.grading_queue_now;
       if (q.oldest_hours != null && q.oldest_hours > 24) add(q.oldest_hours > 72 ? 'high' : 'medium', prog, r.name, `${plural(q.awaiting, 'hand-in')} waiting for a grade, oldest ${Math.max(1, Math.round(q.oldest_hours / 24))} day(s).`, 'The AI grader normally clears these in minutes: grade by hand or check the grader.');
       if (q.check_failed) add('medium', prog, r.name, `${plural(q.check_failed, 'hand-in')} failed the Drive check.`, 'Open them; the student may not know.');
-      if (r.forum.unanswered_now) add('medium', prog, r.name, `${plural(r.forum.unanswered_now, 'forum doubt')} without a mentor answer.`, 'Ask the mentor to answer them.');
     }
     const unmatched = sum(r.classes.map((c) => c.zoom_joins_unmatched || 0));
     if (unmatched) add('low', prog, r.name, `${plural(unmatched, 'Zoom join')} matched to no student, so attendance is understated.`, "Match them on the class's Mark attendance sheet.");
@@ -849,7 +834,7 @@ export async function buildWeeklyStats({ weeksBack = 0, now = Date.now() } = {})
     definitions: {
       week: 'The 7 days ending at meta.week.to. weeks_back=0 ends at the moment of the call, so a task run at the same time each week covers every hour once.',
       batches: 'A batch is in the report if it ran during the week, ended up to 14 days before it, or starts within 60 days after it (phase not_started).',
-      engaged: "Did something in the week: attended a class, handed in work, wrote a class review, asked a forum doubt or posted a showcase entry. LMS visits are reported separately (opened_lms) because past weeks' visits are not stored.",
+      engaged: "Did something in the week: attended a class, handed in work, wrote a class review or posted a showcase entry. LMS visits are reported separately (opened_lms) because past weeks' visits are not stored.",
       status: 'at_risk: never opened the LMS, or several signals at once. watch: one signal. on_track: none. reasons lists the signals. In a batch that has ended nobody is at_risk: watch means they finished with work or lessons undone. A student in two batches is assessed in each and counted once, at their worst, in the headline.',
       attendance: 'Present ÷ marked, for classes that ended inside the week, among students enrolled now. to_date counts every class held so far.',
       live_minutes: 'Time in live classes as measured by Zoom. The LMS records no reading or video time, so this is the only "time spent" there is; it is 0 where attendance was marked by hand or by the Join button alone.',
@@ -948,7 +933,7 @@ function buildServer({ pageUrl } = {}) {
         '- meta: the week (label, IST and UTC bounds) and how to read the rest.',
         '- summary: ready-made sentences for the week. headline: company-wide figures, each as {this_week, last_week, change}.',
         '- needs_attention: every issue ranked high, medium, low, each with the programme, batch and a suggested action.',
-        "- programmes: always all three. Each has status, this week, vs last week, course to date and top issues, then every batch in full: course position, mentors, this week's classes (attendance, Zoom minutes, rating), feedback with comments, work and the grading queue, forum, and every student (status with reasons, this week, to date). Then doubt sessions, and specialisations for the Generalist.",
+        "- programmes: always all three. Each has status, this week, vs last week, course to date and top issues, then every batch in full: course position, mentors, this week's classes (attendance, Zoom minutes, rating), feedback with comments, work and the grading queue, and every student (status with reasons, this week, to date). Then doubt sessions, and specialisations for the Generalist.",
         '- mail, support, certificates, masterclasses, new_student_accounts: the company-wide desk.',
         '- definitions: what each figure means and where the data cannot say.',
         '- meta.report_page (when connected by URL): the same report as a web page to open or share with the team; it reads the LMS live whenever it is opened.',

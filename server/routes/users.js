@@ -10,8 +10,6 @@ import { Attendance } from '../models/Attendance.js';
 import { Progress } from '../models/Progress.js';
 import { Program } from '../models/Program.js';
 import { Notification } from '../models/Notification.js';
-import { Doubt } from '../models/Doubt.js';
-import { Message } from '../models/Message.js';
 import { DeviceSession } from '../models/DeviceSession.js';
 import { PlaybackLease } from '../models/PlaybackLease.js';
 import { FileAsset } from '../models/FileAsset.js';
@@ -351,7 +349,7 @@ router.patch('/:id', requireAuth, requireRole('admin'), async (req, res) => {
 // provisioned by mistake or the student who asked to be removed. Everything
 // keyed on the user goes with them — a submission whose student no longer
 // exists would be a grading-queue row nobody can open — and they are pulled
-// out of every roster and forum thread so nothing populates to null. Admin
+// out of every roster so nothing populates to null. Admin
 // accounts cannot be deleted from here: that is how you lock everyone out of
 // the admin panel.
 router.delete('/:id', requireAuth, requireRole('admin'), async (req, res) => {
@@ -369,9 +367,13 @@ router.delete('/:id', requireAuth, requireRole('admin'), async (req, res) => {
     Progress.deleteMany({ studentId: id }),
     SpecialisationAllotment.deleteMany({ studentId: id }),
     Notification.deleteMany({ userId: id }),
-    Message.deleteMany({ authorId: id }),
-    Doubt.deleteMany({ authorId: id }),
-    Doubt.updateMany({}, { $pull: { likes: id, comments: { authorId: id } } }),
+    // The same for the retired forum and the group chat that came before Ably.
+    User.db.collection('lms_messages').deleteMany({ authorId: id }),
+    User.db.collection('lms_doubts').deleteMany({ authorId: id }),
+    User.db.collection('lms_doubts').updateMany(
+      { $or: [{ likes: id }, { 'comments.authorId': id }] },
+      { $pull: { likes: id, comments: { authorId: id } } },
+    ),
     DeviceSession.deleteMany({ userId: id }),
     PlaybackLease.deleteOne({ _id: id }),
     FileAsset.deleteMany({ ownerId: id }),
