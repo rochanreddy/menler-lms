@@ -16,9 +16,12 @@
 //     Learning turn into a pointer to this tab for its students, with the old
 //     brief and solution PDFs off them (scopeWork in utils/workSets.js);
 //   · the projects ship their own brief and solution PDF in
-//     assets/curriculum-pdfs/generalist-v2; A1–A6 carry none yet (the source
-//     is a one-page summary), so "No brief yet" until one is added to the row
-//     in the admin's Briefs & solutions screen.
+//     assets/curriculum-pdfs/generalist-v2, and so do A1–A6.
+//
+// `deliverables` is each brief's "What to submit" box, line for line: the card
+// shows it as "Hand in" and the rubric marks against it. It once came from the
+// summary sheet's "What can be uploaded to showcase" column, which asked for
+// things no brief mentions and left out things every brief does.
 
 export const GENERALIST_V2 = 'generalist-v2';
 
@@ -37,48 +40,48 @@ const ITEMS = [
     build: 'A 2-page memo for the Nivaas COO: a 4-model blind test, a room-photo classifier, a meaning map of 20 reviews, token cost in 3 languages, the top 3 tasks each with a prompt / RAG / fine-tune choice, and 5 usage rules.',
     outcome: 'Knows where AI fits a task, which model to trust and what it costs.',
     topics: 'What AI is, predictive vs generative AI, how LLMs generate text, tokens and context windows, embeddings, prompt vs RAG vs fine-tune, model comparison, token economics, Claude foundations, AI use cases, AI safety.',
-    deliverables: ['Decision memo (PDF)', 'Model scorecard (screenshot)', 'Teachable Machine classifier link', 'Review meaning map (image)'],
-    rubricClass: 'B', requiredDriveTypes: ['doc', 'image'],
+    deliverables: ['Decision memo, 2 pages (PDF)', 'Model scorecard', 'Teachable Machine classifier link', 'Review meaning map'],
+    rubricClass: 'B', requiredDriveTypes: ['doc', 'image'], slug: 'A1-AI-Decision-Memo',
   },
   {
     code: 'A2', name: 'New Property Launch: Prompt System + Creative Pack', week: 2, sessions: 'S03–S04', effort: '~90 min',
     build: 'A cited research brief, a 3-step prompt chain, a brand-voice Claude Skill and a 5-case eval sheet, plus ONE launch asset: 4 visuals, a 20-sec video, a voiceover with music, or a 6-slide deck.',
     outcome: 'Builds a tested, reusable prompt system and produces on-brand work from it.',
     topics: 'Prompt anatomy, core and structured prompting, prompt chaining, failure diagnosis, Claude Skills, research and RAG basics, one creative medium (image, deck, video or voice), Claude as creative director.',
-    deliverables: ['Research brief (PDF)', 'SKILL.md file', 'Prompt before/after with eval scores', 'The creative asset'],
-    rubricClass: 'B', requiredDriveTypes: ['doc'],
+    deliverables: ['Cited research brief (PDF)', 'The 3-step prompt chain', 'Brand-voice Skill', 'Eval sheet with one failure and its fix', 'Your ONE creative', 'Disclosure checklist'],
+    rubricClass: 'B', requiredDriveTypes: ['doc'], slug: 'A2-New-Property-Launch',
   },
   {
     code: 'A3', name: 'My Claude OS', week: 3, sessions: 'S05–S06', effort: '~90 min',
     build: '3 Projects with system prompts, 2 Skills from the A2 prompt chain, a scheduled daily occupancy brief to Notion, an SOP Q&A assistant, a bookings memo and a Claude Design one-pager.',
     outcome: 'Runs real daily work in Claude without re-prompting.',
     topics: 'Ways of working in Claude, Projects and system prompts, Skills, Plugins and Connectors, scheduled tasks, Claude in Office, Projects as knowledge bases, Claude Design, data analysis, evals.',
-    deliverables: ['3–5 min walkthrough video (Drive link)', 'Screenshot of the daily brief in Notion', '10-question eval sheet', 'Memo and one-pager (PDF)'],
-    rubricClass: 'C', requiredDriveTypes: ['video', 'image', 'doc'],
+    deliverables: ['3–5 min walkthrough video', '3 Project system prompts', '2 Skills', 'Screenshots of the scheduled task and the Notion page', '10-question eval sheet', 'Bookings memo and one-pager (PDF)'],
+    rubricClass: 'C', requiredDriveTypes: ['video', 'image', 'doc'], slug: 'A3-My-Claude-OS',
   },
   {
-    code: 'A4', name: 'Booking Enquiry Follow-up Automation', week: 4, sessions: 'S07–S08', effort: '~90 min',
-    build: 'An n8n workflow: enquiry → Gemini qualification as JSON (Groq fallback) → Sheets log → brand-voice email + Slack alert; plus a Telegram FAQ bot on the A3 SOPs.',
+    code: 'A4', name: 'Booking Enquiry Follow-up Automation', week: 4, sessions: 'S07–S08', effort: '~120 min',
+    build: 'An n8n workflow: a form sends each enquiry to Gemini, which returns structured JSON (Groq as the fallback); it routes by intent, logs to Sheets, emails a draft reply and alerts the team on Slack or Telegram for complaints. Test it with 10 enquiries, including Hinglish and a spam one.',
     outcome: 'Turns a manual business process into a reliable automation with a fallback.',
     topics: 'APIs and free models, how automation works, Zapier and Make, n8n, AI inside n8n, automation patterns, bots.',
-    deliverables: ['n8n workflow export (JSON) + screenshot', '2-min demo video', 'Telegram bot screenshot', 'Test log of 10 enquiries'],
-    rubricClass: 'C', requiredDriveTypes: ['video', 'image'],
+    deliverables: ['n8n workflow export (JSON, keys removed)', 'Screenshots of a successful run and the fallback run', 'The Sheet log', '10-row test sheet', '2-min screen recording'],
+    rubricClass: 'C', requiredDriveTypes: ['video', 'image'], slug: 'A4-Booking-Enquiry-Follow-up',
   },
   {
-    code: 'A5', name: 'AI Front Desk', week: 5, sessions: 'S09–S10', effort: '~90 min',
-    build: 'An n8n agent with 3 tools (SOP lookup, book a room, log lead via A4), a Hinglish voice agent on Sarvam or ElevenLabs with a post-call follow-up, and a 1-page capstone scope.',
+    code: 'A5', name: 'AI Front Desk', week: 5, sessions: 'S09–S10', effort: '~120 min',
+    build: 'An n8n agent with 3 tools (SOP lookup, check and hold a room, your A4 workflow), a harness (max steps, a stop rule, never confirm or take payment) and a router; 10 golden cases, including a prompt-injection case, scored by a Claude judge; a voice agent on Sarvam or ElevenLabs that logs calls and emails a summary; and a 1-page capstone scope.',
     outcome: 'Builds an agent and a voice agent that act safely and pass evals.',
     topics: 'What an agent is, agent patterns and harness, optimisation, evals and agent security, anatomy of a voice call, designing and building voice agents, voice in production.',
-    deliverables: ['Voice call recording', 'Agent chat screenshot', 'Eval sheet incl. prompt-injection test', 'Capstone scope (PDF)', '2-min demo video'],
-    rubricClass: 'C', requiredDriveTypes: ['video', 'image', 'doc'],
+    deliverables: ['Workflow export (keys removed)', 'Agent system prompt', '10-case eval sheet with judge results', 'Screenshots of the agent using each tool', 'Voice-call log', 'One-page capstone scope', '3-min walkthrough video'],
+    rubricClass: 'C', requiredDriveTypes: ['video', 'image', 'doc'], slug: 'A5-AI-Front-Desk',
   },
   {
     code: 'A6', name: 'Ship “Property Pulse”', week: 6, sessions: 'S11–S12', effort: '~120 min',
     build: 'An internal review-insights app: a Claude Design prototype, built in an app builder or Claude Code, with an “ask your reviews” AI and a fallback model, deployed live.',
     outcome: 'Takes an AI app from design to a live URL with evals and user feedback.',
     topics: 'How AI builds software, design to build, app builders and agentic IDEs, AI inside your app, shipping, Demo Day prep, portfolio.',
-    deliverables: ['Live URL', 'GitHub repo with README and CLAUDE.md', '90-sec demo video', 'Portfolio entry'],
-    rubricClass: 'E', requiredDriveTypes: ['video'],
+    deliverables: ['Live URL', 'GitHub repo link with README and CLAUDE.md (no keys)', 'Eval sheet with time and cost', '90-sec demo video', 'Portfolio entry', 'What your 3 users said (add when they reply)'],
+    rubricClass: 'E', requiredDriveTypes: ['video'], slug: 'A6-Property-Pulse',
   },
 ];
 
@@ -93,7 +96,7 @@ const PROJECTS = [
     build: 'Research a real topic and make a 60-second documentary with AI visuals, voiceover and captions: a 4-step prompt chain, a claim ledger with a source for every fact, and a reusable Skill. The reviewer checks 3 claims live, then gives you a new topic.',
     outcome: 'Makes AI content that can be trusted: every claim sourced, failures diagnosed, and the method reusable on a new topic.',
     topics: 'Prompt chaining, failure diagnosis, research and RAG basics, Claude Skills, one creative medium, verification, AI disclosure.',
-    deliverables: ['Video (55–65 sec)', 'Claim ledger (sheet)', 'SKILL.md file', 'Prompt chain with failure log'],
+    deliverables: ['Video (55–65 sec)', 'Script', 'Claim ledger', '4-step prompt chain', 'SKILL.md file', 'Failure log', 'Skill test on 5 topics'],
     rubricClass: 'D', requiredDriveTypes: ['video', 'doc'], slug: 'P1-Receipts',
   },
   {
@@ -102,7 +105,7 @@ const PROJECTS = [
     build: 'A Claude chief-of-staff system for a fictional founder: 3 Projects, 3 Skills, a Notion tracker, a Monday Schedule, a plugin, a Friday Routine and Office outputs. Practise on one data pack, then get graded on a hidden pack with 10 planted traps.',
     outcome: 'Builds an AI workflow that holds up on data it has never seen: 7 of 10 traps caught and nothing sent without a human.',
     topics: 'Projects and system prompts, Skills, Connectors and Plugins, scheduled tasks, Claude in Office, evals on held-out data.',
-    deliverables: ['Playbook (PDF)', 'SKILL.md files', 'Practice score sheet', 'Brief (Word) and metrics (Excel)', 'Screenshots of scheduled runs'],
+    deliverables: ['1-page playbook (PDF)', '3 system prompts', '3 SKILL.md files', 'Practice scorecard, before and after', 'Word brief and Excel file', 'Screenshots of the connector and 3 scheduled runs'],
     rubricClass: 'C', requiredDriveTypes: ['doc', 'image'], slug: 'P2-Monday-Morning-Test',
   },
   {
@@ -111,7 +114,7 @@ const PROJECTS = [
     build: 'An n8n agent that scans public listings (hackathons, scholarships, internships) each morning, scores them with Gemini against your profile, logs to Notion or Airtable and sends a Telegram voice note. Reply by voice for a drafted note; nothing is sent without approval.',
     outcome: 'Runs a voice-enabled automation unattended: top-5 picks match your own in 3 of 5, and prompt injection is ignored.',
     topics: 'Automation patterns, n8n, AI inside n8n, agent harness, evals and agent security, voice agents.',
-    deliverables: ['Workflow export (keys removed)', 'Voice-note samples', '20-listing test and eval sheet', '7-day run log', 'Runbook (PDF)'],
+    deliverables: ['Workflow export (no keys)', 'Profile card', '20-listing test set and overlap result', '10-case eval table', '7-day log', '1-page runbook', 'Screenshot of a voice note and a draft'],
     rubricClass: 'C', requiredDriveTypes: ['doc', 'image'], slug: 'P3-Opportunity-Radar',
   },
   {
@@ -120,7 +123,7 @@ const PROJECTS = [
     build: 'Interview one real person with a repeated problem, write a 1-page PRD they have read, prototype, build a live AI app with a fallback model and trust states, hand it over and check use after 7 days. A 2-min pitch and a 3-min live demo.',
     outcome: 'Ships a product someone actually uses: live URL, 12 of 15 evals, used on 3 of 7 days. An honest postmortem earns the same marks.',
     topics: 'Design to build, app builders and agentic IDEs, AI inside your app, shipping, Demo Day prep, portfolio.',
-    deliverables: ['Live URL', 'GitHub repo (README, CLAUDE.md)', 'PRD and handover guide', '2-min deck and portfolio write-up', '300-word postmortem'],
+    deliverables: ['One-page PRD', 'Interview themes', 'Prototype link', 'Live app link', 'Handover guide', '15-case eval sheet', 'Cost per 1,000 uses', 'Day-7 note', '2-minute pitch (Gamma)', '300-word postmortem', 'Portfolio write-up (within 24 hours)'],
     rubricClass: 'E', requiredDriveTypes: ['doc'], slug: 'P4-Ship-to-One',
   },
 ];
@@ -170,8 +173,8 @@ const WEEKLY = ITEMS.map((it) => ({
   taught: `Week ${it.week} — ${V2_WEEKS[it.week]} (${it.sessions}): ${it.topics}`,
   requiredDriveTypes: it.requiredDriveTypes,
   allowHtml: false,
-  brief: '',
-  solution: '',
+  brief: `${DIR}/Menler-Fellowship-${it.slug}-Assignment.pdf`,
+  solution: `${DIR}/Menler-Fellowship-${it.slug}-Solution-Book.pdf`,
   starters: [],
   effort: it.effort,
 }));

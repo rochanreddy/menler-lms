@@ -50,7 +50,8 @@ export const isAssignmentChapter = (title) => /\bassignments?\b/i.test(String(ti
 // session that sets them; Generalist as "Milestone Project 1 · …" CHAPTERS,
 // the same shape its weekly assignment takes. Hence one test each level.
 export const isProjectLesson = (title) => /^P\d+\s*[·.:-]/.test(String(title || '').trim());
-export const isProjectChapter = (title) => /^milestone project\b/i.test(String(title || '').trim());
+// A work-set batch sees the same chapter as "Project 1 · …" (server/utils/workSets.js).
+export const isProjectChapter = (title) => /^(milestone )?project \d/i.test(String(title || '').trim());
 
 // Is this a piece of work a student hands in, and which kind? Judged on the
 // lesson first and then on the chapter holding it, because the two curricula

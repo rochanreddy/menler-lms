@@ -41,7 +41,7 @@ export const WORK_SETS = {
     label: 'the updated AI Generalist assignments and projects (the Nivaas Stays case)',
     work: GENERALIST_V2_WORK,
     unit: 'Week',
-    cardNote: 'each card carries the brief',
+    cardNote: 'the card carries its brief and solution book',
     // The old weekly rows a student handed in against stay (their grade hangs
     // off them) but lose the old brief and solution PDFs: utils/workMaterials.js.
     dropOldFiles: true,
@@ -66,8 +66,7 @@ const isOldWorkLesson = (title) => {
 
 // Kickstarter's old work is a LESSON; the Generalist's weekly assignment is a
 // CHAPTER (its brief the chapter's page and PDFs, "Submission" the lesson
-// under it). Milestone Project chapters are not matched: a Generalist set
-// keeps them.
+// under it), and so is its Milestone Project. A Generalist set replaces both.
 const isOldWorkChapter = (title) => /^(Weekly Assignment:|Milestone Project \d)/i.test(String(title || '').trim());
 
 // A Kickstarter module is "S01 · …", a Generalist one "WEEK 1 · …".
@@ -94,6 +93,39 @@ export function pointerBody(set, session, kind = 'assignment') {
   ].join('\n');
 }
 
+/**
+ * The set's own work in an old work chapter's place: Week n's assignment for
+ * "Weekly Assignment: …", project n for "Milestone Project n · …". Null when
+ * the set has none, and the chapter falls back to the pointer.
+ */
+function replacementFor(set, chapterTitle, session) {
+  const n = Number((String(chapterTitle || '').match(/^Milestone Project (\d+)/i) || [])[1]);
+  if (n) return set.work.filter((w) => w.type === 'project')[n - 1] || null;
+  return set.work.find((w) => w.type === 'assignment' && w.session === session) || null;
+}
+
+/** An old work chapter as a work-set student sees it: the new work's name and
+ *  brief, the old one's PDFs gone. Ids stay, so progress is untouched. */
+function replaceChapter(set, ch, session) {
+  const w = replacementFor(set, ch.title, session);
+  const milestone = /^Milestone/i.test(ch.title);
+  const open = `Open it on **Learning → Assignments & Projects**: ${set.cardNote}, and that is where you submit.`;
+  const pointer = pointerBody(set, session, milestone ? 'milestone' : 'assignment');
+  // Project 3 sits a week later than the chapter it takes over.
+  const when = w && w.session !== session ? `Set in **${w.groupLabel}**. ` : '';
+  return {
+    ...ch,
+    ...clearMedia,
+    ...(w ? { title: w.title } : {}),
+    description: w ? `${when}${open}\n\n${w.description}` : pointer,
+    topics: (ch.topics || []).map((t) => ({
+      ...t,
+      ...clearMedia,
+      body: w ? `## Hand in\n\n${w.deliverables.map((d) => `- ${d}`).join('\n')}\n\n${when}${open}` : pointer,
+    })),
+  };
+}
+
 const clearMedia = { readingUrl: '', notesUrl: '', materials: [], replacedByWorkSet: true };
 
 /**
@@ -114,14 +146,7 @@ export function scopeWork(program, batches) {
       return {
         ...mod,
         chapters: (mod.chapters || []).map((ch) => (isOldWorkChapter(ch.title)
-          // The old brief and its PDFs go, the pointer takes the page and the
-          // lesson under it. Ids stay, so progress is untouched.
-          ? {
-            ...ch,
-            ...clearMedia,
-            description: pointerBody(set, session, /^Milestone/i.test(ch.title) ? 'milestone' : 'assignment'),
-            topics: (ch.topics || []).map((t) => ({ ...t, ...clearMedia, body: pointerBody(set, session, /^Milestone/i.test(ch.title) ? 'milestone' : 'assignment') })),
-          }
+          ? replaceChapter(set, ch, session)
           : {
             ...ch,
             topics: (ch.topics || []).map((t) => (isOldWorkLesson(t.title)
