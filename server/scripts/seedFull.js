@@ -45,7 +45,7 @@ import { assertSeedTarget } from './seedGuard.js';
 // ── Knobs ────────────────────────────────────────────────────────────────────
 const PASSWORD = process.env.LMS_SEED_TEST_PASSWORD || 'Test@1234';
 const ADMIN_EMAIL = process.env.LMS_SEED_EMAIL || 'admin@menler.in';
-const ADMIN_PASSWORD = process.env.LMS_SEED_PASSWORD || 'ChangeMe123!';
+const ADMIN_PASSWORD = process.env.LMS_SEED_PASSWORD;
 
 // Fallback for modules without a week/session ebook yet (weeks 3–6, sessions 3–4).
 const PDF = 'https://menler.in/pdfs/Menler_AI_Kickstarter_Curriculum.pdf';
@@ -226,11 +226,12 @@ async function run() {
   // ── Admin ──
   let admin = await User.findOne({ email: ADMIN_EMAIL });
   if (!admin) {
+    if (!ADMIN_PASSWORD) throw new Error('Set LMS_SEED_PASSWORD in server/.env to create the admin.');
     admin = await User.create({
       email: ADMIN_EMAIL, fullName: 'Menler Admin', role: 'admin', emailVerified: true,
       passwordHash: await hashPassword(ADMIN_PASSWORD),
     });
-    console.log(`✓ admin created   ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}`);
+    console.log(`✓ admin created   ${ADMIN_EMAIL} (password: LMS_SEED_PASSWORD)`);
   } else {
     console.log(`• admin exists    ${ADMIN_EMAIL} (password left alone)`);
   }
@@ -628,7 +629,7 @@ async function run() {
 
   console.log('\n─────────── logins (all seeded accounts share one password) ───────────\n');
   console.log(`  password:  ${PASSWORD}\n`);
-  console.log(`  admin    ${ADMIN_EMAIL}  (password unchanged: ${ADMIN_PASSWORD})`);
+  console.log(`  admin    ${ADMIN_EMAIL}  (password: LMS_SEED_PASSWORD)`);
   for (const m of mentors) console.log(`  mentor   ${m.email.padEnd(34)} ${m.programs.join(' + ')}`);
   console.log('');
   for (const s of students) console.log(`  student  ${emailFor(s.name).padEnd(34)} ${s.in.map((t) => (t === 'K' ? PROGRAMME_TITLES.kickstarter : PROGRAMME_TITLES.generalist)).join(' + ')}`);

@@ -19,7 +19,11 @@ import { generalistModules } from './curricula.js';
 
 const BASE = process.env.LMS_API || 'http://localhost:4100/api/lms';
 const PASSWORD = process.env.LMS_SEED_TEST_PASSWORD || 'Test@1234';
-const ADMIN = { email: process.env.LMS_SEED_EMAIL || 'admin@menler.in', password: process.env.LMS_SEED_PASSWORD || 'ChangeMe123!' };
+const ADMIN = { email: process.env.LMS_SEED_EMAIL || 'admin@menler.in', password: process.env.LMS_SEED_PASSWORD };
+if (!ADMIN.password) {
+  console.error('Set LMS_SEED_PASSWORD to the admin password of the database under test.');
+  process.exit(1);
+}
 // Everything this script creates is prefixed so the seeded-data counts below can
 // exclude it, and so a re-run without a reseed still reports honestly.
 const FLOW = 'Flow-test';

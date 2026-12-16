@@ -18,7 +18,8 @@ npm install
 cp .env.example .env        # then edit .env
 #   MONGODB_URI  = the SAME connection string as the marketing backend
 #   JWT_SECRET   = any long random string
-npm run seed                # creates admin@menler.in / ChangeMe123! + sample programs
+#   LMS_SEED_PASSWORD = a strong password of your own for the first admin
+npm run seed                # creates admin@menler.in with LMS_SEED_PASSWORD + sample programs
 npm run dev                 # http://localhost:4100
 ```
 

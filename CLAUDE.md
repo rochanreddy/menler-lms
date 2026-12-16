@@ -17,7 +17,7 @@ client/  src/App.jsx · nav.jsx · api.js · styles.css · components/ · pages/
 cd client && npm run build     # vite build — THE build gate for UI work (~13s)
 cd client && npm run dev       # :5174
 cd server && npm run dev       # :4100 (node --watch)
-cd server && npm run seed      # admin@menler.in / ChangeMe123!
+cd server && npm run seed      # admin@menler.in; needs LMS_SEED_PASSWORD in server/.env
 cd server && npm run seed:full # the whole LMS, mid-cohort (see below)
 cd server && node scripts/dedupeCurriculumPdfs.js          # dry run; --apply to collapse
                                # duplicate curriculum PDF blobs (needs CONFIRM_DB to apply)

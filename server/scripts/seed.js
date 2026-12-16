@@ -6,13 +6,15 @@ import { Program } from '../models/Program.js';
 import { hashPassword } from '../utils/password.js';
 
 const ADMIN_EMAIL = process.env.LMS_SEED_EMAIL || 'admin@menler.in';
-const ADMIN_PASSWORD = process.env.LMS_SEED_PASSWORD || 'ChangeMe123!';
+const ADMIN_PASSWORD = process.env.LMS_SEED_PASSWORD;
 
 async function run() {
   await connectDb();
 
   let admin = await User.findOne({ email: ADMIN_EMAIL });
   if (!admin) {
+    // No default: this repo has been public, so a password written here is one anybody has.
+    if (!ADMIN_PASSWORD) throw new Error('Set LMS_SEED_PASSWORD in server/.env to create the first admin.');
     admin = await User.create({
       email: ADMIN_EMAIL,
       passwordHash: await hashPassword(ADMIN_PASSWORD),
@@ -20,7 +22,7 @@ async function run() {
       role: 'admin',
       emailVerified: true,
     });
-    console.log(`✓ Created admin: ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}`);
+    console.log(`✓ Created admin: ${ADMIN_EMAIL} (password: LMS_SEED_PASSWORD)`);
   } else {
     console.log(`• Admin already exists: ${ADMIN_EMAIL}`);
   }

@@ -20,7 +20,8 @@ import { Progress } from '../models/Progress.js';
 
 const PASSWORD = process.env.LMS_SEED_TEST_PASSWORD || 'Test@1234';
 const ADMIN_EMAIL = process.env.LMS_SEED_EMAIL || 'admin@menler.in';
-const ADMIN_PASSWORD = process.env.LMS_SEED_PASSWORD || 'ChangeMe123!';
+// Named, never printed: the sheet this writes is committed.
+const ADMIN_PASSWORD = 'LMS_SEED_PASSWORD` in your `server/.env';
 
 // This database also holds accounts that are NOT part of this fixture: leftovers
 // from the older `seed:demo`, and whoever has actually signed up locally. Mixing

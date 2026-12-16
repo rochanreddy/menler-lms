@@ -15,8 +15,10 @@ import { Alert, Button, Input, Stack, Text } from '../components/ui/index.js';
 // sent with the live database behind it lands in a room real students read.
 // Students are picked to cover chat: three in Kickstarter, one in Generalist,
 // one in both, so two browsers can talk in the same room.
+// The admin's password is whatever LMS_SEED_PASSWORD is in your server/.env, so
+// picking it fills the email only. It is never written down in the repo.
 const DEMOS = [
-  { role: 'Admin', name: 'Menler Admin', email: 'admin@menler.in', password: 'ChangeMe123!' },
+  { role: 'Admin', name: 'Menler Admin', email: 'admin@menler.in', password: '' },
   { role: 'Mentor', name: 'Imran Qureshi', email: 'imran.qureshi@menler.in', password: 'Test@1234' },
   { role: 'Student', name: 'Aarav Sharma', note: 'Kickstarter', email: 'aarav.sharma@student.menler.in', password: 'Test@1234' },
   { role: 'Student', name: 'Ananya Iyer', note: 'Kickstarter', email: 'ananya.iyer@student.menler.in', password: 'Test@1234' },

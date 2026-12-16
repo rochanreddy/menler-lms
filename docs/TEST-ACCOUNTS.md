@@ -11,7 +11,7 @@ _Generated 2026-08-30 09:31 by `node scripts/dumpAccounts.mjs` — regenerate af
 | Who | Password |
 |---|---|
 | Every seeded mentor and student | `Test@1234` |
-| Admin (kept separate, set by `npm run seed`) | `ChangeMe123!` |
+| Admin (kept separate, set by `npm run seed`) | `LMS_SEED_PASSWORD` in your `server/.env` |
 
 The **Name** column in the tables below is a display name, not a credential.
 Every table repeats the password so a row can be read straight across without
@@ -35,7 +35,7 @@ cd server && npm run test:flows # 85 API assertions across all three roles
 
 | Email | Password | Name |
 |---|---|---|
-| `admin@menler.in` | `ChangeMe123!` | Menler Admin |
+| `admin@menler.in` | `LMS_SEED_PASSWORD` in your `server/.env` | Menler Admin |
 
 ## Batches (this fixture)
 
