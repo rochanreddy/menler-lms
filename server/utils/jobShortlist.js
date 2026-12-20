@@ -1,9 +1,9 @@
-// Which 1,000 jobs a Menler student sees, and in what order.
+// Which 2,000 jobs a Menler student sees, and in what order.
 //
 // The feed holds ~35,000 live listings. Skeo shows all of them; Menler shows a
 // shortlist, because a board of 35,000 is a search engine and what a student
 // finishing the AI Generalist or the Kickstarter needs is an editor. Every
-// rule below exists to make the 1,000 the RIGHT 1,000, not a random slice of the
+// rule below exists to make the 2,000 the RIGHT 2,000, not a random slice of the
 // top of an unrelated sort.
 //
 // The pipeline stores four scores on every job (pipeline/ranking.js):
@@ -29,11 +29,18 @@
 // Menler graduate goes into product, founder's office, freelance AI work and
 // AI-heavy marketing and content as often as into an AI engineering title.
 //
-// So the 1,000 are filled lane by lane (LANES below). Each lane has a share of
+// So the board is filled lane by lane (LANES below). Each lane has a share of
 // the board and its own relevance bar, and within a lane the Menler score
 // still decides the order, so the AI-flavoured marketing role still beats the
 // plain one. The lanes are then interleaved, so page one is a cross-section of
 // the board rather than the top of whichever lane scores highest.
+//
+// LEVELS. Above the lanes sits a fixed split by experience level (LEVELS
+// below): internship 23%, entry 24%, mid 26%, senior 27% of the 2,000, asked
+// for directly. Each level is filled lane by lane on its own, so the senior
+// quarter is as much a cross-section as the internship one. A job whose level
+// the pipeline could not read ("unspecified") is not on the board at all, so
+// the level menu adds up to the whole board.
 //
 // Nothing here is recomputed from text. The four scores are stored, so this
 // is one indexed read and some arithmetic, and it can never disagree with the
@@ -54,8 +61,11 @@ export const MENLER_WEIGHTS = {
  *   indiaFit 40       excludes onsite-abroad (12) and visa or clearance gated
  *                     roles (8); keeps India (92), remote that hires from
  *                     India (86) and remote that does not say (48)
- *   achievability 30  excludes senior, lead, principal and 5+ years roles,
- *                     which a six-week programme does not bridge
+ *   achievability 30  excludes senior, lead, principal and 5+ years roles
+ *                     from the INTERNSHIP and ENTRY levels only. Mid and
+ *                     senior roles score low on it by definition, and the
+ *                     board now carries a set share of each (LEVELS), so
+ *                     there the level quota does the work instead.
  */
 export const GATES = {
   minIndiaFit: 40,
@@ -167,8 +177,33 @@ export function displayCompany(job) {
   return isMarketplaceGig(job) ? MARKETPLACES[job.source] : null;
 }
 
-/** How many listings the board ever shows. Fifteen pages of fifty. */
-export const SHORTLIST_SIZE = 1000;
+/** How many listings the board ever shows. Forty pages of fifty. */
+export const SHORTLIST_SIZE = 2000;
+
+/**
+ * The board's split by experience level, in the order the level menu lists
+ * them. Shares sum to 1; on a board of 2,000 that is 460 / 480 / 520 / 540.
+ * laneTargets() turns them into exact counts, so they always add up.
+ *
+ * `unspecified` is deliberately absent: those jobs never reach the board.
+ */
+export const LEVELS = [
+  { key: 'internship', share: 0.23 },
+  { key: 'entry', share: 0.24 },
+  { key: 'mid', share: 0.26 },
+  { key: 'senior', share: 0.27 },
+];
+export const LEVEL_KEYS = LEVELS.map((l) => l.key);
+
+/** Levels the achievability gate does not apply to (see GATES). */
+const UNGATED_LEVELS = ['mid', 'senior'];
+
+/** True when a job's level is on the board and it clears that level's gates. */
+export function passesLevel(job) {
+  if (!LEVEL_KEYS.includes(job.experienceLevel)) return false;
+  if (UNGATED_LEVELS.includes(job.experienceLevel)) return true;
+  return num(job.achievability) >= GATES.minAchievability;
+}
 
 /**
  * At most this many from one employer.
@@ -226,7 +261,7 @@ const isProductRole = (job) =>
  * The board, by kind of job. A job joins the FIRST lane it matches, so a
  * freelance AI gig counts as freelance and an AI product manager as product.
  *
- *   share         its part of the 1,000; the shares sum to 1
+ *   share         its part of each level (LEVELS); the shares sum to 1
  *   minRelevance  its own syllabus bar. 30 for the AI lane, as before. 15 for
  *                 the work the course feeds into, where it means "names an AI
  *                 tool or skill" and keeps the AI-flavoured ones. 10 for sales
@@ -239,7 +274,7 @@ const isProductRole = (job) =>
  *                 and earn TITLE_BOOST inside it
  *
  * A lane short of its share does not leave a hole: curate() fills the rest
- * of the 1,000 from the best jobs left over in any lane.
+ * of that level from the best jobs left over in any lane.
  */
 export const LANES = [
   { key: 'product', label: 'Product', share: 0.08, minRelevance: 0, title: PRODUCT_TITLE, match: isProductRole },
@@ -320,7 +355,8 @@ export function candidateFilter(since) {
     // roughly doubled. The same change took Skeo's board from ~4s to ~80ms.
     isActive: true,
     indiaFit: { $gte: GATES.minIndiaFit },
-    achievability: { $gte: GATES.minAchievability },
+    // Only the four levels the board carries; "unspecified" never shows.
+    experienceLevel: { $in: LEVEL_KEYS },
     $and: [
       // The rolling window, the same one Skeo and the pipeline apply: posted in
       // the last ten days, or first seen then for the rare source with no date.
@@ -333,6 +369,8 @@ export function candidateFilter(since) {
           { title: FOUNDERS_TITLE },
         ],
       },
+      // The achievability gate, for the junior levels only (passesLevel).
+      { $or: [{ achievability: { $gte: GATES.minAchievability } }, { experienceLevel: { $in: UNGATED_LEVELS } }] },
     ],
   };
 }
@@ -407,14 +445,19 @@ export function recencyPoints(job, now = Date.now()) {
 /**
  * Picks the shortlist from the candidates.
  *
- *   1. Each job is put in its lane and has to clear that lane's bar.
- *   2. Each lane takes its best, up to its share of `size`, in lane order:
- *      Menler score, plus TITLE_BOOST for an explicit title, plus recency
- *      points for a fresh posting; newest on a tie.
- *   3. Whatever the lanes left empty - a lane short of jobs - is filled from
- *      the best of the rest, on Menler score plus recency.
- *   4. The lanes are interleaved, so every page is a cross-section.
- *   5. Jobs posted in the last EARLY_DAYS go to the top, so the board opens
+ *   1. Each job is put in its lane and has to clear that lane's bar, and its
+ *      level has to be one the board carries (passesLevel).
+ *   2. The board is split by level (LEVELS). Inside each level, each lane
+ *      takes its best, up to its share of that level, in lane order: Menler
+ *      score, plus TITLE_BOOST for an explicit title, plus recency points for
+ *      a fresh posting; newest on a tie.
+ *   3. A lane short of jobs leaves places in its level; those go to the best
+ *      of the rest of the SAME level, so the level split holds.
+ *   4. Only a level short of jobs altogether lets another level take its
+ *      places, so the board is never left short.
+ *   5. Interleaved twice: inside each lane the levels are spread out, then
+ *      the lanes across the board, so every page is a cross-section of both.
+ *   6. Jobs posted in the last EARLY_DAYS go to the top, so the board opens
  *      on roles a student can still be an early applicant for.
  *
  * Throughout, a duplicate of a job already kept is skipped and an employer
@@ -423,11 +466,13 @@ export function recencyPoints(job, now = Date.now()) {
  */
 export function curate(
   candidates,
-  { size = SHORTLIST_SIZE, perCompany = PER_COMPANY, lanes = LANES, now = Date.now() } = {},
+  { size = SHORTLIST_SIZE, perCompany = PER_COMPANY, lanes = LANES, levels = LEVELS, now = Date.now() } = {},
 ) {
+  const levelKeys = levels.map((l) => l.key);
   const eligible = [];
   for (const job of candidates) {
     if (isExcludedTitle(job.title) || isTopicOnlyTitle(job.title) || isTiedAbroad(job)) continue;
+    if (!levelKeys.includes(job.experienceLevel) || !passesLevel(job)) continue;
     const lane = laneOf(job, lanes);
     if (!passesLane(job, lane)) continue;
     const score = menlerScore(job);
@@ -442,13 +487,14 @@ export function curate(
     });
   }
 
-  const target = laneTargets(size, lanes);
-  const inLane = new Map(lanes.map((lane) => [lane.key, []]));
+  const levelTarget = laneTargets(size, levels);
+  const kept = new Map(levelKeys.map((key) => [key, []]));
   const seen = new Set();
   const perEmployer = new Map();
   let count = 0;
 
   const take = (job) => {
+    if (count >= size) return false;
     const key = sameJobKey(job);
     if (seen.has(key)) return false;
     const employer = employerKey(job);
@@ -456,46 +502,107 @@ export function curate(
     if (used >= perCompany) return false;
     seen.add(key);
     perEmployer.set(employer, used + 1);
-    inLane.get(job.lane).push(job);
+    kept.get(job.experienceLevel).push(job);
     count += 1;
     return true;
   };
 
-  // Each lane to its share.
-  eligible.sort((a, b) => b.laneScore - a.laneScore || newest(b) - newest(a));
-  const leftover = [];
-  for (const job of eligible) {
-    if (count >= size) break;
-    if (inLane.get(job.lane).length >= target.get(job.lane) || !take(job)) leftover.push(job);
+  const byLane = (a, b) => b.laneScore - a.laneScore || newest(b) - newest(a);
+  const byBoard = (a, b) => b.boardScore - a.boardScore || newest(b) - newest(a);
+
+  // Each level, lane by lane, to its share; then the level's own leftovers.
+  const spare = [];
+  for (const level of levelKeys) {
+    const pool = eligible.filter((job) => job.experienceLevel === level).sort(byLane);
+    const want = levelTarget.get(level);
+    const laneTarget = laneTargets(want, lanes);
+    const inLane = new Map(lanes.map((lane) => [lane.key, 0]));
+    const leftover = [];
+    let got = 0;
+    for (const job of pool) {
+      if (got >= want) {
+        leftover.push(job);
+        continue;
+      }
+      if (inLane.get(job.lane) >= laneTarget.get(job.lane) || !take(job)) {
+        leftover.push(job);
+        continue;
+      }
+      inLane.set(job.lane, inLane.get(job.lane) + 1);
+      got += 1;
+    }
+    leftover.sort(byBoard);
+    for (const job of leftover) {
+      if (got >= want) spare.push(job);
+      else if (take(job)) got += 1;
+    }
   }
 
-  // The places a short lane could not fill, to the best of the rest.
-  leftover.sort((a, b) => b.boardScore - a.boardScore || newest(b) - newest(a));
-  for (const job of leftover) {
+  // A level that ran out of jobs: its places to the best of the other levels.
+  spare.sort(byBoard);
+  for (const job of spare) {
     if (count >= size) break;
     take(job);
   }
 
-  // Interleave: each job sits at its relative depth in its own lane, so the
-  // first page holds the top few of every lane in proportion, not the whole
-  // of the strongest one.
-  const placed = [];
-  for (const list of inLane.values()) {
-    list.forEach((job, i) => placed.push({ job, at: (i + 0.5) / list.length }));
+  // Interleave. First inside each lane, so its levels are spread through it
+  // rather than all its internships first; then across the lanes, each job at
+  // its relative depth in its own lane, so the first page holds the top few
+  // of every lane in proportion, not the whole of the strongest one.
+  const lanesOf = new Map(lanes.map((lane) => [lane.key, []]));
+  for (const list of kept.values()) {
+    const groups = new Map();
+    for (const job of list) {
+      if (!groups.has(job.lane)) groups.set(job.lane, []);
+      groups.get(job.lane).push(job);
+    }
+    for (const [lane, group] of groups) {
+      group.sort(byLane);
+      group.forEach((job, i) => lanesOf.get(lane).push({ job, at: (i + 0.5) / group.length }));
+    }
   }
-  placed.sort((a, b) => a.at - b.at || b.job.boardScore - a.job.boardScore);
+  const placed = [];
+  for (const list of lanesOf.values()) {
+    list.sort((a, b) => a.at - b.at || byBoard(a.job, b.job));
+    list.forEach(({ job }, i) => placed.push({ job, at: (i + 0.5) / list.length }));
+  }
+  placed.sort((a, b) => a.at - b.at || byBoard(a.job, b.job));
 
   // Early-applicant jobs lead: today's, then yesterday's, then the day
   // before's, each day in the order above so it is still a cross-section;
-  // then the rest in the order above. Which jobs make the 1,000 does not
-  // change - only that a student opening the board sees first the roles they
-  // can still be among the first to apply for.
+  // then the rest in the order above. Which jobs make the board does not
+  // change - only that a student opening it sees first the roles they can
+  // still be among the first to apply for.
   const ordered = placed.map((p, i) => {
     const age = daysOld(p.job, now);
     return { job: { ...p.job, early: age <= EARLY_DAYS }, day: age <= EARLY_DAYS ? age : EARLY_DAYS + 1, i };
   });
   ordered.sort((a, b) => a.day - b.day || a.i - b.i);
   return ordered.map((o) => o.job);
+}
+
+/**
+ * Makes room for the admin's hand-posted openings, which count toward the
+ * board. Each one takes the place of the last-ordered feed job at its own
+ * level, so posting an internship does not cost the senior quarter a job and
+ * the split holds. One with no level takes the last place on the board.
+ */
+export function makeRoom(feed, manual, size = SHORTLIST_SIZE) {
+  const owed = new Map();
+  for (const job of manual) {
+    const level = LEVEL_KEYS.includes(job.experienceLevel) ? job.experienceLevel : null;
+    owed.set(level, (owed.get(level) || 0) + 1);
+  }
+  const drop = new Set();
+  for (let i = feed.length - 1; i >= 0; i -= 1) {
+    const level = feed[i].experienceLevel;
+    if ((owed.get(level) || 0) > 0) {
+      owed.set(level, owed.get(level) - 1);
+      drop.add(i);
+    }
+  }
+  const kept = feed.filter((_, i) => !drop.has(i));
+  return kept.slice(0, Math.max(size - manual.length, 0));
 }
 
 /**
@@ -527,8 +634,8 @@ export function laneCounts(jobs) {
 }
 
 /**
- * Narrows a list by the board's filters. Runs over the 1,000 in memory rather
- * than in Mongo, because the 1,000 is already in hand and a filter should
+ * Narrows a list by the board's filters. Runs over the 2,000 in memory rather
+ * than in Mongo, because the 2,000 is already in hand and a filter should
  * narrow the shortlist, not re-open the whole feed behind it.
  */
 export function applyFilters(jobs, f) {

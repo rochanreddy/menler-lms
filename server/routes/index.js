@@ -68,7 +68,7 @@ router.use('/lesson-videos', lessonVideoRoutes); // VdoCipher video ↔ lesson, 
 router.use('/playback', playbackRoutes); // the one-device-at-a-time watch lock
 router.use('/support', supportRoutes); // student help desk, answered by the admin
 router.use('/mail', mailRoutes); // admin mail templates + batch-wise scheduled sends
-router.use('/jobs', jobRoutes); // the curated job board: 300 postings, students + admin
+router.use('/jobs', jobRoutes); // the curated job board: 2,000 postings, students + admin
 router.use('/showcases', showcaseRoutes); // Kickstarter students show the cohort what they built
 router.use('/chat', chatRoutes); // batch chat: Ably carries it, this signs the token
 router.use('/specialisations', specialisationRoutes); // the tracks after the Generalist, run by the admin

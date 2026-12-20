@@ -32,6 +32,10 @@ import {
   TITLE_BOOST,
   displayCompany,
   laneTargets,
+  LEVELS,
+  LEVEL_KEYS,
+  passesLevel,
+  makeRoom,
   recencyPoints,
   daysOld,
   isEarly,
@@ -80,7 +84,9 @@ const since = new Date('2026-09-15');
 const f = candidateFilter(since);
 ok(f.indiaFit.$gte === GATES.minIndiaFit, `indiaFit gate at ${GATES.minIndiaFit} (drops onsite-abroad 12 and visa-gated 8, keeps remote-unstated 48)`);
 ok(GATES.minIndiaFit > 12 && GATES.minIndiaFit <= 48, 'the indiaFit gate sits between onsite-abroad and remote-unstated');
-ok(f.achievability.$gte === GATES.minAchievability, `achievability gate at ${GATES.minAchievability}`);
+ok(f.experienceLevel.$in.join() === 'internship,entry,mid,senior', 'only the four levels are read; "unspecified" never is');
+ok(f.$and[2].$or[0].achievability.$gte === GATES.minAchievability && f.$and[2].$or[1].experienceLevel.$in.join() === 'mid,senior',
+  `achievability gate at ${GATES.minAchievability}, for internship and entry only`);
 ok(f.$and[0].$or[0].postedAt.$gte === since && f.$and[0].$or[1].postedAt === null, 'the ten-day window, with the first-seen fallback');
 ok(f.isActive === true, 'withdrawn listings are excluded, by an equality the index can serve');
 ok(f.$and[1].$or[0].relevance.$gte === 10, 'the read is narrowed to relevance 10, the lowest bar a domain lane sets');
@@ -194,9 +200,9 @@ ok(sameJobKey(job({ title: 'AI Intern', company: 'Acme Ltd.' })) === sameJobKey(
   ok(tie[0]?.title === 'Newer AI Engineer', 'on a tie, the newer posting leads');
 }
 {
-  const flood = Array.from({ length: 1200 }, (_, i) => job({ title: `AI Engineer ${i}`, company: `Co ${i}` }));
+  const flood = Array.from({ length: 2500 }, (_, i) => job({ title: `AI Engineer ${i}`, company: `Co ${i}` }));
   ok(curate(flood).length === SHORTLIST_SIZE, `never more than ${SHORTLIST_SIZE}, however many qualify`);
-  ok(SHORTLIST_SIZE === 1000 && SHORTLIST_SIZE / PAGE_SIZE === 20, `${SHORTLIST_SIZE} at ${PAGE_SIZE} a page is twenty pages`);
+  ok(SHORTLIST_SIZE === 2000 && SHORTLIST_SIZE / PAGE_SIZE === 40, `${SHORTLIST_SIZE} at ${PAGE_SIZE} a page is forty pages`);
 }
 ok(curate([job({ title: 'Spanish Search Quality Rater' })]).length === 0, 'an excluded title never reaches the list');
 
@@ -252,7 +258,7 @@ for (const t of ["Kids' Stories & Grammar Worksheets", 'Updating AI Data Pipelin
 
 {
   // A flood of strong AI jobs cannot crowd out the rest.
-  const aiFlood = Array.from({ length: 1200 }, (_, i) => job({ title: `AI Engineer ${i}`, company: `AI Co ${i}`, relevance: 90 }));
+  const aiFlood = Array.from({ length: 2500 }, (_, i) => job({ title: `AI Engineer ${i}`, company: `AI Co ${i}`, relevance: 90 }));
   const pms = Array.from({ length: 10 }, (_, i) =>
     job({ title: `Associate Product Manager ${i}`, company: `PM Co ${i}`, domain: 'product', relevance: 0, matchedSkills: [] }));
   const list = curate([...aiFlood, ...pms]);
@@ -268,8 +274,8 @@ for (const t of ["Kids' Stories & Grammar Worksheets", 'Updating AI Data Pipelin
   // Each lane stops at its share when every lane has plenty.
   const pool = [];
   for (const l of LANES) {
-    for (let i = 0; i < 300; i++) {
-      const base = { title: `${l.label} Associate ${i}`, company: `${l.key} ${i}`, relevance: 40 };
+    for (let i = 0; i < 1200; i++) {
+      const base = { title: `${l.label} Associate ${i}`, company: `${l.key} ${i}`, relevance: 40, experienceLevel: LEVEL_KEYS[i % 4] };
       if (l.key === 'product') pool.push(job({ ...base, title: `Product Manager ${i}`, domain: 'product' }));
       else if (l.key === 'founders-office') pool.push(job({ ...base, title: `Founder's Office Intern ${i}`, domain: 'founders-office' }));
       else if (l.key === 'freelance') pool.push(job({ ...base, title: `Freelance Designer ${i}`, workType: 'freelance', domain: 'design' }));
@@ -278,11 +284,17 @@ for (const t of ["Kids' Stories & Grammar Worksheets", 'Updating AI Data Pipelin
     }
   }
   const list = curate(pool);
-  const counts = laneCounts(list);
-  const targets = laneTargets(SHORTLIST_SIZE);
-  ok([...targets.values()].reduce((a, b) => a + b, 0) === SHORTLIST_SIZE, 'the lane targets add up to the board exactly');
-  ok(LANES.every((l) => counts[l.key] === targets.get(l.key)),
-    `every lane gets exactly its share (${LANES.map((l) => `${l.key} ${counts[l.key]}`).join(', ')})`);
+  const levelTargets = laneTargets(SHORTLIST_SIZE, LEVELS);
+  ok(LEVEL_KEYS.map((k) => levelTargets.get(k)).join() === '460,480,520,540', 'levels split 23/24/26/27 of 2,000: 460, 480, 520, 540');
+  ok(LEVEL_KEYS.every((k) => list.filter((j) => j.experienceLevel === k).length === levelTargets.get(k)),
+    'every level gets exactly its share');
+  for (const k of LEVEL_KEYS) {
+    const want = levelTargets.get(k);
+    const targets = laneTargets(want);
+    const counts = laneCounts(list.filter((j) => j.experienceLevel === k));
+    ok([...targets.values()].reduce((a, b) => a + b, 0) === want && LANES.every((l) => counts[l.key] === targets.get(l.key)),
+      `inside ${k}, every lane gets exactly its share (${LANES.map((l) => `${l.key} ${counts[l.key]}`).join(', ')})`);
+  }
 
   // Interleaved: the first page is a cross-section, not the top of one lane.
   const firstPage = new Set(list.slice(0, PAGE_SIZE).map((j) => j.lane));
@@ -345,6 +357,32 @@ for (const t of ["Kids' Stories & Grammar Worksheets", 'Updating AI Data Pipelin
   ok(cut.every((j) => j.title.match(/\d+$/)[0] % 2 === 0), 'with equal fit, a short board keeps the fresh ones');
 }
 
+// ── levels ──────────────────────────────────────────────────────────────────
+{
+  ok(LEVELS.reduce((a, l) => a + l.share, 0) > 0.9999 && LEVELS.reduce((a, l) => a + l.share, 0) < 1.0001, 'level shares sum to 1');
+  ok(!passesLevel(job({ experienceLevel: 'unspecified' })) && !passesLevel(job({ experienceLevel: undefined })),
+    'a job with no level is never on the board');
+  ok(!passesLevel(job({ experienceLevel: 'entry', achievability: 20 })), 'entry still needs achievability 30');
+  ok(passesLevel(job({ experienceLevel: 'senior', achievability: 5 })) && passesLevel(job({ experienceLevel: 'mid', achievability: 0 })),
+    'mid and senior do not: the level quota does that work');
+  ok(curate([job({ title: 'AI Engineer', experienceLevel: 'unspecified' })]).length === 0, 'curate drops an unspecified job');
+
+  // A level short of jobs gives its places to the others, so the board is full.
+  const pool = Array.from({ length: 2600 }, (_, i) =>
+    job({ title: `AI Engineer ${i}`, company: `Co ${i}`, experienceLevel: ['internship', 'entry', 'mid'][i % 3] }));
+  const list = curate([...pool, job({ title: 'Senior AI Engineer', company: 'S', experienceLevel: 'senior' })]);
+  ok(list.length === SHORTLIST_SIZE && list.filter((j) => j.experienceLevel === 'senior').length === 1,
+    'one senior job leaves 539 places, and the other levels fill them');
+
+  // Hand-posted openings take a place at their own level.
+  const feed = ['internship', 'entry', 'mid', 'senior', 'internship', 'senior'].map((lv, i) =>
+    ({ title: `F${i}`, experienceLevel: lv }));
+  const room = makeRoom(feed, [{ experienceLevel: 'senior' }, { experienceLevel: 'internship' }], 6);
+  ok(room.map((j) => j.title).join() === 'F0,F1,F2,F3', "each opening replaces the last feed job at its own level");
+  const room2 = makeRoom(feed, [{ experienceLevel: 'unspecified' }], 6);
+  ok(room2.map((j) => j.title).join() === 'F0,F1,F2,F3,F4', 'one with no level takes the last place');
+}
+
 // ── early applicants first ──────────────────────────────────────────────────
 // Asked for directly: jobs posted yesterday and the day before lead the
 // board, because a student is likelier to apply when they can be early.
@@ -376,7 +414,7 @@ for (const t of ["Kids' Stories & Grammar Worksheets", 'Updating AI Data Pipelin
   ok(list.filter((j) => j.early).length === 2, 'each job carries whether it is early');
 }
 
-// ── filters narrow within the 1,000 ───────────────────────────────────────────
+// ── filters narrow within the 2,000 ───────────────────────────────────────────
 {
   const list = [
     job({ title: 'A', domain: 'ai-ml', country: 'India', isRemote: false }),

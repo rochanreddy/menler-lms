@@ -20,6 +20,7 @@ import {
   applyFilters,
   facetCounts,
   displayCompany,
+  makeRoom,
 } from '../utils/jobShortlist.js';
 
 const router = Router();
@@ -27,9 +28,10 @@ const router = Router();
 // The job board: Students and admins. Mentors get no tab - they are not job
 // hunting, and a board a student reads is not one a mentor needs to police.
 //
-// Not the whole feed. utils/jobShortlist.js picks the 1,000 postings that best
-// fit what Menler teaches, lane by lane, and the board is those 1,000 - twenty
-// pages of fifty - with every filter narrowing within them rather than
+// Not the whole feed. utils/jobShortlist.js picks the 2,000 postings that best
+// fit what Menler teaches, split by level (internship 23%, entry 24%, mid 26%,
+// senior 27%) and lane by lane inside each, and the board is those 2,000 -
+// forty pages of fifty - with every filter narrowing within them rather than
 // reaching back into the 35,000 behind. See that file for how they are chosen.
 
 /** A job shows for its first FRESH_DAYS days. Mirrors the pipeline and Skeo. */
@@ -138,7 +140,7 @@ const shapeScraped = (job) => ({
   workType: job.workType || 'unspecified',
   experienceLevel: job.experienceLevel || 'unspecified',
   postedAt: job.postedAt || job.fetchedAt || null,
-  // Why it made the 1,000 - "internship · Bengaluru · direct apply · matches
+  // Why it made the 2,000 - "internship · Bengaluru · direct apply · matches
   // claude". Without it a curated list looks like an arbitrary one.
   reasons: job.rankReasons?.length ? job.rankReasons : job.matchedSkills || [],
   description: '',
@@ -169,7 +171,8 @@ router.get('/', requireAuth, requireRole('student', 'admin'), async (req, res) =
 
   // The team's own postings lead. There are a handful of them, and they are
   // the ones somebody chose to put in front of these particular students. They
-  // count toward the 1,000, so the board never grows past it.
+  // count toward the 2,000, so the board never grows past it, and each takes a
+  // place at its own level (makeRoom), so the level split holds.
   const manualRows = await JobPosting.find({ postedAt: { $gte: freshSince() } })
     .sort({ postedAt: -1 })
     .limit(50)
@@ -181,7 +184,7 @@ router.get('/', requireAuth, requireRole('student', 'admin'), async (req, res) =
   try {
     const shortlist = await loadShortlist();
     if (shortlist === null) feedAvailable = false;
-    else feed = shortlist.slice(0, Math.max(SHORTLIST_SIZE - manual.length, 0)).map(shapeScraped);
+    else feed = makeRoom(shortlist, manual, SHORTLIST_SIZE).map(shapeScraped);
   } catch (err) {
     // The feed is on another cluster. If it is unreachable the board still
     // shows what the LMS holds, and says why it looks thin.

@@ -38,7 +38,7 @@ const Support = lazy(() => import('./pages/Support.jsx'));
 const AdminSupport = lazy(() => import('./pages/admin/Support.jsx'));
 const AdminMail = lazy(() => import('./pages/admin/Mail.jsx'));
 const AdminCertificates = lazy(() => import('./pages/admin/Certificates.jsx'));
-// Shared by students and admins: the same 300-job shortlist for both, and the
+// Shared by students and admins: the same 2,000-job shortlist for both, and the
 // admin alone can post and remove an opening. Mentors have no tab.
 const Jobs = lazy(() => import('./pages/Jobs.jsx'));
 // Batch chat, carried by Ably (see server/routes/chat.js). Everyone in a

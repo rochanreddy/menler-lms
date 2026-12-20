@@ -1114,11 +1114,18 @@ openings live in `lms_job_postings` instead, so a bug here cannot damage data
 Skeo also reads. Unset, the tab shows hand-posted openings and says the feed
 is not connected; nothing else is affected.
 
-**It is 1,000 jobs, not the feed.** The feed holds ~35,000 live listings; Skeo
-shows all of them. Menler shows the 1,000 that best fit what it teaches, fifty
-a page, and every filter narrows *within* the 1,000 rather than reaching back
+**It is 2,000 jobs, not the feed.** The feed holds ~35,000 live listings; Skeo
+shows all of them. Menler shows the 2,000 that best fit what it teaches, fifty
+a page, and every filter narrows *within* the 2,000 rather than reaching back
 into the rest. [utils/jobShortlist.js](server/utils/jobShortlist.js) picks them:
 
+- **Split by level first.** `LEVELS`: internship 23%, entry 24%, mid 26%,
+  senior 27% — 460 / 480 / 520 / 540, exact. A job whose level is
+  `unspecified` is never on the board, so the level menu adds up to 2,000.
+  Each level is filled lane by lane on its own (below). A lane short of jobs
+  gives its places to the rest of the same level; only a level short of jobs
+  altogether gives places to other levels. Hand-posted openings take the place
+  of the last feed job at their own level (`makeRoom`), so the split holds.
 - **Syllabus first.** The pipeline stores four scores per job. Skeo sorts on
   its rankScore, which weights relevance last (0.12) and so ranks an
   entry-level customer-service walk-in above an AI automation role. Menler
@@ -1128,7 +1135,7 @@ into the rest. [utils/jobShortlist.js](server/utils/jobShortlist.js) picks them:
   came out nearly all AI and ML: the syllabus vocabulary is AI vocabulary, so
   a product manager or a founder's office intern scores low however good a
   first job it is (4 and 18 cleared the gate, against 539 AI roles). Now each
-  kind of job has a lane (`LANES`) with a share of the 1,000 and its own
+  kind of job has a lane (`LANES`) with a share of each level and its own
   relevance bar: AI 30% at relevance 30 plus a matched term, freelance 15%,
   product and founder's office 8% each with no bar (their titles decide),
   then full stack, data, design, marketing, content at 15 and sales and
@@ -1137,8 +1144,9 @@ into the rest. [utils/jobShortlist.js](server/utils/jobShortlist.js) picks them:
   ("Founder's Office Intern", "Associate Product Manager") gets +15. A lane
   short of its share is topped up from the best of the rest, and the lanes
   are interleaved so page one is a cross-section, not the top of one lane.
-- **Gates, then exclusions.** indiaFit ≥ 40 and achievability ≥ 30 for every
-  lane. Then out go titles needing a foreign language ("Spanish Search
+- **Gates, then exclusions.** indiaFit ≥ 40 for every job; achievability ≥ 30
+  for internship and entry only (mid and senior score low on it by definition,
+  and their quota does the work). Then out go titles needing a foreign language ("Spanish Search
   Quality Rater"), senior titles the score missed ("AVP", "Director", "Head
   of"), adult, betting and deepfake gigs, titles that are only a
   topic ("generative AI"), and non-Indian roles whose location names a place
@@ -1156,14 +1164,15 @@ into the rest. [utils/jobShortlist.js](server/utils/jobShortlist.js) picks them:
   so each gig is its own employer, carries no penalty, and its card says
   "Client on Freelancer.com". Without that, 3,000 gigs shared five slots.
 
-Measured after all of it (7 Nov 2026, from 10,541 candidates): 839 of 1,000
-in India, 151 freelance, 745 employers, AI 300 of 1,000, 252 early-applicant
-jobs leading the board. `npm run test:jobs` covers every
+Measured after all of it (20 Dec 2026, from 22,685 candidates): 2,000 exactly at
+460 / 480 / 520 / 540, 1,925 in India, 1,556 employers, AI 437, 741
+early-applicant jobs leading the board. Freelance fell to 77 (from 151 on the
+old 1,000): most gigs carry no level, and unspecified is off the board. `npm run test:jobs` covers every
 rule without a network or database.
 
 The shortlist is cached for ten minutes: the feed changes once a day, and a
-student paging through twenty pages should see one consistent list. The admin's
-hand-posted openings lead page one and **count toward the 1,000**. Each card
+student paging through forty pages should see one consistent list. The admin's
+hand-posted openings lead page one and **count toward the 2,000**. Each card
 says why it made the list (`rankReasons`), and its Apply button is the
 card's `row-link`, so the whole card opens the posting. Only http(s) is ever
 rendered as an href or an `<img src>`, and `POST /jobs` refuses any other
