@@ -1,0 +1,37 @@
+file_name,class_label,what_it_shows,use,where_to_get_it
+photo_01.jpg,Bedroom,bright double room with a made bed,training set,"free-licence photo of: bedroom interior/exterior, bright double room with a made bed"
+photo_02.jpg,Bedroom,family room with two beds,training set,"free-licence photo of: bedroom interior/exterior, family room with two beds"
+photo_03.jpg,Bedroom,room with a window and mountain view,training set,"free-licence photo of: bedroom interior/exterior, room with a window and mountain view"
+photo_04.jpg,Bedroom,room with wooden furniture and a rug,training set,"free-licence photo of: bedroom interior/exterior, room with wooden furniture and a rug"
+photo_05.jpg,Bedroom,room with a ceiling fan and bedside lamp,training set,"free-licence photo of: bedroom interior/exterior, room with a ceiling fan and bedside lamp"
+photo_06.jpg,Bedroom,"unmade bed, creased sheets",training set,"free-licence photo of: bedroom interior/exterior, unmade bed, creased sheets"
+photo_07.jpg,Bedroom,small room with a single bed,training set,"free-licence photo of: bedroom interior/exterior, small room with a single bed"
+photo_08.jpg,Bedroom,room with a balcony door,training set,"free-licence photo of: bedroom interior/exterior, room with a balcony door"
+photo_09.jpg,Bedroom,room with a wardrobe and mirror,training set,"free-licence photo of: bedroom interior/exterior, room with a wardrobe and mirror"
+photo_10.jpg,Bedroom,room with a wall heater,training set,"free-licence photo of: bedroom interior/exterior, room with a wall heater"
+photo_11.jpg,Bathroom,clean tiled bathroom with a shower,training set,"free-licence photo of: bathroom interior/exterior, clean tiled bathroom with a shower"
+photo_12.jpg,Bathroom,bathroom with a geyser on the wall,training set,"free-licence photo of: bathroom interior/exterior, bathroom with a geyser on the wall"
+photo_13.jpg,Bathroom,bathroom with a bucket and mug,training set,"free-licence photo of: bathroom interior/exterior, bathroom with a bucket and mug"
+photo_14.jpg,Bathroom,bathroom with a washbasin and mirror,training set,"free-licence photo of: bathroom interior/exterior, bathroom with a washbasin and mirror"
+photo_15.jpg,Bathroom,dim bathroom with a stained basin,training set,"free-licence photo of: bathroom interior/exterior, dim bathroom with a stained basin"
+photo_16.jpg,Bathroom,bathroom with a western toilet,training set,"free-licence photo of: bathroom interior/exterior, bathroom with a western toilet"
+photo_17.jpg,Bathroom,bathroom with towels folded,training set,"free-licence photo of: bathroom interior/exterior, bathroom with towels folded"
+photo_18.jpg,Bathroom,bathroom with a handheld shower,training set,"free-licence photo of: bathroom interior/exterior, bathroom with a handheld shower"
+photo_19.jpg,Bathroom,narrow bathroom with a window,training set,"free-licence photo of: bathroom interior/exterior, narrow bathroom with a window"
+photo_20.jpg,Bathroom,bathroom with a wet floor,training set,"free-licence photo of: bathroom interior/exterior, bathroom with a wet floor"
+photo_21.jpg,Outdoor/Common,verandah with two cane chairs,training set,"free-licence photo of: outdoor/common interior/exterior, verandah with two cane chairs"
+photo_22.jpg,Outdoor/Common,courtyard with plants,training set,"free-licence photo of: outdoor/common interior/exterior, courtyard with plants"
+photo_23.jpg,Outdoor/Common,terrace with a view,training set,"free-licence photo of: outdoor/common interior/exterior, terrace with a view"
+photo_24.jpg,Outdoor/Common,dining area with a long table,training set,"free-licence photo of: outdoor/common interior/exterior, dining area with a long table"
+photo_25.jpg,Outdoor/Common,garden with a bonfire pit,training set,"free-licence photo of: outdoor/common interior/exterior, garden with a bonfire pit"
+photo_26.jpg,Outdoor/Common,porch with a swing,training set,"free-licence photo of: outdoor/common interior/exterior, porch with a swing"
+photo_27.jpg,Outdoor/Common,common room with a sofa,training set,"free-licence photo of: outdoor/common interior/exterior, common room with a sofa"
+photo_28.jpg,Outdoor/Common,entrance gate and signboard,training set,"free-licence photo of: outdoor/common interior/exterior, entrance gate and signboard"
+photo_29.jpg,Outdoor/Common,parking area,training set,"free-licence photo of: outdoor/common interior/exterior, parking area"
+photo_30.jpg,Outdoor/Common,kitchen garden,training set,"free-licence photo of: outdoor/common interior/exterior, kitchen garden"
+test_01.jpg,(hidden),guest room with twin beds,test set (do not label in Teachable Machine),free-licence photo of: guest room with twin beds
+test_02.jpg,(hidden),bathroom with a rain shower,test set (do not label in Teachable Machine),free-licence photo of: bathroom with a rain shower
+test_03.jpg,(hidden),stone steps and garden path,test set (do not label in Teachable Machine),free-licence photo of: stone steps and garden path
+test_04.jpg,(hidden),room with a hammock on the balcony,test set (do not label in Teachable Machine),free-licence photo of: room with a hammock on the balcony
+test_05.jpg,(hidden),bathroom with a copper basin,test set (do not label in Teachable Machine),free-licence photo of: bathroom with a copper basin
+test_06.jpg,(hidden),hammock under a tree,test set (do not label in Teachable Machine),free-licence photo of: hammock under a tree

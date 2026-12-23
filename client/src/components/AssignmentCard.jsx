@@ -6,6 +6,7 @@ import LineIcon from './LineIcon.jsx';
 import LessonIcon from './LessonIcon.jsx';
 import FileViewer from './FileViewer.jsx';
 import ReadingPicker, { openOutside, opensInReader } from './ReadingPicker.jsx';
+import ResourceFolder from './ResourceFolder.jsx';
 import { materialLabels, countLabel } from '../features.js';
 import { CheckBadge, SubmissionCheckPanel } from './SubmissionCheck.jsx';
 import { loadStudentGrades } from '../nav.jsx';
@@ -78,6 +79,7 @@ export default function AssignmentCard({ a, onChange, onSubmissionChange, defaul
   // spot instead of going back into Learning → Content to find the lesson.
   const [viewer, setViewer] = useState(null);
   const [picker, setPicker] = useState(null);
+  const [folder, setFolder] = useState(false);
   const [driveLink, setDriveLink] = useState(sub?.driveLink || '');
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -126,15 +128,18 @@ export default function AssignmentCard({ a, onChange, onSubmissionChange, defaul
 
   // Same two chips as the lesson in Learning, same words, same reader — a
   // project's are called a project's. The solution chip carries the slot
-  // first and then anything a mentor pushed onto the same node, deduped on
-  // url; one item opens straight away, several open the list.
+  // first and then any notes a mentor pushed onto the same node, deduped on
+  // url; one item opens straight away, several open the list. Resources (the
+  // data to work on, templates) are not a solution: they get their own folder.
   const L = materialLabels(a.type === 'project' ? 'project' : 'assignment');
   const solutions = [];
+  const resources = [];
   const seen = new Set();
   for (const it of [{ url: a.solutionUrl, name: L.notes }, ...(a.materials || [])]) {
     if (!it.url || seen.has(it.url)) continue;
     seen.add(it.url);
-    solutions.push({ url: it.url, name: it.name || L.notes, from: a.title, kind: it.kind === 'resource' ? 'resource' : 'notes' });
+    if (it.kind === 'resource') { resources.push({ ...it, name: it.name || 'Resource' }); continue; }
+    solutions.push({ url: it.url, name: it.name || L.notes, from: a.title, kind: 'notes' });
   }
   const openSolution = (it) => {
     setPicker(null);
@@ -168,6 +173,12 @@ export default function AssignmentCard({ a, onChange, onSubmissionChange, defaul
         <LineIcon name="slides" size={14} /> {solutions.length === 0 ? L.noNotes : solutions.length === 1 ? L.notes : countLabel(solutions.length, L.notesMany)}
         {solutions.length > 1 && <span className="rchip-caret" aria-hidden="true"><LineIcon name="chevron" size={12} /></span>}
       </button>
+      {/* Only where there is something in it: most work has no data pack. */}
+      {resources.length > 0 && (
+        <button type="button" className="wchip" onClick={() => setFolder(true)}>
+          <LineIcon name="folder" size={14} /> Resources
+        </button>
+      )}
     </div>
   );
 
@@ -338,6 +349,14 @@ export default function AssignmentCard({ a, onChange, onSubmissionChange, defaul
         </div>
       )}
       {picker && <ReadingPicker title={a.title} items={solutions} label={L.notes} onOpen={openSolution} onClose={() => setPicker(null)} />}
+      {folder && (
+        <ResourceFolder
+          title={a.title}
+          items={resources}
+          onOpen={(it) => { setFolder(false); setViewer({ label: 'Resources', subtitle: it.name, url: it.url }); }}
+          onClose={() => setFolder(false)}
+        />
+      )}
       {viewer && <FileViewer {...viewer} onClose={() => setViewer(null)} />}
     </div>
   );

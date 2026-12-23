@@ -37,7 +37,7 @@ const firstOf = (nodes, field) => nodes.map((n) => n[field]).find(Boolean) || ''
 
 // Only what the chip needs. A material carries an uploader and a timestamp
 // that are nobody's business on this screen.
-const plain = (m) => ({ url: m.url, name: m.name || '', kind: m.kind === 'resource' ? 'resource' : 'notes' });
+const plain = (m) => ({ url: m.url, name: m.name || '', kind: m.kind === 'resource' ? 'resource' : 'notes', ...(m.folder ? { folder: m.folder } : {}) });
 
 /**
  * title → { briefUrl, solutionUrl, materials } for every chapter and lesson in

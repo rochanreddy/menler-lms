@@ -23,6 +23,10 @@
 // summary sheet's "What can be uploaded to showcase" column, which asked for
 // things no brief mentions and left out things every brief does.
 
+import path from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 export const GENERALIST_V2 = 'generalist-v2';
 
 export const V2_WEEKS = {
@@ -86,6 +90,28 @@ const ITEMS = [
 ];
 
 const DIR = 'generalist-v2';
+const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/curriculum-pdfs');
+
+/**
+ * The data pack behind the card's Resources folder: whatever sits in
+ * assets/curriculum-pdfs/generalist-v2/resources/<code>, subfolders included.
+ * Files at the top (START_HERE) come first. No folder, no resources.
+ */
+function resourcesOf(code) {
+  const root = `${DIR}/resources/${code}`;
+  if (!existsSync(path.join(ASSETS, root))) return [];
+  const walk = (folder) => {
+    const entries = readdirSync(path.join(ASSETS, root, folder), { withFileTypes: true })
+      .filter((e) => !e.name.startsWith('.'))
+      .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+    const at = (name) => (folder ? `${folder}/${name}` : name);
+    return [
+      ...entries.filter((e) => e.isFile()).map((e) => ({ file: `${root}/${at(e.name)}`, name: e.name, folder })),
+      ...entries.filter((e) => e.isDirectory()).flatMap((e) => walk(at(e.name))),
+    ];
+  };
+  return walk('');
+}
 
 // The four projects (Menler-Fellowship-Projects.pdf): one per assignment it
 // builds on, each with its own brief and solution book.
@@ -175,7 +201,7 @@ const WEEKLY = ITEMS.map((it) => ({
   allowHtml: false,
   brief: `${DIR}/Menler-Fellowship-${it.slug}-Assignment.pdf`,
   solution: `${DIR}/Menler-Fellowship-${it.slug}-Solution-Book.pdf`,
-  starters: [],
+  starters: resourcesOf(it.code),
   effort: it.effort,
 }));
 
@@ -216,7 +242,7 @@ const PROJECT_ROWS = PROJECTS.map((p) => ({
   allowHtml: false,
   brief: `${DIR}/Menler-Fellowship-${p.slug}-Project-Brief.pdf`,
   solution: `${DIR}/Menler-Fellowship-${p.slug}-Solution-Book.pdf`,
-  starters: [],
+  starters: resourcesOf(p.code),
   effort: p.effort,
 }));
 

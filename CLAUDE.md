@@ -73,6 +73,12 @@ cd server && node scripts/applyWorkSet.js "AI Kickstarter · Nov 2026"   # dry r
                                # own brief/solution/starter files, the curriculum's old
                                # rows removed unless someone submitted against them.
                                # Idempotent (needs CONFIRM_DB to apply).
+cd server && node scripts/addWorkResources.js             # dry run; --apply to write
+                               # puts the work sets' resources (data packs,
+                               # templates) on the batches already on a set.
+                               # Touches Assignment.materials only, never a card's
+                               # text or dates; name a batch to limit it.
+                               # Idempotent (needs CONFIRM_DB to apply).
 cd server && node scripts/kickstarterV3Docs.mjs           # rebuilds the 24 v3 PDFs and
                                # 6 starter files into assets/curriculum-pdfs/kickstarter-v3
                                # with local Edge/Chrome; fails on any page that overflows.
@@ -412,6 +418,14 @@ on it and new Generalist intakes default to it; Sept 2026 is untouched.
   `curriculumFilesFor()` in workMaterials.js).
 - **A1–A6 ship their PDFs too**, in the same folder. `deliverables` is each
   brief's "What to submit" box, and has to stay so: the rubric marks against it.
+- **Resources are a folder.** The data packs (A1–A6, P2) live in
+  `assets/curriculum-pdfs/generalist-v2/resources/<code>`, read off disk with
+  their subfolders (`Assignment.materials[].folder`), so adding a file there is
+  the whole change. The card shows a **Resources** chip beside the solution,
+  only where there is something in it
+  ([ResourceFolder](client/src/components/ResourceFolder.jsx)), with one button
+  that zips the folder in the browser. Every `kind: resource` material goes
+  there, on Kickstarter cards too; the solution chip keeps notes only.
 - **Every new batch gets its programme's set.** `POST /batches` (the admin page)
   applies `DEFAULT_WORK_SET` as `createBatches.js` does. Jan 2027 was made on that
   page before this and opened with no work at all.

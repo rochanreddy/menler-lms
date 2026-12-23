@@ -1,0 +1,91 @@
+order_id,order_date,customer,channel,sku,qty,unit_price,line_total
+O-1030,1 Mar,Uma B.,web,CHAI-500,2,320,640
+O-1031,1 Mar,Kiran B.,web,GIFTBOX-3,1,1150,1150
+O-1032,1 Mar,Bhavna R.,marketplace,CHAI-500,1,320,320
+O-1033,1 Mar,"Teacup Lane, Bengaluru",cafe,CHAI-250,20,180,3600
+O-1034,1 Mar,"The Steam Room, Chennai",cafe,CHAI-1KG,10,600,6000
+O-1035,1 Mar,"Slow Sip, Coimbatore",cafe,CHAI-1KG,10,600,6000
+O-1036,1 Mar,"Cafe Aroma, Pune",cafe,CHAI-250,24,180,4320
+O-1037,2 Mar,"Blue Pot Cafe, Goa",cafe,CHAI-250,30,180,5400
+O-1038,2 Mar,Isha G.,web,CHAI-250,2,180,360
+O-1039,2 Mar,Farhan N.,web,GIFTBOX-3,3,1150,3450
+O-1040,2 Mar,Sneha B.,web,SAMPLER-5,1,499,499
+O-1041,3 Mar,Whitefield Cafes,cafe,CHAI-250,40,180,7200
+O-1042,3 Mar,"Cafe Aroma, Pune",cafe,CHAI-500,25,320,8000
+O-1042,3 Mar,"Cafe Aroma, Pune",cafe,CHAI-500,25,320,8000
+O-1043,3 Mar,"Blue Pot Cafe, Goa",cafe,CHAI-500,40,320,12800
+O-1044,3 Mar,"Monsoon Mug, Mangaluru",cafe,CHAI-500,40,320,12800
+O-1045,3 Mar,"The Steam Room, Chennai",cafe,CHAI-250,24,180,4320
+O-1046,3 Mar,Omkar M.,web,CHAI-1KG,2,600,1200
+O-1047,3 Mar,Whitefield Cafes,cafe,CHAI-500,40,320,12800
+O-1048,3 Mar,Zoya M.,web,DARJ-100,1,450,450
+O-1049,4 Mar,Arjun C.,web,DARJ-100,2,450,900
+O-1050,4 Mar,"Corner Cup, Hyderabad",cafe,CHAI-1KG,15,600,9000
+O-1051,4 Mar,"Slow Sip, Coimbatore",cafe,CHAI-1KG,20,600,12000
+O-1052,4 Mar,"Leaf & Ladle, Mysuru",cafe,CHAI-250,20,180,3600
+O-1053,4 Mar,"Cafe Aroma, Pune",cafe,CHAI-1KG,10,600,6000
+O-1054,5 Mar,"Monsoon Mug, Mangaluru",cafe,CHAI-500,40,320,12800
+O-1055,5 Mar,Kiran A.,web,DARJ-100,3,450,1350
+O-1056,5 Mar,Tarun D.,marketplace,CHAI-1KG,1,600,600
+O-1057,5 Mar,"Brew & Bound, Kochi",cafe,CHAI-250,30,180,5400
+O-1058,5 Mar,"Monsoon Mug, Mangaluru",cafe,CHAI-500,36,320,11520
+O-1059,5 Mar,Rahul K.,web,DARJ-100,2,450,900
+O-1060,6 Mar,Rahul K.,marketplace,DARJ-100,4,450,1800
+O-1061,6 Mar,"The Steam Room, Chennai",cafe,CHAI-500,36,320,11520
+O-1062,6 Mar,Gauri J.,web,CHAI-500,1,320,320
+O-1063,6 Mar,Harsh L.,web,GIFTBOX-3,1,1150,1150
+O-1064,6 Mar,Kiran M.,web,DARJ-100,2,450,900
+O-1065,7 Mar,Tarun B.,marketplace,SAMPLER-5,3,499,1497
+O-1066,7 Mar,"Blue Pot Cafe, Goa",cafe,CHAI-1KG,20,600,12000
+O-1067,7 Mar,"Blue Pot Cafe, Goa",cafe,CHAI-250,36,180,6480
+O-1068,7 Mar,Nisha G.,web,CHAI-250,1,180,180
+O-1069,7 Mar,Chetan A.,web,GIFTBOX-3,1,1150,1150
+O-1070,7 Mar,"Corner Cup, Hyderabad",cafe,CHAI-1KG,10,600,6000
+O-1071,8 Mar,"Slow Sip, Coimbatore",cafe,CHAI-250,24,180,4320
+O-1072,8 Mar,"Corner Cup, Hyderabad",cafe,CHAI-1KG,15,600,9000
+O-1073,8 Mar,Whitefield Cafes,cafe,CHAI-500,20,320,6400
+O-1074,8 Mar,Omkar L.,marketplace,DARJ-100,2,450,900
+O-1075,8 Mar,Jai K.,web,CHAI-250,3,180,540
+O-1076,9 Mar,"Teacup Lane, Bengaluru",cafe,CHAI-1KG,12,600,7200
+O-1077,9 Mar,Deepa A.,web,GIFTBOX-3,1,1150,1150
+O-1078,9 Mar,"Leaf & Ladle, Mysuru",cafe,CHAI-500,20,320,6400
+O-1079,9 Mar,"The Steam Room, Chennai",cafe,CHAI-250,30,180,5400
+O-1080,9 Mar,"The Steam Room, Chennai",cafe,CHAI-1KG,15,600,9000
+O-1081,9 Mar,"Blue Pot Cafe, Goa",cafe,CHAI-250,24,180,4320
+O-1082,10 Mar,"Teacup Lane, Bengaluru",cafe,CHAI-250,24,180,4320
+O-1083,10 Mar,"Cafe Aroma, Pune",cafe,CHAI-1KG,10,600,6000
+O-1084,10 Mar,"The Steam Room, Chennai",cafe,CHAI-500,30,320,9600
+O-1085,10 Mar,"Corner Cup, Hyderabad",cafe,CHAI-500,36,320,11520
+O-1086,10 Mar,Gauri D.,marketplace,CHAI-1KG,1,600,600
+O-1087,11 Mar,Farhan T.,web,CHAI-500,1,320,320
+O-1088,11 Mar,"Monsoon Mug, Mangaluru",cafe,CHAI-1KG,10,600,6000
+O-1089,11 Mar,Uma C.,marketplace,CHAI-1KG,4,600,2400
+O-1090,11 Mar,Wasim H.,marketplace,CHAI-250,2,180,360
+O-1091,11 Mar,"Corner Cup, Hyderabad",cafe,CHAI-250,36,180,6480
+O-1092,11 Mar,Nisha P.,web,SAMPLER-5,2,499,998
+O-1093,12 Mar,"Brew & Bound, Kochi",cafe,CHAI-250,24,180,4320
+O-1094,12 Mar,Sneha S.,marketplace,CHAI-250,1,180,180
+O-1095,12 Mar,Tarun T.,marketplace,CHAI-500,2,320,640
+O-1096,12 Mar,"Teacup Lane, Bengaluru",cafe,CHAI-500,24,320,7680
+O-1097,12 Mar,Whitefield Cafes,cafe,CHAI-250,20,180,3600
+O-1098,13 Mar,"The Steam Room, Chennai",cafe,CHAI-250,36,180,6480
+O-1099,13 Mar,Harsh H.,marketplace,CHAI-500,1,320,320
+O-1100,13 Mar,Sneha M.,web,CHAI-500,4,320,1280
+O-1101,13 Mar,Deepa B.,web,DARJ-100,4,450,1800
+O-1102,13 Mar,Varun V.,marketplace,CHAI-1KG,2,600,1200
+O-1103,13 Mar,"Teacup Lane, Bengaluru",cafe,CHAI-1KG,12,600,7200
+O-1104,14 Mar,Nisha G.,web,GIFTBOX-3,1,1150,1150
+O-1105,14 Mar,"Brew & Bound, Kochi",cafe,CHAI-250,24,180,4320
+O-1106,14 Mar,"Teacup Lane, Bengaluru",cafe,CHAI-1KG,10,600,6000
+O-1107,14 Mar,Pooja T.,web,SAMPLER-5,3,499,1497
+O-1108,14 Mar,"Cafe Aroma, Pune",cafe,CHAI-250,40,180,7200
+O-1109,15 Mar,Zoya D.,web,CHAI-1KG,1,600,600
+O-1110,15 Mar,Whitefield Cafes,cafe,CHAI-1KG,10,600,6000
+O-1111,15 Mar,"Leaf & Ladle, Mysuru",cafe,CHAI-1KG,12,600,7200
+O-1112,15 Mar,"Teacup Lane, Bengaluru",cafe,CHAI-1KG,20,600,12000
+O-1113,15 Mar,Harsh H.,marketplace,SAMPLER-5,3,499,1497
+O-1114,16 Mar,Chetan P.,marketplace,CHAI-500,2,320,640
+O-1115,16 Mar,"Blue Pot Cafe, Goa",cafe,CHAI-250,24,180,4320
+O-1116,16 Mar,Chetan E.,web,SAMPLER-5,2,499,998
+O-1117,16 Mar,Kiran E.,marketplace,SAMPLER-5,3,499,1497
+O-1118,16 Mar,Gauri D.,web,CHAI-500,2,320,640

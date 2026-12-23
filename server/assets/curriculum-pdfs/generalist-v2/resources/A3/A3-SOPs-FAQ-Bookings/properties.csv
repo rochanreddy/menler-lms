@@ -1,0 +1,41 @@
+property_id,property_name,city,rooms,base_rate_inr_per_night
+NV-CRG-01,Nivaas Mist Ridge,Coorg,5,5300
+NV-CRG-02,Nivaas Cardamom Court,Coorg,5,4300
+NV-CRG-03,Nivaas Hornbill Perch,Coorg,3,3600
+NV-CRG-04,Nivaas Silver Oak Lodge,Coorg,5,4700
+NV-CRG-05,Nivaas Pepper Vine House,Coorg,3,3400
+NV-CRG-06,Nivaas Dew Meadow,Coorg,3,3500
+NV-CRG-07,Nivaas Estate Verandah,Coorg,2,4600
+NV-CRG-08,Nivaas Orchid Trail,Coorg,4,5500
+NV-CRG-09,Nivaas Kaveri Bend,Coorg,3,4700
+NV-CRG-10,Nivaas Misty Gable,Coorg,2,3300
+NV-CRG-11,Nivaas Bamboo Hollow,Coorg,3,5300
+NV-CRG-12,Nivaas Coffee Blossom,Coorg,2,5100
+NV-GOA-01,Nivaas Palm Lane Villa,Goa,4,4900
+NV-GOA-02,Nivaas Salt Pan House,Goa,3,5100
+NV-GOA-03,Nivaas Cashew Grove,Goa,3,5000
+NV-GOA-04,Nivaas Lagoon Nook,Goa,2,4900
+NV-GOA-05,Nivaas Tiled Roof Stay,Goa,3,4800
+NV-GOA-06,Nivaas Feni Lane House,Goa,2,5700
+NV-GOA-07,Nivaas Mango Shade,Goa,4,5800
+NV-GOA-08,Nivaas Casa Azulejo,Goa,3,3700
+NV-GOA-09,Nivaas Paddy Edge,Goa,2,4800
+NV-GOA-10,Nivaas Starfish Cottage,Goa,3,4700
+NV-RSK-01,Nivaas Ganga Bend,Rishikesh,2,3900
+NV-RSK-02,Nivaas Pine Terrace,Rishikesh,2,2600
+NV-RSK-03,Nivaas Shiva Ridge Stay,Rishikesh,2,3100
+NV-RSK-04,Nivaas Rapid View,Rishikesh,4,3000
+NV-RSK-05,Nivaas Yoga Courtyard,Rishikesh,3,3800
+NV-RSK-06,Nivaas Cedar Ledge,Rishikesh,3,2900
+NV-RSK-07,Nivaas Lakshman Hill House,Rishikesh,3,2900
+NV-RSK-08,Nivaas Stone Steps,Rishikesh,4,3700
+NV-RSK-09,Nivaas Riverbank Haveli,Rishikesh,2,2500
+NV-JPR-01,Nivaas Haveli Courtyard,Jaipur,2,2800
+NV-JPR-02,Nivaas Pink Wall House,Jaipur,5,4700
+NV-JPR-03,Nivaas Jharokha Stay,Jaipur,3,4400
+NV-JPR-04,Nivaas Baori Lane,Jaipur,3,3900
+NV-JPR-05,Nivaas Amber View Haveli,Jaipur,3,5200
+NV-JPR-06,Nivaas Camel Gate House,Jaipur,3,3800
+NV-JPR-07,Nivaas Bandhani Stay,Jaipur,4,3100
+NV-JPR-08,Nivaas Chowk Terrace,Jaipur,4,5200
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,Jaipur,2,3400

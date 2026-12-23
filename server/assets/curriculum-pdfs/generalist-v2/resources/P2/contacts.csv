@@ -1,0 +1,11 @@
+name,email,company,role,trust
+Karan Shetty,karan@kaverichai.example,Kaveri Chai Co.,Events and sales,Team
+Meghna Pillai,meghna@kaverichai.example,Kaveri Chai Co.,Operations,Team
+Rohit Menon,rohit@menoncas.example,Menon & Associates,Chartered accountant,Trusted
+Priya Nair,priya@boxcraft.example,BoxCraft Packaging,Packaging supplier,Trusted
+Anand Bora,anand@leafline.example,Leafline Estates,Assam leaf supplier,Trusted
+"Accounts, Leafline Estates",accounts@leafline.example,Leafline Estates,Supplier invoices,Trusted
+Aditi Bhat,aditi@vedacapital.example,Veda Capital,Investor,Trusted
+Meera Kapoor,meera@whitefieldcafes.example,Whitefield Cafes,Wholesale customer,Trusted
+SwiftKart Couriers,noreply@swiftkart.example,SwiftKart,Courier (automated),Trusted
+Tinto Tech Billing,billing@tintotech.example,Tinto Tech,Software vendor (automated),Trusted

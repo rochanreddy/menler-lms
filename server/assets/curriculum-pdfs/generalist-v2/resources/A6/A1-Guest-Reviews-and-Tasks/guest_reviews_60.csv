@@ -1,0 +1,61 @@
+review_id,review_date,property_id,property_name,city,language,stars,review_text,use_for_meaning_map
+RV-001,2025-05-27,NV-CRG-09,Nivaas Kaveri Bend,Coorg,English,2,"The geyser did not work, so we had to bathe in cold water on a chilly morning. Everything else was fine.",Y
+RV-002,2025-01-26,NV-RSK-08,Nivaas Stone Steps,Rishikesh,Hindi,2,"सुबह नहाने के लिए गरम पानी नहीं मिला, बहुत ठंड थी। बाकी जगह अच्छी है।",Y
+RV-003,2025-06-19,NV-JPR-07,Nivaas Bandhani Stay,Jaipur,English,5,The family who runs this haveli made us feel like we were visiting relatives. We left with a bag of homemade sweets.,Y
+RV-004,2025-05-07,NV-GOA-02,Nivaas Salt Pan House,Goa,Hinglish,5,"Aunty ne itne pyaar se khana khilaya, lagaa hi nahi ki hum guest hain. Bahut yaad aayegi.",Y
+RV-005,2025-02-18,NV-CRG-12,Nivaas Coffee Blossom,Coorg,English,2,The internet kept dropping and I could not join a single office call in three days.,Y
+RV-006,2025-05-20,NV-RSK-07,Nivaas Lakshman Hill House,Rishikesh,English,1,"Network was practically non-existent. If you need to work remotely, do not book this place.",Y
+RV-007,2025-01-05,NV-GOA-10,Nivaas Starfish Cottage,Goa,English,2,Bedsheets had stains and the bathroom smelled musty. We asked for a change and it took two hours.,Y
+RV-008,2025-04-10,NV-JPR-01,Nivaas Haveli Courtyard,Jaipur,Hinglish,2,"Room ki safai bilkul achhi nahi thi, bathroom me badbu aa rahi thi. Paisa vasool nahi laga.",Y
+RV-009,2025-04-11,NV-CRG-06,Nivaas Dew Meadow,Coorg,English,5,Hot filter coffee on arrival and plenty of hot water in the morning. Spotless rooms.,Y
+RV-010,2025-05-30,NV-GOA-10,Nivaas Starfish Cottage,Goa,English,4,"Great breakfast of poi and fried eggs on the porch. The road in is very narrow, so come in a small car.",Y
+RV-011,2025-03-05,NV-CRG-04,Nivaas Silver Oak Lodge,Coorg,Kannada,5,"ಮನೆ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ, ಆತಿಥ್ಯ ಅದ್ಭುತ. ಮತ್ತೆ ಬರುತ್ತೇವೆ.",Y
+RV-012,2025-01-21,NV-RSK-06,Nivaas Cedar Ledge,Rishikesh,English,3,"The sound of the river is lovely, but loud music from a nearby cafe went on until midnight.",Y
+RV-013,2025-04-12,NV-JPR-04,Nivaas Baori Lane,Jaipur,English,4,Good value for the price. Rooms are simple but clean and the terrace is a lovely place to sit.,Y
+RV-014,2025-04-17,NV-GOA-09,Nivaas Paddy Edge,Goa,Hinglish,3,"Check-in me 2 ghante late ho gaye, caretaker phone nahi utha raha tha. Baad me sab theek tha.",Y
+RV-015,2025-01-30,NV-CRG-09,Nivaas Kaveri Bend,Coorg,English,4,"Waking up to mist over the coffee plantation is something I will not forget. Mosquitoes in the evening, carry repellent.",Y
+RV-016,2025-01-16,NV-RSK-05,Nivaas Yoga Courtyard,Rishikesh,Hindi,4,"खाना घर जैसा था, दाल और रोटी बहुत स्वादिष्ट। कमरा थोड़ा छोटा है।",Y
+RV-017,2025-02-04,NV-JPR-03,Nivaas Jharokha Stay,Jaipur,English,1,Cockroaches in the bathroom and a damp smell in the cupboard. We checked out after one night.,Y
+RV-018,2025-02-28,NV-GOA-05,Nivaas Tiled Roof Stay,Goa,English,5,"Walkable to the beach, safe for a woman travelling alone, and the host checked on me without being intrusive.",Y
+RV-019,2025-04-11,NV-CRG-06,Nivaas Dew Meadow,Coorg,Kannada,1,"ರಸ್ತೆ ತುಂಬಾ ಕೆಟ್ಟದಾಗಿದೆ, ಕಾರು ಹೋಗುವುದು ಕಷ್ಟ.",Y
+RV-020,2025-01-30,NV-RSK-05,Nivaas Yoga Courtyard,Rishikesh,English,5,"Spotless, quiet and the yoga deck at sunrise was worth the trip. Staff remembered our names.",Y
+RV-021,2025-04-20,NV-CRG-06,Nivaas Dew Meadow,Coorg,English,5,"Our stay was perfect. Home-cooked pork curry and akki roti, and a bonfire on the second night.",N
+RV-022,2025-01-17,NV-CRG-02,Nivaas Cardamom Court,Coorg,English,4,"Beautiful property and warm hosts. The path to the room is steep, so mind your bags.",N
+RV-023,2025-06-10,NV-CRG-09,Nivaas Kaveri Bend,Coorg,English,3,Nice stay but the water pressure in the shower was very low.,N
+RV-024,2025-01-12,NV-CRG-03,Nivaas Hornbill Perch,Coorg,Hinglish,4,Jagah bahut shaant hai aur hosts bahut helpful. Wifi thoda slow tha lekin chalega.,N
+RV-025,2025-05-26,NV-CRG-11,Nivaas Bamboo Hollow,Coorg,English,2,We were promised a valley view but got a view of the neighbour's wall. The photos were misleading.,N
+RV-026,2025-05-15,NV-CRG-05,Nivaas Pepper Vine House,Coorg,English,5,"Honestly the best homestay we have stayed in. Clean linen, fresh coffee, quiet nights.",N
+RV-027,2025-01-22,NV-CRG-09,Nivaas Kaveri Bend,Coorg,Hindi,3,"जगह अच्छी है लेकिन रास्ता बहुत खराब है, गाड़ी नीचे रोकनी पड़ी।",N
+RV-028,2025-02-23,NV-CRG-05,Nivaas Pepper Vine House,Coorg,English,4,Plenty of birds in the morning. Breakfast was simple but fresh.,N
+RV-029,2025-02-22,NV-CRG-10,Nivaas Misty Gable,Coorg,Kannada,2,ಬಿಸಿ ನೀರು ಇರಲಿಲ್ಲ.,N
+RV-030,2025-01-11,NV-CRG-11,Nivaas Bamboo Hollow,Coorg,English,5,Staff arranged a plantation walk at short notice. Good value.,N
+RV-031,2025-03-04,NV-GOA-03,Nivaas Cashew Grove,Goa,English,4,Lovely tiled house with a courtyard. A bit mosquito-prone near the paddy at dusk.,N
+RV-032,2025-06-17,NV-GOA-01,Nivaas Palm Lane Villa,Goa,English,5,"Peaceful, away from the beach crowd. Host recommended an amazing fish thali place.",N
+RV-033,2025-04-16,NV-GOA-06,Nivaas Feni Lane House,Goa,English,2,The room was noisy because of a party next door that went past midnight. Nobody did anything when we complained.,N
+RV-034,2025-05-02,NV-GOA-10,Nivaas Starfish Cottage,Goa,Hinglish,4,"Room clean tha, AC thanda tha, aur host ne scooter rent karwa diya. Recommend karunga.",N
+RV-035,2025-04-05,NV-GOA-09,Nivaas Paddy Edge,Goa,English,3,Decent for the price but the bed was too hard and the towels looked old.,N
+RV-036,2025-05-18,NV-GOA-10,Nivaas Starfish Cottage,Goa,English,1,"Booked for two nights, host cancelled on the day of arrival and moved us to another property far away.",N
+RV-037,2025-01-12,NV-GOA-09,Nivaas Paddy Edge,Goa,Hindi,5,"बहुत सुंदर घर है, सुबह की चाय आँगन में बहुत अच्छी लगी।",N
+RV-038,2025-06-06,NV-GOA-09,Nivaas Paddy Edge,Goa,English,4,Self check-in worked smoothly and the room was ready early. Wifi is good enough for light work.,N
+RV-039,2025-02-02,NV-RSK-03,Nivaas Shiva Ridge Stay,Rishikesh,English,3,"Good location near the ghats, but the climb to the house is tiring with luggage and no porter.",N
+RV-040,2025-05-24,NV-RSK-09,Nivaas Riverbank Haveli,Rishikesh,Hinglish,5,Ganga ka view room se hi dikhta hai. Breakfast me aloo paratha bahut mast tha.,N
+RV-041,2025-02-24,NV-RSK-07,Nivaas Lakshman Hill House,Rishikesh,English,2,Hot water only worked for ten minutes. The geyser needs servicing.,N
+RV-042,2025-02-27,NV-RSK-06,Nivaas Cedar Ledge,Rishikesh,English,4,"Quiet, clean, and the hosts gave great tips for rafting. Slightly overpriced for a weekday.",N
+RV-043,2025-02-05,NV-RSK-09,Nivaas Riverbank Haveli,Rishikesh,Hindi,1,मच्छर बहुत थे और कमरे में सीलन की बदबू थी। पैसे वापस माँगे तो कोई जवाब नहीं मिला।,N
+RV-044,2025-03-08,NV-RSK-04,Nivaas Rapid View,Rishikesh,English,5,"The sunrise from the deck, the masala chai, the quiet. Exactly what I needed after a stressful month.",N
+RV-045,2025-06-09,NV-RSK-05,Nivaas Yoga Courtyard,Rishikesh,English,3,Wifi worked only near the reception. Food was good.,N
+RV-046,2025-01-13,NV-JPR-01,Nivaas Haveli Courtyard,Jaipur,English,5,"A real haveli experience. Marigold garlands at the door, a rooftop dinner and a very kind host.",N
+RV-047,2025-02-03,NV-JPR-09,Nivaas Mehrangarh Lane Stay,Jaipur,English,4,Clean rooms and easy to reach the old city. Parking is tight.,N
+RV-048,2025-02-08,NV-JPR-07,Nivaas Bandhani Stay,Jaipur,Hinglish,3,"Khana accha tha par AC ki awaaz bahut zyada thi, raat ko neend nahi aayi.",N
+RV-049,2025-05-26,NV-JPR-01,Nivaas Haveli Courtyard,Jaipur,English,2,Check-in was chaotic. Nobody was at the property at 3 PM and my phone calls went unanswered for an hour.,N
+RV-050,2025-04-09,NV-JPR-04,Nivaas Baori Lane,Jaipur,Hindi,5,"राजस्थानी खाना बहुत स्वादिष्ट था, और परिवार के बच्चों के लिए छत पर पतंग का इंतज़ाम भी हुआ।",N
+RV-051,2025-01-27,NV-JPR-04,Nivaas Baori Lane,Jaipur,English,4,Beautiful courtyard and good wifi. Bathroom is small.,N
+RV-052,2025-06-04,NV-JPR-04,Nivaas Baori Lane,Jaipur,English,1,The photos showed a spacious room. The actual room was half the size and smelled of paint.,N
+RV-053,2025-05-02,NV-JPR-04,Nivaas Baori Lane,Jaipur,Hinglish,5,"Ghar jaisa maahaul, kids ko bahut maza aaya. Bill me koi hidden charge nahi tha.",N
+RV-054,2025-03-17,NV-JPR-03,Nivaas Jharokha Stay,Jaipur,English,3,Fine for one night. Wifi password changed twice and we had to keep asking.,N
+RV-055,2025-04-28,NV-GOA-08,Nivaas Casa Azulejo,Goa,English,5,"Felt safe at night, the host walked us to the taxi. Will come back.",N
+RV-056,2025-06-01,NV-CRG-10,Nivaas Misty Gable,Coorg,English,4,Dinner by the fire and a very patient host who explained the local coffee process. Room was a little cold at night.,N
+RV-057,2025-02-19,NV-GOA-03,Nivaas Cashew Grove,Goa,English,3,Clean and friendly but the breakfast was the same three items every day.,N
+RV-058,2025-03-28,NV-RSK-05,Nivaas Yoga Courtyard,Rishikesh,Hinglish,4,Room saaf tha aur host ne yoga class ka time bata diya. Road thodi kharab hai.,N
+RV-059,2025-05-20,NV-JPR-09,Nivaas Mehrangarh Lane Stay,Jaipur,English,2,Charged extra for extra mattress that was not mentioned when booking. Felt unfair.,N
+RV-060,2025-04-29,NV-GOA-01,Nivaas Palm Lane Villa,Goa,Hinglish,5,Bahut sukoon wali jagah. Caretaker uncle ne local market tak chhod diya.,N

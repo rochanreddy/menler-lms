@@ -43,7 +43,7 @@ import { bareTitle } from '../utils/programmes.js';
 const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/curriculum-pdfs');
 
 /** url of a repo file in the store; stored on apply, looked up on a dry run. */
-async function storedUrl(rel, ownerId, apply) {
+export async function storedUrl(rel, ownerId, apply) {
   const data = readFileSync(path.join(ASSETS, rel));
   const hash = sha256(data);
   const name = path.basename(rel);
@@ -60,7 +60,18 @@ async function storedUrl(rel, ownerId, apply) {
   return { url, isNew: true };
 }
 
-const sameList = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
+export const sameList = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
+
+/** A row's materials as compared and stored: key order fixed, no blanks. */
+export const plainMaterial = (m) => ({ url: m.url, name: m.name || '', kind: m.kind, folder: m.folder || '' });
+
+// The extension is how the page knows a CSV from a PDF, so a label like
+// "Template · evaluation log" is stored with its file's.
+const withExt = (s) => (/\.[a-z0-9]+$/i.test(s.name) ? s.name : s.name + path.extname(s.file));
+
+/** The set's starter files for one row, as the row stores them. */
+export const materialsOf = (w, urlOf) =>
+  Promise.all((w.starters || []).map(async (s) => plainMaterial({ url: await urlOf(s.file), name: withExt(s), kind: 'resource', folder: s.folder })));
 
 /**
  * Apply `key` to `batch`. Exported for scripts/createBatches.js. Returns a
@@ -108,7 +119,7 @@ export async function applyWorkSet(batch, key, { apply = false, log = console.lo
       // which the card shows as "No brief yet" rather than the curriculum's.
       briefUrl: w.brief ? await urlOf(w.brief) : '',
       solutionUrl: w.solution ? await urlOf(w.solution) : '',
-      materials: await Promise.all((w.starters || []).map(async (s) => ({ url: await urlOf(s.file), name: s.name, kind: 'resource' }))),
+      materials: await materialsOf(w, urlOf),
     };
     const existing = await Assignment.findOne({ batchId: batch._id, title: w.title })
       || await Assignment.findOne({ batchId: batch._id, title: { $in: w.formerTitles || [] } });
@@ -123,7 +134,7 @@ export async function applyWorkSet(batch, key, { apply = false, log = console.lo
     for (const slot of existing.adminFiles || []) delete want[`${slot}Url`];
     const changed = Object.entries(want).filter(([k, v]) => {
       const cur = existing[k]?.toObject ? existing[k].toObject() : existing[k];
-      return Array.isArray(v) ? !sameList(Array.isArray(cur) ? cur.map((x) => (x && typeof x === 'object' ? { url: x.url, name: x.name, kind: x.kind } : x)) : cur, v) : (cur ?? null) !== (v ?? null);
+      return Array.isArray(v) ? !sameList(Array.isArray(cur) ? cur.map((x) => (x && typeof x === 'object' ? plainMaterial(x) : x)) : cur, v) : (cur ?? null) !== (v ?? null);
     }).map(([k]) => k);
     if (!changed.length) { tally.unchanged++; continue; }
     log(`   ~ ${w.type.padEnd(10)} ${w.title}  (${changed.join(', ')})`);

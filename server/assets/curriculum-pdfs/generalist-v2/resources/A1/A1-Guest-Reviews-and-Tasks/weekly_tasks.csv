@@ -1,0 +1,11 @@
+task_id,task,team,hours_per_week,items_per_week,involves_guest_personal_data,depends_on_nivaas_documents,changes_often
+T01,"Reply to guest enquiries from website, Instagram and Telegram",Reservations,14,220,Y,Y,N
+T02,"Answer guest questions about check-in, Wi-Fi, rules and refunds",Guest relations,10,300,Y,Y,N
+T03,Write and post Instagram captions and stories for 40 properties,Marketing,8,25,N,N,Y
+T04,Summarise guest reviews and tag complaints for property managers,Guest relations,6,120,Y,N,Y
+T05,Update the occupancy and bookings sheet and send the daily brief,Operations,7,1,N,N,Y
+T06,Sort guest complaints by severity and assign an owner,Guest relations,5,40,Y,Y,N
+T07,Draft the monthly owner and staff newsletter,Operations,3,1,N,N,Y
+T08,Reconcile payments and refund requests,Finance,9,60,Y,Y,N
+T09,Translate guest messages and property notices into Hindi and Kannada,Guest relations,4,50,Y,N,N
+T10,Shortlist and compare new homestays to onboard,Business development,5,5,N,N,Y

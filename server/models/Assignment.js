@@ -76,6 +76,8 @@ const assignmentSchema = new mongoose.Schema(
         url: { type: String, required: true },
         name: { type: String, default: '' },
         kind: { type: String, enum: ['notes', 'resource'], default: 'resource' },
+        // Where it sits inside the card's Resources folder ("A4-Enquiries").
+        folder: { type: String, default: '' },
       }],
       default: [],
     },

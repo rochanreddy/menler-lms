@@ -41,7 +41,7 @@ export const WORK_SETS = {
     label: 'the updated AI Generalist assignments and projects (the Nivaas Stays case)',
     work: GENERALIST_V2_WORK,
     unit: 'Week',
-    cardNote: 'the card carries its brief and solution book',
+    cardNote: 'the card carries its brief, its solution book and any resources',
     // The old weekly rows a student handed in against stay (their grade hangs
     // off them) but lose the old brief and solution PDFs: utils/workMaterials.js.
     dropOldFiles: true,

@@ -9,7 +9,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -17,6 +17,7 @@ import { KICKSTARTER_V3, KICKSTARTER_V3_WORK } from '../utils/kickstarterV3.js';
 import { scopeWork, pointerBody, workSetFor, defaultWorkSetFor } from '../utils/workSets.js';
 import { withOwnFiles, curriculumFilesFor } from '../utils/workMaterials.js';
 import { GENERALIST_V2, GENERALIST_V2_WORK } from '../utils/generalistV2.js';
+import { sniffAttachment } from '../utils/doubtAttachments.js';
 import { CLASS_KEYS } from '../utils/rubric.js';
 
 const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/curriculum-pdfs');
@@ -108,6 +109,24 @@ test('a curriculum row with no files of its own resolves exactly as before', () 
   assert.equal(out.solutionUrl, '/uploads/s');
   assert.deepEqual(out.materials, [{ url: '/uploads/n', name: 'n', kind: 'notes' }]);
   assert.deepEqual(withOwnFiles({ title: 'Y' }), { title: 'Y', briefUrl: '', solutionUrl: '', materials: [] });
+});
+
+test('the Generalist data packs ship, keep their folders and are files the LMS stores', () => {
+  const has = GENERALIST_V2_WORK.filter((w) => w.starters.length).map((w) => w.code);
+  assert.deepEqual(has, ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'P2']);
+  for (const w of GENERALIST_V2_WORK) {
+    for (const s of w.starters) {
+      const buffer = readFileSync(path.join(ASSETS, s.file));
+      assert.ok(sniffAttachment({ buffer, originalname: s.name }), `${s.file} would be refused`);
+    }
+  }
+  const a4 = GENERALIST_V2_WORK.find((w) => w.code === 'A4');
+  assert.deepEqual(a4.starters.map((s) => [s.folder, s.name]), [['', '00_START_HERE.md'], ['A4-Enquiries', 'enquiries_60.csv']]);
+});
+
+test('a resource keeps its folder on the way to the card', () => {
+  const m = { url: '/uploads/e', name: 'enquiries_60.csv', kind: 'resource', folder: 'A4-Enquiries' };
+  assert.deepEqual(withOwnFiles({ title: 'X', materials: [m] }).materials, [m]);
 });
 
 test('new Kickstarter intakes default to v3; other programmes to their curriculum', () => {

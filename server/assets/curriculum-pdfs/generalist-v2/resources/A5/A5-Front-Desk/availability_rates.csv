@@ -1,0 +1,561 @@
+property_id,property_name,date,rooms_total,rooms_free,rate_inr_per_night
+NV-CRG-01,Nivaas Mist Ridge,2025-07-01,5,3,5300
+NV-CRG-01,Nivaas Mist Ridge,2025-07-02,5,4,5300
+NV-CRG-01,Nivaas Mist Ridge,2025-07-03,5,4,5300
+NV-CRG-01,Nivaas Mist Ridge,2025-07-04,5,2,6100
+NV-CRG-01,Nivaas Mist Ridge,2025-07-05,5,2,6100
+NV-CRG-01,Nivaas Mist Ridge,2025-07-06,5,2,6100
+NV-CRG-01,Nivaas Mist Ridge,2025-07-07,5,0,5300
+NV-CRG-01,Nivaas Mist Ridge,2025-07-08,5,2,5300
+NV-CRG-01,Nivaas Mist Ridge,2025-07-09,5,5,5300
+NV-CRG-01,Nivaas Mist Ridge,2025-07-10,5,4,5300
+NV-CRG-01,Nivaas Mist Ridge,2025-07-11,5,5,6100
+NV-CRG-01,Nivaas Mist Ridge,2025-07-12,5,0,6100
+NV-CRG-01,Nivaas Mist Ridge,2025-07-13,5,2,6100
+NV-CRG-01,Nivaas Mist Ridge,2025-07-14,5,1,5300
+NV-CRG-02,Nivaas Cardamom Court,2025-07-01,5,3,4300
+NV-CRG-02,Nivaas Cardamom Court,2025-07-02,5,3,4300
+NV-CRG-02,Nivaas Cardamom Court,2025-07-03,5,0,4300
+NV-CRG-02,Nivaas Cardamom Court,2025-07-04,5,1,5100
+NV-CRG-02,Nivaas Cardamom Court,2025-07-05,5,1,5100
+NV-CRG-02,Nivaas Cardamom Court,2025-07-06,5,5,5100
+NV-CRG-02,Nivaas Cardamom Court,2025-07-07,5,4,4300
+NV-CRG-02,Nivaas Cardamom Court,2025-07-08,5,1,4300
+NV-CRG-02,Nivaas Cardamom Court,2025-07-09,5,4,4300
+NV-CRG-02,Nivaas Cardamom Court,2025-07-10,5,1,4300
+NV-CRG-02,Nivaas Cardamom Court,2025-07-11,5,3,5100
+NV-CRG-02,Nivaas Cardamom Court,2025-07-12,5,1,5100
+NV-CRG-02,Nivaas Cardamom Court,2025-07-13,5,0,5100
+NV-CRG-02,Nivaas Cardamom Court,2025-07-14,5,5,4300
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-01,3,1,3600
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-02,3,1,3600
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-03,3,3,3600
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-04,3,3,4400
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-05,3,1,4400
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-06,3,3,4400
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-07,3,2,3600
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-08,3,1,3600
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-09,3,1,3600
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-10,3,3,3600
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-11,3,2,4400
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-12,3,3,4400
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-13,3,3,4400
+NV-CRG-03,Nivaas Hornbill Perch,2025-07-14,3,1,3600
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-01,5,2,4700
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-02,5,1,4700
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-03,5,1,4700
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-04,5,0,5500
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-05,5,2,5500
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-06,5,3,5500
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-07,5,0,4700
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-08,5,4,4700
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-09,5,2,4700
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-10,5,2,4700
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-11,5,4,5500
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-12,5,3,5500
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-13,5,2,5500
+NV-CRG-04,Nivaas Silver Oak Lodge,2025-07-14,5,3,4700
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-01,3,2,3400
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-02,3,0,3400
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-03,3,3,3400
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-04,3,0,4200
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-05,3,3,4200
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-06,3,3,4200
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-07,3,0,3400
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-08,3,3,3400
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-09,3,1,3400
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-10,3,2,3400
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-11,3,0,4200
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-12,3,0,4200
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-13,3,0,4200
+NV-CRG-05,Nivaas Pepper Vine House,2025-07-14,3,3,3400
+NV-CRG-06,Nivaas Dew Meadow,2025-07-01,3,1,3500
+NV-CRG-06,Nivaas Dew Meadow,2025-07-02,3,3,3500
+NV-CRG-06,Nivaas Dew Meadow,2025-07-03,3,3,3500
+NV-CRG-06,Nivaas Dew Meadow,2025-07-04,3,3,4300
+NV-CRG-06,Nivaas Dew Meadow,2025-07-05,3,1,4300
+NV-CRG-06,Nivaas Dew Meadow,2025-07-06,3,1,4300
+NV-CRG-06,Nivaas Dew Meadow,2025-07-07,3,2,3500
+NV-CRG-06,Nivaas Dew Meadow,2025-07-08,3,3,3500
+NV-CRG-06,Nivaas Dew Meadow,2025-07-09,3,0,3500
+NV-CRG-06,Nivaas Dew Meadow,2025-07-10,3,3,3500
+NV-CRG-06,Nivaas Dew Meadow,2025-07-11,3,3,4300
+NV-CRG-06,Nivaas Dew Meadow,2025-07-12,3,3,4300
+NV-CRG-06,Nivaas Dew Meadow,2025-07-13,3,0,4300
+NV-CRG-06,Nivaas Dew Meadow,2025-07-14,3,3,3500
+NV-CRG-07,Nivaas Estate Verandah,2025-07-01,2,0,4600
+NV-CRG-07,Nivaas Estate Verandah,2025-07-02,2,1,4600
+NV-CRG-07,Nivaas Estate Verandah,2025-07-03,2,1,4600
+NV-CRG-07,Nivaas Estate Verandah,2025-07-04,2,2,5400
+NV-CRG-07,Nivaas Estate Verandah,2025-07-05,2,1,5400
+NV-CRG-07,Nivaas Estate Verandah,2025-07-06,2,2,5400
+NV-CRG-07,Nivaas Estate Verandah,2025-07-07,2,1,4600
+NV-CRG-07,Nivaas Estate Verandah,2025-07-08,2,1,4600
+NV-CRG-07,Nivaas Estate Verandah,2025-07-09,2,1,4600
+NV-CRG-07,Nivaas Estate Verandah,2025-07-10,2,0,4600
+NV-CRG-07,Nivaas Estate Verandah,2025-07-11,2,0,5400
+NV-CRG-07,Nivaas Estate Verandah,2025-07-12,2,0,5400
+NV-CRG-07,Nivaas Estate Verandah,2025-07-13,2,2,5400
+NV-CRG-07,Nivaas Estate Verandah,2025-07-14,2,2,4600
+NV-CRG-08,Nivaas Orchid Trail,2025-07-01,4,1,5500
+NV-CRG-08,Nivaas Orchid Trail,2025-07-02,4,0,5500
+NV-CRG-08,Nivaas Orchid Trail,2025-07-03,4,4,5500
+NV-CRG-08,Nivaas Orchid Trail,2025-07-04,4,2,6300
+NV-CRG-08,Nivaas Orchid Trail,2025-07-05,4,2,6300
+NV-CRG-08,Nivaas Orchid Trail,2025-07-06,4,1,6300
+NV-CRG-08,Nivaas Orchid Trail,2025-07-07,4,3,5500
+NV-CRG-08,Nivaas Orchid Trail,2025-07-08,4,4,5500
+NV-CRG-08,Nivaas Orchid Trail,2025-07-09,4,2,5500
+NV-CRG-08,Nivaas Orchid Trail,2025-07-10,4,2,5500
+NV-CRG-08,Nivaas Orchid Trail,2025-07-11,4,0,6300
+NV-CRG-08,Nivaas Orchid Trail,2025-07-12,4,4,6300
+NV-CRG-08,Nivaas Orchid Trail,2025-07-13,4,0,6300
+NV-CRG-08,Nivaas Orchid Trail,2025-07-14,4,2,5500
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-01,3,3,4700
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-02,3,0,4700
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-03,3,3,4700
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-04,3,3,5500
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-05,3,2,5500
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-06,3,3,5500
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-07,3,0,4700
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-08,3,1,4700
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-09,3,0,4700
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-10,3,3,4700
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-11,3,1,5500
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-12,3,1,5500
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-13,3,3,5500
+NV-CRG-09,Nivaas Kaveri Bend,2025-07-14,3,3,4700
+NV-CRG-10,Nivaas Misty Gable,2025-07-01,2,2,3300
+NV-CRG-10,Nivaas Misty Gable,2025-07-02,2,1,3300
+NV-CRG-10,Nivaas Misty Gable,2025-07-03,2,1,3300
+NV-CRG-10,Nivaas Misty Gable,2025-07-04,2,2,4100
+NV-CRG-10,Nivaas Misty Gable,2025-07-05,2,1,4100
+NV-CRG-10,Nivaas Misty Gable,2025-07-06,2,1,4100
+NV-CRG-10,Nivaas Misty Gable,2025-07-07,2,1,3300
+NV-CRG-10,Nivaas Misty Gable,2025-07-08,2,0,3300
+NV-CRG-10,Nivaas Misty Gable,2025-07-09,2,1,3300
+NV-CRG-10,Nivaas Misty Gable,2025-07-10,2,2,3300
+NV-CRG-10,Nivaas Misty Gable,2025-07-11,2,2,4100
+NV-CRG-10,Nivaas Misty Gable,2025-07-12,2,2,4100
+NV-CRG-10,Nivaas Misty Gable,2025-07-13,2,1,4100
+NV-CRG-10,Nivaas Misty Gable,2025-07-14,2,1,3300
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-01,3,0,5300
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-02,3,1,5300
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-03,3,3,5300
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-04,3,3,6100
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-05,3,1,6100
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-06,3,3,6100
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-07,3,3,5300
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-08,3,2,5300
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-09,3,2,5300
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-10,3,3,5300
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-11,3,1,6100
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-12,3,2,6100
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-13,3,1,6100
+NV-CRG-11,Nivaas Bamboo Hollow,2025-07-14,3,2,5300
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-01,2,2,5100
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-02,2,2,5100
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-03,2,1,5100
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-04,2,2,5900
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-05,2,2,5900
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-06,2,1,5900
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-07,2,0,5100
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-08,2,1,5100
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-09,2,1,5100
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-10,2,2,5100
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-11,2,1,5900
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-12,2,2,5900
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-13,2,2,5900
+NV-CRG-12,Nivaas Coffee Blossom,2025-07-14,2,2,5100
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-01,4,1,4900
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-02,4,3,4900
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-03,4,3,4900
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-04,4,4,5700
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-05,4,1,5700
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-06,4,4,5700
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-07,4,4,4900
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-08,4,3,4900
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-09,4,4,4900
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-10,4,4,4900
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-11,4,2,5700
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-12,4,2,5700
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-13,4,1,5700
+NV-GOA-01,Nivaas Palm Lane Villa,2025-07-14,4,4,4900
+NV-GOA-02,Nivaas Salt Pan House,2025-07-01,3,3,5100
+NV-GOA-02,Nivaas Salt Pan House,2025-07-02,3,2,5100
+NV-GOA-02,Nivaas Salt Pan House,2025-07-03,3,2,5100
+NV-GOA-02,Nivaas Salt Pan House,2025-07-04,3,2,5900
+NV-GOA-02,Nivaas Salt Pan House,2025-07-05,3,3,5900
+NV-GOA-02,Nivaas Salt Pan House,2025-07-06,3,0,5900
+NV-GOA-02,Nivaas Salt Pan House,2025-07-07,3,3,5100
+NV-GOA-02,Nivaas Salt Pan House,2025-07-08,3,2,5100
+NV-GOA-02,Nivaas Salt Pan House,2025-07-09,3,2,5100
+NV-GOA-02,Nivaas Salt Pan House,2025-07-10,3,1,5100
+NV-GOA-02,Nivaas Salt Pan House,2025-07-11,3,2,5900
+NV-GOA-02,Nivaas Salt Pan House,2025-07-12,3,3,5900
+NV-GOA-02,Nivaas Salt Pan House,2025-07-13,3,2,5900
+NV-GOA-02,Nivaas Salt Pan House,2025-07-14,3,2,5100
+NV-GOA-03,Nivaas Cashew Grove,2025-07-01,3,0,5000
+NV-GOA-03,Nivaas Cashew Grove,2025-07-02,3,0,5000
+NV-GOA-03,Nivaas Cashew Grove,2025-07-03,3,1,5000
+NV-GOA-03,Nivaas Cashew Grove,2025-07-04,3,2,5800
+NV-GOA-03,Nivaas Cashew Grove,2025-07-05,3,0,5800
+NV-GOA-03,Nivaas Cashew Grove,2025-07-06,3,0,5800
+NV-GOA-03,Nivaas Cashew Grove,2025-07-07,3,0,5000
+NV-GOA-03,Nivaas Cashew Grove,2025-07-08,3,0,5000
+NV-GOA-03,Nivaas Cashew Grove,2025-07-09,3,2,5000
+NV-GOA-03,Nivaas Cashew Grove,2025-07-10,3,1,5000
+NV-GOA-03,Nivaas Cashew Grove,2025-07-11,3,0,5800
+NV-GOA-03,Nivaas Cashew Grove,2025-07-12,3,0,5800
+NV-GOA-03,Nivaas Cashew Grove,2025-07-13,3,1,5800
+NV-GOA-03,Nivaas Cashew Grove,2025-07-14,3,0,5000
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-01,2,0,4900
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-02,2,0,4900
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-03,2,1,4900
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-04,2,1,5700
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-05,2,1,5700
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-06,2,1,5700
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-07,2,0,4900
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-08,2,2,4900
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-09,2,0,4900
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-10,2,1,4900
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-11,2,1,5700
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-12,2,1,5700
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-13,2,0,5700
+NV-GOA-04,Nivaas Lagoon Nook,2025-07-14,2,2,4900
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-01,3,1,4800
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-02,3,0,4800
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-03,3,2,4800
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-04,3,0,5600
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-05,3,2,5600
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-06,3,1,5600
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-07,3,2,4800
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-08,3,3,4800
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-09,3,3,4800
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-10,3,1,4800
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-11,3,3,5600
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-12,3,2,5600
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-13,3,1,5600
+NV-GOA-05,Nivaas Tiled Roof Stay,2025-07-14,3,0,4800
+NV-GOA-06,Nivaas Feni Lane House,2025-07-01,2,1,5700
+NV-GOA-06,Nivaas Feni Lane House,2025-07-02,2,1,5700
+NV-GOA-06,Nivaas Feni Lane House,2025-07-03,2,2,5700
+NV-GOA-06,Nivaas Feni Lane House,2025-07-04,2,2,6500
+NV-GOA-06,Nivaas Feni Lane House,2025-07-05,2,1,6500
+NV-GOA-06,Nivaas Feni Lane House,2025-07-06,2,1,6500
+NV-GOA-06,Nivaas Feni Lane House,2025-07-07,2,2,5700
+NV-GOA-06,Nivaas Feni Lane House,2025-07-08,2,0,5700
+NV-GOA-06,Nivaas Feni Lane House,2025-07-09,2,0,5700
+NV-GOA-06,Nivaas Feni Lane House,2025-07-10,2,1,5700
+NV-GOA-06,Nivaas Feni Lane House,2025-07-11,2,1,6500
+NV-GOA-06,Nivaas Feni Lane House,2025-07-12,2,0,6500
+NV-GOA-06,Nivaas Feni Lane House,2025-07-13,2,2,6500
+NV-GOA-06,Nivaas Feni Lane House,2025-07-14,2,2,5700
+NV-GOA-07,Nivaas Mango Shade,2025-07-01,4,2,5800
+NV-GOA-07,Nivaas Mango Shade,2025-07-02,4,2,5800
+NV-GOA-07,Nivaas Mango Shade,2025-07-03,4,1,5800
+NV-GOA-07,Nivaas Mango Shade,2025-07-04,4,1,6600
+NV-GOA-07,Nivaas Mango Shade,2025-07-05,4,4,6600
+NV-GOA-07,Nivaas Mango Shade,2025-07-06,4,2,6600
+NV-GOA-07,Nivaas Mango Shade,2025-07-07,4,4,5800
+NV-GOA-07,Nivaas Mango Shade,2025-07-08,4,4,5800
+NV-GOA-07,Nivaas Mango Shade,2025-07-09,4,3,5800
+NV-GOA-07,Nivaas Mango Shade,2025-07-10,4,1,5800
+NV-GOA-07,Nivaas Mango Shade,2025-07-11,4,4,6600
+NV-GOA-07,Nivaas Mango Shade,2025-07-12,4,2,6600
+NV-GOA-07,Nivaas Mango Shade,2025-07-13,4,2,6600
+NV-GOA-07,Nivaas Mango Shade,2025-07-14,4,1,5800
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-01,3,3,3700
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-02,3,2,3700
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-03,3,1,3700
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-04,3,2,4500
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-05,3,0,4500
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-06,3,2,4500
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-07,3,1,3700
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-08,3,1,3700
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-09,3,3,3700
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-10,3,3,3700
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-11,3,0,4500
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-12,3,2,4500
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-13,3,1,4500
+NV-GOA-08,Nivaas Casa Azulejo,2025-07-14,3,3,3700
+NV-GOA-09,Nivaas Paddy Edge,2025-07-01,2,2,4800
+NV-GOA-09,Nivaas Paddy Edge,2025-07-02,2,0,4800
+NV-GOA-09,Nivaas Paddy Edge,2025-07-03,2,1,4800
+NV-GOA-09,Nivaas Paddy Edge,2025-07-04,2,0,5600
+NV-GOA-09,Nivaas Paddy Edge,2025-07-05,2,2,5600
+NV-GOA-09,Nivaas Paddy Edge,2025-07-06,2,1,5600
+NV-GOA-09,Nivaas Paddy Edge,2025-07-07,2,1,4800
+NV-GOA-09,Nivaas Paddy Edge,2025-07-08,2,1,4800
+NV-GOA-09,Nivaas Paddy Edge,2025-07-09,2,2,4800
+NV-GOA-09,Nivaas Paddy Edge,2025-07-10,2,1,4800
+NV-GOA-09,Nivaas Paddy Edge,2025-07-11,2,2,5600
+NV-GOA-09,Nivaas Paddy Edge,2025-07-12,2,0,5600
+NV-GOA-09,Nivaas Paddy Edge,2025-07-13,2,2,5600
+NV-GOA-09,Nivaas Paddy Edge,2025-07-14,2,1,4800
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-01,3,2,4700
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-02,3,1,4700
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-03,3,1,4700
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-04,3,2,5500
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-05,3,2,5500
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-06,3,1,5500
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-07,3,3,4700
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-08,3,2,4700
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-09,3,0,4700
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-10,3,1,4700
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-11,3,2,5500
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-12,3,3,5500
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-13,3,3,5500
+NV-GOA-10,Nivaas Starfish Cottage,2025-07-14,3,2,4700
+NV-RSK-01,Nivaas Ganga Bend,2025-07-01,2,0,3900
+NV-RSK-01,Nivaas Ganga Bend,2025-07-02,2,2,3900
+NV-RSK-01,Nivaas Ganga Bend,2025-07-03,2,1,3900
+NV-RSK-01,Nivaas Ganga Bend,2025-07-04,2,1,4700
+NV-RSK-01,Nivaas Ganga Bend,2025-07-05,2,2,4700
+NV-RSK-01,Nivaas Ganga Bend,2025-07-06,2,2,4700
+NV-RSK-01,Nivaas Ganga Bend,2025-07-07,2,1,3900
+NV-RSK-01,Nivaas Ganga Bend,2025-07-08,2,2,3900
+NV-RSK-01,Nivaas Ganga Bend,2025-07-09,2,1,3900
+NV-RSK-01,Nivaas Ganga Bend,2025-07-10,2,1,3900
+NV-RSK-01,Nivaas Ganga Bend,2025-07-11,2,2,4700
+NV-RSK-01,Nivaas Ganga Bend,2025-07-12,2,0,4700
+NV-RSK-01,Nivaas Ganga Bend,2025-07-13,2,1,4700
+NV-RSK-01,Nivaas Ganga Bend,2025-07-14,2,2,3900
+NV-RSK-02,Nivaas Pine Terrace,2025-07-01,2,0,2600
+NV-RSK-02,Nivaas Pine Terrace,2025-07-02,2,2,2600
+NV-RSK-02,Nivaas Pine Terrace,2025-07-03,2,2,2600
+NV-RSK-02,Nivaas Pine Terrace,2025-07-04,2,1,3400
+NV-RSK-02,Nivaas Pine Terrace,2025-07-05,2,1,3400
+NV-RSK-02,Nivaas Pine Terrace,2025-07-06,2,2,3400
+NV-RSK-02,Nivaas Pine Terrace,2025-07-07,2,2,2600
+NV-RSK-02,Nivaas Pine Terrace,2025-07-08,2,0,2600
+NV-RSK-02,Nivaas Pine Terrace,2025-07-09,2,1,2600
+NV-RSK-02,Nivaas Pine Terrace,2025-07-10,2,1,2600
+NV-RSK-02,Nivaas Pine Terrace,2025-07-11,2,1,3400
+NV-RSK-02,Nivaas Pine Terrace,2025-07-12,2,1,3400
+NV-RSK-02,Nivaas Pine Terrace,2025-07-13,2,0,3400
+NV-RSK-02,Nivaas Pine Terrace,2025-07-14,2,1,2600
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-01,2,2,3100
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-02,2,0,3100
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-03,2,0,3100
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-04,2,2,3900
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-05,2,2,3900
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-06,2,2,3900
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-07,2,0,3100
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-08,2,2,3100
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-09,2,2,3100
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-10,2,2,3100
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-11,2,2,3900
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-12,2,0,3900
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-13,2,2,3900
+NV-RSK-03,Nivaas Shiva Ridge Stay,2025-07-14,2,0,3100
+NV-RSK-04,Nivaas Rapid View,2025-07-01,4,3,3000
+NV-RSK-04,Nivaas Rapid View,2025-07-02,4,4,3000
+NV-RSK-04,Nivaas Rapid View,2025-07-03,4,3,3000
+NV-RSK-04,Nivaas Rapid View,2025-07-04,4,0,3800
+NV-RSK-04,Nivaas Rapid View,2025-07-05,4,1,3800
+NV-RSK-04,Nivaas Rapid View,2025-07-06,4,4,3800
+NV-RSK-04,Nivaas Rapid View,2025-07-07,4,1,3000
+NV-RSK-04,Nivaas Rapid View,2025-07-08,4,3,3000
+NV-RSK-04,Nivaas Rapid View,2025-07-09,4,2,3000
+NV-RSK-04,Nivaas Rapid View,2025-07-10,4,1,3000
+NV-RSK-04,Nivaas Rapid View,2025-07-11,4,3,3800
+NV-RSK-04,Nivaas Rapid View,2025-07-12,4,0,3800
+NV-RSK-04,Nivaas Rapid View,2025-07-13,4,0,3800
+NV-RSK-04,Nivaas Rapid View,2025-07-14,4,2,3000
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-01,3,0,3800
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-02,3,0,3800
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-03,3,2,3800
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-04,3,3,4600
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-05,3,3,4600
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-06,3,0,4600
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-07,3,1,3800
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-08,3,1,3800
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-09,3,2,3800
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-10,3,2,3800
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-11,3,3,4600
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-12,3,1,4600
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-13,3,0,4600
+NV-RSK-05,Nivaas Yoga Courtyard,2025-07-14,3,2,3800
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-01,3,0,2900
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-02,3,2,2900
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-03,3,2,2900
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-04,3,3,3700
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-05,3,2,3700
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-06,3,2,3700
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-07,3,1,2900
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-08,3,2,2900
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-09,3,1,2900
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-10,3,3,2900
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-11,3,2,3700
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-12,3,0,3700
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-13,3,1,3700
+NV-RSK-06,Nivaas Cedar Ledge,2025-07-14,3,1,2900
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-01,3,3,2900
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-02,3,0,2900
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-03,3,2,2900
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-04,3,2,3700
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-05,3,0,3700
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-06,3,2,3700
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-07,3,0,2900
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-08,3,0,2900
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-09,3,2,2900
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-10,3,1,2900
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-11,3,3,3700
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-12,3,2,3700
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-13,3,1,3700
+NV-RSK-07,Nivaas Lakshman Hill House,2025-07-14,3,3,2900
+NV-RSK-08,Nivaas Stone Steps,2025-07-01,4,0,3700
+NV-RSK-08,Nivaas Stone Steps,2025-07-02,4,3,3700
+NV-RSK-08,Nivaas Stone Steps,2025-07-03,4,0,3700
+NV-RSK-08,Nivaas Stone Steps,2025-07-04,4,1,4500
+NV-RSK-08,Nivaas Stone Steps,2025-07-05,4,4,4500
+NV-RSK-08,Nivaas Stone Steps,2025-07-06,4,3,4500
+NV-RSK-08,Nivaas Stone Steps,2025-07-07,4,1,3700
+NV-RSK-08,Nivaas Stone Steps,2025-07-08,4,0,3700
+NV-RSK-08,Nivaas Stone Steps,2025-07-09,4,4,3700
+NV-RSK-08,Nivaas Stone Steps,2025-07-10,4,3,3700
+NV-RSK-08,Nivaas Stone Steps,2025-07-11,4,4,4500
+NV-RSK-08,Nivaas Stone Steps,2025-07-12,4,0,4500
+NV-RSK-08,Nivaas Stone Steps,2025-07-13,4,3,4500
+NV-RSK-08,Nivaas Stone Steps,2025-07-14,4,1,3700
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-01,2,0,2500
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-02,2,1,2500
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-03,2,1,2500
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-04,2,1,3300
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-05,2,1,3300
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-06,2,0,3300
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-07,2,2,2500
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-08,2,2,2500
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-09,2,2,2500
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-10,2,1,2500
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-11,2,2,3300
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-12,2,1,3300
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-13,2,1,3300
+NV-RSK-09,Nivaas Riverbank Haveli,2025-07-14,2,1,2500
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-01,2,2,2800
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-02,2,1,2800
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-03,2,0,2800
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-04,2,0,3600
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-05,2,0,3600
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-06,2,0,3600
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-07,2,2,2800
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-08,2,1,2800
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-09,2,2,2800
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-10,2,0,2800
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-11,2,1,3600
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-12,2,2,3600
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-13,2,1,3600
+NV-JPR-01,Nivaas Haveli Courtyard,2025-07-14,2,1,2800
+NV-JPR-02,Nivaas Pink Wall House,2025-07-01,5,2,4700
+NV-JPR-02,Nivaas Pink Wall House,2025-07-02,5,0,4700
+NV-JPR-02,Nivaas Pink Wall House,2025-07-03,5,1,4700
+NV-JPR-02,Nivaas Pink Wall House,2025-07-04,5,1,5500
+NV-JPR-02,Nivaas Pink Wall House,2025-07-05,5,2,5500
+NV-JPR-02,Nivaas Pink Wall House,2025-07-06,5,2,5500
+NV-JPR-02,Nivaas Pink Wall House,2025-07-07,5,5,4700
+NV-JPR-02,Nivaas Pink Wall House,2025-07-08,5,1,4700
+NV-JPR-02,Nivaas Pink Wall House,2025-07-09,5,1,4700
+NV-JPR-02,Nivaas Pink Wall House,2025-07-10,5,1,4700
+NV-JPR-02,Nivaas Pink Wall House,2025-07-11,5,1,5500
+NV-JPR-02,Nivaas Pink Wall House,2025-07-12,5,1,5500
+NV-JPR-02,Nivaas Pink Wall House,2025-07-13,5,1,5500
+NV-JPR-02,Nivaas Pink Wall House,2025-07-14,5,3,4700
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-01,3,0,4400
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-02,3,3,4400
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-03,3,1,4400
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-04,3,3,5200
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-05,3,2,5200
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-06,3,2,5200
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-07,3,2,4400
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-08,3,3,4400
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-09,3,0,4400
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-10,3,2,4400
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-11,3,1,5200
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-12,3,2,5200
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-13,3,3,5200
+NV-JPR-03,Nivaas Jharokha Stay,2025-07-14,3,0,4400
+NV-JPR-04,Nivaas Baori Lane,2025-07-01,3,1,3900
+NV-JPR-04,Nivaas Baori Lane,2025-07-02,3,0,3900
+NV-JPR-04,Nivaas Baori Lane,2025-07-03,3,1,3900
+NV-JPR-04,Nivaas Baori Lane,2025-07-04,3,0,4700
+NV-JPR-04,Nivaas Baori Lane,2025-07-05,3,1,4700
+NV-JPR-04,Nivaas Baori Lane,2025-07-06,3,3,4700
+NV-JPR-04,Nivaas Baori Lane,2025-07-07,3,1,3900
+NV-JPR-04,Nivaas Baori Lane,2025-07-08,3,1,3900
+NV-JPR-04,Nivaas Baori Lane,2025-07-09,3,2,3900
+NV-JPR-04,Nivaas Baori Lane,2025-07-10,3,1,3900
+NV-JPR-04,Nivaas Baori Lane,2025-07-11,3,3,4700
+NV-JPR-04,Nivaas Baori Lane,2025-07-12,3,2,4700
+NV-JPR-04,Nivaas Baori Lane,2025-07-13,3,0,4700
+NV-JPR-04,Nivaas Baori Lane,2025-07-14,3,1,3900
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-01,3,2,5200
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-02,3,3,5200
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-03,3,2,5200
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-04,3,1,6000
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-05,3,3,6000
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-06,3,0,6000
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-07,3,0,5200
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-08,3,3,5200
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-09,3,1,5200
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-10,3,0,5200
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-11,3,2,6000
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-12,3,3,6000
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-13,3,2,6000
+NV-JPR-05,Nivaas Amber View Haveli,2025-07-14,3,1,5200
+NV-JPR-06,Nivaas Camel Gate House,2025-07-01,3,0,3800
+NV-JPR-06,Nivaas Camel Gate House,2025-07-02,3,0,3800
+NV-JPR-06,Nivaas Camel Gate House,2025-07-03,3,3,3800
+NV-JPR-06,Nivaas Camel Gate House,2025-07-04,3,2,4600
+NV-JPR-06,Nivaas Camel Gate House,2025-07-05,3,3,4600
+NV-JPR-06,Nivaas Camel Gate House,2025-07-06,3,0,4600
+NV-JPR-06,Nivaas Camel Gate House,2025-07-07,3,1,3800
+NV-JPR-06,Nivaas Camel Gate House,2025-07-08,3,0,3800
+NV-JPR-06,Nivaas Camel Gate House,2025-07-09,3,1,3800
+NV-JPR-06,Nivaas Camel Gate House,2025-07-10,3,0,3800
+NV-JPR-06,Nivaas Camel Gate House,2025-07-11,3,1,4600
+NV-JPR-06,Nivaas Camel Gate House,2025-07-12,3,1,4600
+NV-JPR-06,Nivaas Camel Gate House,2025-07-13,3,1,4600
+NV-JPR-06,Nivaas Camel Gate House,2025-07-14,3,0,3800
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-01,4,0,3100
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-02,4,4,3100
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-03,4,1,3100
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-04,4,2,3900
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-05,4,2,3900
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-06,4,2,3900
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-07,4,0,3100
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-08,4,1,3100
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-09,4,0,3100
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-10,4,2,3100
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-11,4,4,3900
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-12,4,3,3900
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-13,4,4,3900
+NV-JPR-07,Nivaas Bandhani Stay,2025-07-14,4,1,3100
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-01,4,0,5200
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-02,4,2,5200
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-03,4,2,5200
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-04,4,2,6000
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-05,4,2,6000
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-06,4,3,6000
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-07,4,3,5200
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-08,4,4,5200
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-09,4,1,5200
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-10,4,2,5200
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-11,4,4,6000
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-12,4,1,6000
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-13,4,0,6000
+NV-JPR-08,Nivaas Chowk Terrace,2025-07-14,4,1,5200
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-01,2,0,3400
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-02,2,2,3400
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-03,2,2,3400
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-04,2,1,4200
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-05,2,0,4200
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-06,2,0,4200
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-07,2,0,3400
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-08,2,0,3400
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-09,2,1,3400
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-10,2,1,3400
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-11,2,0,4200
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-12,2,0,4200
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-13,2,2,4200
+NV-JPR-09,Nivaas Mehrangarh Lane Stay,2025-07-14,2,0,3400

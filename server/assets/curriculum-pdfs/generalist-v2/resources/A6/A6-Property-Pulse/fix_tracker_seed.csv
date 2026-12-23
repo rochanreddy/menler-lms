@@ -1,0 +1,13 @@
+issue_id,property_id,category,severity_1_to_3,description,fix_owner,status,source_review_id,opened_on
+FX-001,NV-CRG-09,hot_water,2,Raised from review RV-001,,open,RV-001,2025-07-01
+FX-002,NV-RSK-08,hot_water,2,Raised from review RV-002,,open,RV-002,2025-07-01
+FX-003,NV-CRG-12,wifi,2,Raised from review RV-005,,open,RV-005,2025-07-01
+FX-004,NV-RSK-07,wifi,2,Raised from review RV-006,,open,RV-006,2025-07-01
+FX-005,NV-GOA-10,cleanliness,2,Raised from review RV-007,,open,RV-007,2025-07-01
+FX-006,NV-JPR-01,cleanliness,2,Raised from review RV-008,,open,RV-008,2025-07-01
+FX-007,NV-JPR-03,pests_damp,3,Raised from review RV-017,,open,RV-017,2025-07-01
+FX-008,NV-CRG-06,road_access,1,Raised from review RV-019,,open,RV-019,2025-07-01
+FX-009,NV-CRG-11,expectation,1,Raised from review RV-025,,open,RV-025,2025-07-01
+FX-010,NV-CRG-10,hot_water,2,Raised from review RV-029,,open,RV-029,2025-07-01
+FX-011,NV-GOA-06,noise,2,Raised from review RV-033,,open,RV-033,2025-07-01
+FX-012,NV-GOA-10,booking_issue,2,Raised from review RV-036,,open,RV-036,2025-07-01
